@@ -1,13 +1,13 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 4](./05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa) — em andamento; a base do módulo `inventory` e os rascunhos de entrada estão prontos.
+**Etapa atual:** [Etapa 4](./05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa) — em andamento; os rascunhos de entrada e de baixa e os atalhos de consumo estão em `inventory`.
 
 ## O que existe hoje
 
 | Peça | Pasta | Stack | Hospedagem |
 |------|-------|-------|------------|
-| API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; porta de entrada única; atende as rotas de conta, casa e catálogo (módulos `account`, `household` e `catalog`); o módulo `inventory` cuida do saldo, da auditoria de saldo e das rotas de rascunho de entrada e de nota fiscal | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
+| API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; porta de entrada única; atende as rotas de conta, casa e catálogo (módulos `account`, `household` e `catalog`); o módulo `inventory` cuida do saldo, da auditoria de saldo e das rotas de rascunho de entrada e de baixa, de nota fiscal e dos atalhos de consumo | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
 | API legada | `legacy/api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston; atende as rotas de negócio ainda não migradas | No mesmo processo da API |
 | Banco | `apps/api/prisma/migrations/` | PostgreSQL 17 com migrations do Prisma | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
 | Web app | `apps/web/` | React 18 + Vite, JavaScript, MUI, PWA | [Vercel](https://estoque-inteligente-client.vercel.app) |
@@ -35,8 +35,8 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 4 do [roadmap](./05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa).
-2. A [spec 008](./specs/008-dominio-inventory/spec.md) foi concluída: `inventory` assumiu o saldo e o histórico usados pelo catálogo, e toda alteração de saldo fica em `stock_balance_audits`. A [spec 009](./specs/009-entrada-texto-foto-nf/spec.md) levou para `inventory` os rascunhos de entrada por texto, foto, nota fiscal e preenchimento manual. A confirmação da entrada e a baixa continuam no legado.
-3. Planejar com `planejar-feature`, começando em EI-130, as specs aprovadas [010](./specs/010-baixa/spec.md) e [011](./specs/011-confirmacao-idempotente/spec.md).
+2. A [spec 008](./specs/008-dominio-inventory/spec.md) foi concluída: `inventory` assumiu o saldo e o histórico usados pelo catálogo, e toda alteração de saldo fica em `stock_balance_audits`. A [spec 009](./specs/009-entrada-texto-foto-nf/spec.md) levou para `inventory` os rascunhos de entrada por texto, foto, nota fiscal e preenchimento manual. A [spec 010](./specs/010-baixa/spec.md) levou os rascunhos de baixa e os atalhos de consumo. As confirmações de entrada e de baixa continuam no legado.
+3. Executar a [spec 011](./specs/011-confirmacao-idempotente/tasks.md), a partir de EI-140.
 
 ### Pendências que não bloqueiam
 
@@ -52,4 +52,4 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 | 1 | 2026-12-29 | 2026-12-29 | [002](./specs/002-monorepo-e-ci/spec.md) |
 | 2 | 2026-12-29 | 2026-12-29 | [003](./specs/003-api-nest-esqueleto/spec.md), [004](./specs/004-strangler-fig/spec.md) |
 | 3 | 2026-12-29 | 2026-12-29 | [005](./specs/005-modulo-account/spec.md), [006](./specs/006-modulo-household/spec.md), [007](./specs/007-modulo-catalog/spec.md) |
-| 4 | 2026-12-29 | — | [008](./specs/008-dominio-inventory/spec.md), [009](./specs/009-entrada-texto-foto-nf/spec.md) |
+| 4 | 2026-12-29 | — | [008](./specs/008-dominio-inventory/spec.md), [009](./specs/009-entrada-texto-foto-nf/spec.md), [010](./specs/010-baixa/spec.md) |
