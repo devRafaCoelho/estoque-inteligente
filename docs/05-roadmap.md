@@ -64,6 +64,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Conceitos:** Docker Compose (`05-docker-kubernetes.md` §4); monolito modular e fronteiras (`04-arquitetura.md` §7); qualidade automatizada (`04-arquitetura.md` §8, "como garantir código limpo num time"); branches curtas e integração contínua (trunk-based development).
 **Pronto quando:** `pnpm verify` passa local e no CI; um PR com CI falhando não chega à produção; o app em produção pessoal continua funcionando a partir do novo repositório.
 **Specs sugeridas:** [`002-monorepo-e-ci`](./specs/002-monorepo-e-ci/spec.md).
+**Situação:** encerrada em 2026-12-29. A pedido do usuário, as tasks `pair` foram executadas pelo agente.
 
 ## Etapa 2 — API Nest: esqueleto, transversais e Strangler Fig
 

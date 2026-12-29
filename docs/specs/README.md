@@ -17,4 +17,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | Spec | Etapa | Status |
 |------|-------|--------|
 | [001 — App legado no ar com custo zero](./001-custo-zero-legado/spec.md) | 0 | concluída |
-| [002 — Fundação do monorepo e CI](./002-monorepo-e-ci/spec.md) | 1 | em execução |
+| [002 — Fundação do monorepo e CI](./002-monorepo-e-ci/spec.md) | 1 | concluída |
