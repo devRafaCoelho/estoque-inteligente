@@ -39,7 +39,7 @@
 | `feat/ei-066-password-reset` | EI-066 | [#34](https://github.com/devRafaCoelho/estoque-inteligente/pull/34) |
 | `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | [#35](https://github.com/devRafaCoelho/estoque-inteligente/pull/35) |
 | `feat/ei-070-profile-routes` | EI-070, EI-071 | [#36](https://github.com/devRafaCoelho/estoque-inteligente/pull/36) |
-| `chore/ei-072-account-cleanup` | EI-072, EI-073, EI-074 | *(execução)* |
+| `chore/ei-072-account-cleanup` | EI-072, EI-073, EI-074 | [#37](https://github.com/devRafaCoelho/estoque-inteligente/pull/37) |
 | `docs/ei-075-close-account` | EI-075 | *(execução)* |
 
 ---
@@ -424,7 +424,7 @@
 
 ## Limpeza e validação
 
-- [ ] **EI-072. Remover o código de conta que sobrou no legado**
+- [x] **EI-072. Remover o código de conta que sobrou no legado**
   - **Atende:** CA-17, CA-18 (RF-12, RN-01, RF-13)
   - **Camada:** api
   - **Depende de:** EI-066, EI-069, EI-071
@@ -437,12 +437,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/account-auth.int.spec.ts` (estender) e `pnpm test:e2e` + cenários:
     1. Dado as 13 rotas migradas então todas constam em `/api/docs-json` e nenhuma existe no legado avulso.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Removidos os arquivos de conta sem uso no legado; restou só `DELETE /api/users/me`.
+  - **Resultado:** pass — `account-auth.int.spec.ts` confere as 13 rotas; `pnpm test:e2e` passou (82 testes de integração e 25 verificações de fluxo). Gate: `pnpm verify` passou.
+  - **Achados:** Também saíram `helpers/hashPassword.js` e `userPreferencesDto.js`, que ficaram sem uso.
+  - **Aprendizado:** —
 
-- [ ] **EI-073. Comprovar que os logs não vazam dados sensíveis**
+- [x] **EI-073. Comprovar que os logs não vazam dados sensíveis**
   - **Atende:** CA-19 (RNF-02)
   - **Camada:** api
   - **Depende de:** EI-066, EI-069, EI-071
@@ -455,12 +455,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/account-logs.int.spec.ts` (criar) + cenários:
     1. Dado cadastro, login, login social, redefinição e perfil quando leio os logs então não há senha, token, e-mail, CPF nem telefone.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `apps/api/test/account-logs.int.spec.ts`.
+  - **Resultado:** pass — `account-logs.int.spec.ts` (1/1). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-074. Validar os fluxos de conta no web local**
+- [x] **EI-074. Validar os fluxos de conta no web local**
   - **Atende:** CA-20 (RN-01, RNF-05)
   - **Camada:** api
   - **Depende de:** EI-072
@@ -473,10 +473,10 @@
   - **Validação:** browser
   - **Teste:** Roteiro no navegador:
     1. Dado o web local quando me cadastro, saio, entro, edito perfil e preferências, troco e redefino a senha então tudo funciona.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Fluxos percorridos no web local, sem alterações em `apps/web`.
+  - **Resultado:** pass — Cadastro levou ao painel; senha errada mostrou "E-mail ou senha inválidos"; login, edição de perfil e preferências, troca de senha e redefinição pelo link da prévia funcionaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ## Fechamento
 
