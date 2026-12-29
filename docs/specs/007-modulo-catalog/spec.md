@@ -1,6 +1,6 @@
 # 007 — Módulo de catálogo
 
-**Status:** aprovada
+**Status:** em execução
 **Contexto (módulo):** catálogo
 **Etapa:** [3](../../05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0005](../../adr/0005-estilo-arquitetural-por-modulo.md), [ADR-0008](../../adr/0008-postgres-neon-prisma-migrations.md), [ADR-0020](../../adr/0020-erros-rfc-9457-compativeis-com-web-legado.md), [ADR-0022](../../adr/0022-efeitos-entre-contextos-antes-do-outbox.md), [ADR-0023](../../adr/0023-saldo-no-cadastro-de-produto-durante-a-migracao.md)
