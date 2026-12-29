@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import type { Type } from '@nestjs/common';
+import type { InjectionToken, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module.js';
 import { loadLegacyApp } from '../src/legacy-bridge/legacy-app.js';
@@ -24,6 +24,7 @@ export interface UploadedFile {
 export async function startSingleProcess(
   databaseUrl: string,
   controllers: Type[] = [],
+  overrides: [InjectionToken, unknown][] = [],
 ) {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'single-'));
   const env = {
@@ -37,6 +38,7 @@ export async function startSingleProcess(
     AI_API_KEY: '',
     SMTP_HOST: '',
     GOOGLE_CLIENT_ID: '',
+    APPLE_CLIENT_ID: '',
     VAPID_PUBLIC_KEY: '',
     VAPID_PRIVATE_KEY: '',
     UPLOAD_MAX_MB: '1',
@@ -44,10 +46,14 @@ export async function startSingleProcess(
   });
 
   const legacy = await loadLegacyApp();
-  const moduleRef = await Test.createTestingModule({
+  const builder = Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig(env), testLogger)],
     controllers,
-  }).compile();
+  });
+  for (const [token, value] of overrides) {
+    builder.overrideProvider(token).useValue(value);
+  }
+  const moduleRef = await builder.compile();
   const server = await createApiServer(
     moduleRef.createNestApplication(),
     legacy,
@@ -65,7 +71,17 @@ export async function startSingleProcess(
       parseReceiptPhoto(userId: string, file: UploadedFile): Promise<unknown>;
     };
 
+  const { signToken } =
+    require('@estoque/legacy-api/src/helpers/signToken.js') as {
+      signToken(payload: { sub: string; email: string }): string;
+    };
+
   return {
+    /** Provider da aplicação em execução. */
+    get: <T>(token: InjectionToken<T>): T => moduleRef.get<T>(token),
+    /** Token assinado pelo código do legado. */
+    legacyToken: (user: { id: string; email: string }) =>
+      signToken({ sub: user.id, email: user.email }),
     url: `http://127.0.0.1:${port}`,
     legacyUrl: `http://127.0.0.1:${(standalone.address() as AddressInfo).port}`,
     rawLogs: testLogs,
