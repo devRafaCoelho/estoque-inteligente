@@ -1,0 +1,78 @@
+import { z } from 'zod';
+
+export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
+
+export interface AppConfig {
+  env: 'development' | 'production' | 'test';
+  port: number;
+  databaseUrl: string;
+  jwtSecret: string;
+  corsOrigins: string[];
+  logLevel: LogLevel;
+}
+
+/** Token de injeção da configuração validada. */
+export const APP_CONFIG = Symbol('APP_CONFIG');
+
+const isPostgresUrl = (value: string) => {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return (
+    ['postgres:', 'postgresql:'].includes(url.protocol) && url.hostname !== ''
+  );
+};
+
+// `z.object` descarta variáveis desconhecidas, usadas só pelo legado.
+const EnvSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'production', 'test'])
+    .default('development'),
+  PORT: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(65535))
+    .default(3002),
+  DATABASE_URL: z.string().refine(isPostgresUrl),
+  JWT_SECRET: z.string().min(1),
+  CORS_ORIGIN: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    ),
+  LOG_LEVEL: z
+    .enum(['error', 'warn', 'info', 'http', 'debug'])
+    .default('info')
+    .transform((level): LogLevel => (level === 'http' ? 'debug' : level)),
+});
+
+export class ConfigError extends Error {
+  constructor(readonly variables: string[]) {
+    // Só os nomes: os valores podem ser segredos.
+    super(`Configuração inválida: ${variables.join(', ')}`);
+    this.name = 'ConfigError';
+  }
+}
+
+export function parseConfig(
+  source: Record<string, string | undefined>,
+): AppConfig {
+  const result = EnvSchema.safeParse(source);
+  if (!result.success) {
+    const names = result.error.issues.map((issue) => String(issue.path[0]));
+    throw new ConfigError([...new Set(names)]);
+  }
+  const env = result.data;
+  return Object.freeze({
+    env: env.NODE_ENV,
+    port: env.PORT,
+    databaseUrl: env.DATABASE_URL,
+    jwtSecret: env.JWT_SECRET,
+    corsOrigins: env.CORS_ORIGIN,
+    logLevel: env.LOG_LEVEL,
+  });
+}
