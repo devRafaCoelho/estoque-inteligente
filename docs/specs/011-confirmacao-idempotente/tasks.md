@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -34,7 +34,7 @@
 | `feat/ei-145-confirm-stock-out` | EI-145, EI-146 | [#73](https://github.com/devRafaCoelho/estoque-inteligente/pull/73) |
 | `feat/ei-147-confirm-intake` | EI-147, EI-148 | [#74](https://github.com/devRafaCoelho/estoque-inteligente/pull/74) |
 | `chore/ei-149-drop-media-url` | EI-149 | [#75](https://github.com/devRafaCoelho/estoque-inteligente/pull/75) |
-| `docs/ei-150-close-stage-4` | EI-150, EI-151 | *(execução)* |
+| `docs/ei-150-close-stage-4` | EI-150, EI-151 | [#76](https://github.com/devRafaCoelho/estoque-inteligente/pull/76) |
 
 ---
 
@@ -241,7 +241,7 @@
 
 ## Validação e fechamento
 
-- [ ] **EI-150. Validar as confirmações no web local**
+- [x] **EI-150. Validar as confirmações no web local**
   - **Atende:** CA-17 (RN-01, RN-09)
   - **Camada:** api
   - **Depende de:** EI-149
@@ -255,12 +255,12 @@
   - **Teste:** Roteiro no navegador:
     1. Dado uma entrada com preço quando confirmo então vejo a mensagem com gasto e o estoque somado.
     2. Dado uma baixa quando confirmo então o estoque diminui.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Roteiro percorrido no web local sem alterar `apps/web`.
+  - **Resultado:** pass — Entrada de 3 × R$ 10 confirmada com "Estoque atualizado (1 itens) e compra registrada", saldo 3 e R$ 30 no financeiro; baixa de 1 confirmada com "Baixa confirmada (1 itens)" e saldo 2. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-151. Documentar a confirmação e encerrar a Etapa 4**
+- [x] **EI-151. Documentar a confirmação e encerrar a Etapa 4**
   - **Atende:** CA-16, CA-17 (RF-08, RN-01)
   - **Camada:** api
   - **Depende de:** EI-150
@@ -273,10 +273,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então a Etapa 4 consta como concluída.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Docs de status, arquitetura, banco, roadmap, aprendizado, specs e API atualizados; Etapa 4 encerrada.
+  - **Resultado:** pass — Leitura dos documentos alterados. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

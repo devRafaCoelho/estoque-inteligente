@@ -115,6 +115,8 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Pronto quando:** entrada (todas as origens) e baixa atendidas pelo Nest; domínio testado sem banco; confirmar duas vezes não duplica estoque; duas baixas simultâneas resultam no saldo correto.
 **Specs sugeridas:** [`008-dominio-inventory`](./specs/008-dominio-inventory/spec.md), [`009-entrada-texto-foto-nf`](./specs/009-entrada-texto-foto-nf/spec.md), [`010-baixa`](./specs/010-baixa/spec.md), [`011-confirmacao-idempotente`](./specs/011-confirmacao-idempotente/spec.md).
 
+**Situação:** encerrada em 2026-12-29. `Idempotency-Key` segue opcional e os atalhos de baixa continuam até a Etapa 7.
+
 ## Etapa 5 — Eventos e leitura: lista, financeiro, painel
 
 **Objetivo:** desacoplar os efeitos da confirmação e separar leitura de escrita onde faz sentido.

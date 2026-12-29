@@ -2,7 +2,7 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory` (deste, os rascunhos e os atalhos de consumo). O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory`. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
@@ -30,7 +30,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/legacy-bridge`          | Único acesso ao legado e escolha de quem atende         |
 | `src/legacy-bridge/compat`   | Implementações transitórias de contextos legados        |
 | `src/modules`                | Módulos de negócio em camadas                           |
-| `src/modules/inventory`      | Estoque em hexagonal: saldo, razão e rascunhos          |
+| `src/modules/inventory`      | Estoque em hexagonal: saldo, rascunhos e confirmações   |
 | `src/shared/config`          | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
 | `src/shared/database`        | `PrismaService`, `TransactionRunner` e seed             |
 | `src/shared/logging`         | Logs pino e `X-Request-Id`                              |
@@ -39,6 +39,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/shared/auth`            | Guard JWT, `@Public()`, `@CurrentUser()`, `TokenIssuer` |
 | `src/shared/household-scope` | `HouseholdScope`, `@Scoped()` e `@CurrentScope()`       |
 | `src/shared/rate-limit`      | Limite diário em memória e `@DailyLimit()`              |
+| `src/shared/idempotency`     | `Idempotency-Key` e respostas guardadas                 |
 | `src/shared/pagination`      | Cursor opaco para paginação                             |
 | `src/shared/email`           | Envio de e-mail (`SafeEmail`), hoje só prévia           |
 | `src/shared/health`          | `GET /health`                                           |
@@ -58,7 +59,7 @@ Em `products`, `inventory` grava `quantity`, `last_purchased_at`, `last_consumed
 
 ### Rascunhos de entrada
 
-`inventory` atende `/api/intakes` e `/api/nf`. Só `POST /api/intakes/:id/confirm` continua no legado. Os rascunhos nascem de texto (`parse-text`), foto (`parse-image`), nota fiscal (`parse-nf-qr`) ou preenchimento manual.
+`inventory` atende `/api/intakes` e `/api/nf`. Os rascunhos nascem de texto (`parse-text`), foto (`parse-image`), nota fiscal (`parse-nf-qr`) ou preenchimento manual.
 
 - `adapters/out/ai/`: se a IA falhar ou não estiver configurada, o texto passa pelo leitor heurístico. A foto fica só em memória.
 - `adapters/out/nf/`: um leitor por UF. Para incluir outra, crie um `NfCollector` registre-o em `nf-collectors.ts` e habilite a UF em `NF_PRIORITY_STATES`. `PortalClient` só acessa os domínios oficiais da UF. `NF_MOCK_COLLECTOR=true` devolve uma nota fictícia.
@@ -69,11 +70,19 @@ Os eventos `inventory.intake_drafted`, `inventory.parse_fallback`, `inventory.re
 
 ### Rascunhos de baixa e atalhos
 
-`inventory` atende `/api/stock-outs`. Só `POST /api/stock-outs/:id/confirm` continua no legado. O saldo disponível e os avisos dos itens são sempre calculados no servidor.
+`inventory` atende `/api/stock-outs`. O saldo disponível e os avisos dos itens são sempre calculados no servidor.
 
 `POST /api/products/:id/consume` e `/mark-out` alteram o saldo direto e ficam até a Etapa 7 ([ADR-0026](../../docs/adr/0026-atalhos-de-baixa-durante-a-migracao.md)). A porta `StockAlerts` vem de `legacy-bridge/compat/` e é chamada depois do commit.
 
 Eventos: `inventory.stock_out_drafted`, `inventory.quick_stock_out` e `inventory.alerts_failed`.
+
+### Confirmação e idempotência
+
+`ConfirmIntake` e `ConfirmStockOut` alteram o estoque uma única vez por rascunho. `Confirmer` envolve os dois em transação e idempotência e reavalia alertas depois do commit. Respeite a ordem dos locks: chave, rascunho, nomes do catálogo e produtos por id. Os repositórios só gravam rascunhos (`WHERE status = 'draft'`).
+
+Com `Idempotency-Key`, repetir a mesma requisição em até 24 h devolve a resposta original com `Idempotent-Replayed: true`. O controller entrega ao caso de uso a função que monta a resposta, para que o JSON guardado seja o do contrato. O gasto da entrada é gravado por `CompatPurchaseRecorder` até a Etapa 5.
+
+Eventos: `inventory.intake_confirmed`, `inventory.stock_out_confirmed`, `idempotency.replayed` e `idempotency.mismatch`.
 
 ## Convivência com o legado
 

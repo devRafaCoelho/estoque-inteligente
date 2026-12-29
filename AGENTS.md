@@ -1,6 +1,6 @@
-# AGENTS.md — Estsque Inteligente
+# AGENTS.md — Estoque Inteligente
 
-App de estsque doméstico (uso pessoal) em **reestruturação por etapas**, com objetivo de aprendizado. Responder ao usuário em **português**.
+App de estoque doméstico (uso pessoal) em **reestruturação por etapas**, com objetivo de aprendizado. Responder ao usuário em **português**.
 
 ## Antes de qualquer trabalho
 
@@ -25,7 +25,7 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 | `docs/` | Documentação (fonte da verdade do plano) | Atual |
 | `legacy/api/` | API legada (Express, JS), servida como fallback dentro de `apps/api` | Legado — só muda por task |
 | `apps/web/` | Web app (React + Vite, JS legado) | Atual; conversão para TypeScript na Etapa 7 |
-| `apps/api/` | API NestJS com Prisma | Em produção (Docker); porta de entrada única, com os módulos `account` e `household` |
+| `apps/api/` | API NestJS com Prisma | Em produção (Docker); porta de entrada única, com os módulos `account`, `household`, `catalog` e `inventory` |
 | `packages/contracts/`, `packages/config/` | Contratos Zod e configurações compartilhadas | Atual |
 | `infra/` | Infraestrutura na AWS | Reservada para a Etapa 9 |
 | `tools/` | Scripts da raiz | Atual |
