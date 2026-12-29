@@ -36,7 +36,7 @@
 | `feat/ei-058-account-persistence` | EI-058, EI-059, EI-060 | [#31](https://github.com/devRafaCoelho/estoque-inteligente/pull/31) |
 | `chore/ei-061-prepare-route-migration` | EI-061, EI-062 | [#32](https://github.com/devRafaCoelho/estoque-inteligente/pull/32) |
 | `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | [#33](https://github.com/devRafaCoelho/estoque-inteligente/pull/33) |
-| `feat/ei-066-password-reset` | EI-066 | *(execução)* |
+| `feat/ei-066-password-reset` | EI-066 | [#34](https://github.com/devRafaCoelho/estoque-inteligente/pull/34) |
 | `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | *(execução)* |
 | `feat/ei-070-profile-routes` | EI-070, EI-071 | *(execução)* |
 | `chore/ei-072-account-cleanup` | EI-072, EI-073, EI-074 | *(execução)* |
@@ -300,7 +300,7 @@
 
 ## Redefinição de senha
 
-- [ ] **EI-066. Migrar a redefinição de senha**
+- [x] **EI-066. Migrar a redefinição de senha**
   - **Atende:** CA-10, CA-11, CA-15, CA-17 (RF-06, RN-07, RNF-01, RN-08, RF-10, RN-11, RNF-03, RF-12, RN-01)
   - **Camada:** api
   - **Depende de:** EI-064
@@ -315,10 +315,10 @@
     1. Dado e-mail conhecido e desconhecido quando peço o link então as respostas são iguais.
     2. Dado um link usado, substituído ou vencido quando o uso então recebo `400`.
     3. Dado falha no envio quando peço o link então recebo `200`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `PasswordResetService` e as duas rotas no `AuthController`, removidas do legado.
+  - **Resultado:** pass — `password-reset.service.spec.ts` (3/3) e `account-reset.int.spec.ts` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** A linha da conta é travada na transação, para que pedidos simultâneos não deixem dois links válidos.
+  - **Aprendizado:** —
 
 ## Login social
 

@@ -147,3 +147,9 @@ export function accountFakes() {
       void users.set(id, { ...get(id), status: 'deleted' }),
   };
 }
+
+export function resetTokenFrom(text: string | undefined): string {
+  const token = /\/resetar-senha\?token=([a-f0-9]+)/.exec(text ?? '')?.[1];
+  if (!token) throw new Error('Link de redefinição ausente.');
+  return token;
+}

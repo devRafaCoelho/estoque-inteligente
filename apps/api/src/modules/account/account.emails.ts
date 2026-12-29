@@ -24,3 +24,21 @@ export function welcomeEmail(
     ].join('\n\n'),
   };
 }
+
+export function passwordResetEmail(
+  user: UserRow,
+  url: string,
+  ttlMinutes: number,
+): EmailMessage {
+  return {
+    template: 'password-reset',
+    to: user.email,
+    subject: 'Redefinir senha · Estoque Inteligente',
+    text: [
+      `${user.firstName || 'Olá'}, vamos criar uma senha nova?`,
+      `O link abaixo é válido por ${ttlMinutes} minutos. Se você não pediu essa alteração, pode ignorar este e-mail.`,
+      url,
+      'Por segurança, nunca compartilhe este link com outra pessoa.',
+    ].join('\n\n'),
+  };
+}
