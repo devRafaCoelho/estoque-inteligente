@@ -182,3 +182,50 @@ export class ReceiptParseError extends InventoryError {
     super(RECEIPT_FAILURES[code]);
   }
 }
+
+export type NfFailure =
+  | 'nf_fetch_failed'
+  | 'nf_captcha'
+  | 'nf_invalid_qr'
+  | 'nf_empty_items'
+  | 'nf_ba_qr_required'
+  | 'nf_uf_unsupported'
+  | 'nf_collector_failed';
+
+export interface NfFailureInfo {
+  stateCode?: string;
+  supported?: string[];
+  consultaUrl?: string;
+  portalMessage?: string;
+  noAdapter?: boolean;
+}
+
+/**
+ * Falha na leitura de uma nota. Erros `5xx` vão inteiros para o log, então
+ * o que pode vir do portal fica em campos privados.
+ */
+export class NfCollectionError extends InventoryError {
+  readonly #detail: string;
+  readonly #info: NfFailureInfo;
+
+  constructor(
+    readonly code: NfFailure,
+    detail: string,
+    info: NfFailureInfo = {},
+  ) {
+    super(
+      info.portalMessage ? 'O portal da SEFAZ recusou a consulta.' : detail,
+    );
+    this.#detail = detail;
+    this.#info = info;
+  }
+
+  /** Mensagem exibida ao usuário. */
+  get detail(): string {
+    return this.#detail;
+  }
+
+  get info(): NfFailureInfo {
+    return this.#info;
+  }
+}

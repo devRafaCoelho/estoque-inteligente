@@ -1,4 +1,4 @@
-undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)undefined[#60](https://github.com/devRafaCoelho/estoque-inteligente/pull/60)undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+undefined[#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62)undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)undefined[#60](https://github.com/devRafaCoelho/estoque-inteligente/pull/60)undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -357,7 +357,7 @@ undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)unde
 
 ## Entrada por nota fiscal
 
-- [ ] **EI-122. Restringir os acessos aos portais de notas**
+- [x] **EI-122. Restringir os acessos aos portais de notas**
   - **Atende:** CA-07, CA-08, CA-16 (RF-03, RN-08, RN-09, RNF-03, RNF-02, RNF-04)
   - **Camada:** api
   - **Depende de:** —
@@ -372,12 +372,12 @@ undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)unde
     1. Dado o nome do portal só no caminho ou na query então o acesso é recusado.
     2. Dado um redirecionamento para outro domínio então o segundo salto não acontece.
     3. Dado uma resposta acima de 5 MB ou lenta demais então a leitura falha.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `PortalClient` com lista de domínios por UF, redirecionamentos manuais e limites de tamanho e tempo.
+  - **Resultado:** pass — `vitest run portal-client` (12/12). Gate: `pnpm verify` passou.
+  - **Achados:** Os cookies de cada redirecionamento passam a ser guardados; o `fetch` automático do legado os perdia.
+  - **Aprendizado:** Comparar o `hostname` já interpretado por `URL` impede truques com o nome do portal no caminho ou na query. Conferir cada salto fecha o mesmo caminho por redirecionamento.
 
-- [ ] **EI-123. Portar a leitura do HTML e os leitores por UF**
+- [x] **EI-123. Portar a leitura do HTML e os leitores por UF**
   - **Atende:** CA-06, CA-07, CA-08 (RF-03, RN-08, RN-09, RNF-03)
   - **Camada:** api
   - **Depende de:** EI-122
@@ -392,12 +392,12 @@ undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)unde
     1. Dado a página de cada UF então saem loja e itens.
     2. Dado itens em "PCT" e "CX" então saem `pack` e `box`.
     3. Dado captcha ou uma chave da BA sem QR então o erro sugere a foto.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Leitura do HTML e os cinco leitores por UF, com páginas de exemplo.
+  - **Resultado:** pass — `vitest run nf-collectors` (15/15). Gate: `pnpm verify` passou.
+  - **Achados:** As páginas de exemplo são sintéticas, montadas com a marcação que o legado reconhecia. Na Bahia, um QR com endereço fora da lista recebe `nf_ba_qr_required`, porque só a chave não basta.
+  - **Aprendizado:** Cada UF é uma estratégia `NfCollector`. `PortalCollector` reúne o fluxo comum, e `BaNfCollector` implementa a mesma interface com um fluxo próprio.
 
-- [ ] **EI-124. Escolher o leitor pela UF e registrar as tentativas**
+- [x] **EI-124. Escolher o leitor pela UF e registrar as tentativas**
   - **Atende:** CA-06, CA-07, CA-15 (RF-03, RN-08, RN-09, RF-10)
   - **Camada:** api
   - **Depende de:** EI-108, EI-123
@@ -411,10 +411,10 @@ undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)unde
   - **Teste:** `adapters/out/nf/nf-collector-factory.spec.ts` e `adapters/out/persistence/prisma-nf-collector-log.int.spec.ts` (criar) + cenários:
     1. Dado um leitor adicional registrado então a factory o encontra sem alteração.
     2. Dado tentativas de duas pessoas então o resumo conta só as de quem consulta.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `NfCollectorFactory`, `MockNfCollector` e `PrismaNfCollectorLog`.
+  - **Resultado:** pass — `vitest run nf-collector-factory` (4/4) e `prisma-nf-collector-log` (1/1). Gate: `pnpm verify` passou.
+  - **Achados:** Os dados de cobertura vêm do próprio leitor, então não há uma segunda lista para manter.
+  - **Aprendizado:** A factory recebe os leitores prontos. Uma UF nova é um adapter registrado, sem alterar a factory nem o caso de uso.
 
 - [ ] **EI-125. Implementar a entrada por nota fiscal**
   - **Atende:** CA-06, CA-07, CA-16, CA-17 (RF-03, RN-08, RN-09, RNF-02, RNF-04, RNF-05, RNF-06)
