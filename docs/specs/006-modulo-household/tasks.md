@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e `pnpm dev`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -32,7 +32,7 @@
 | `feat/ei-076-household-foundation` | EI-076, EI-077, EI-078 | [#39](https://github.com/devRafaCoelho/estoque-inteligente/pull/39) |
 | `feat/ei-079-household-routes` | EI-079, EI-080, EI-081 | [#40](https://github.com/devRafaCoelho/estoque-inteligente/pull/40) |
 | `feat/ei-082-account-deletion` | EI-082, EI-083, EI-084 | [#41](https://github.com/devRafaCoelho/estoque-inteligente/pull/41) |
-| `docs/ei-085-close-household` | EI-085 | *(execução)* |
+| `docs/ei-085-close-household` | EI-085 | [#42](https://github.com/devRafaCoelho/estoque-inteligente/pull/42) |
 
 ---
 
@@ -214,7 +214,7 @@
 
 ## Fechamento
 
-- [ ] **EI-085. Documentar o módulo de casa e fechar a spec**
+- [x] **EI-085. Documentar o módulo de casa e fechar a spec**
   - **Atende:** CA-15, CA-17 (RF-12, RN-01)
   - **Camada:** api
   - **Depende de:** EI-084
@@ -227,10 +227,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então citam o módulo `household` e o `HouseholdScope`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Documentação atualizada e spec 006 concluída.
+  - **Resultado:** pass — `docs/00-status-atual.md`, `docs/02-arquitetura.md` e `apps/api/README.md` citam o módulo `household` e o `HouseholdScope`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

@@ -93,7 +93,7 @@ Monolito modular: um deploy, fronteiras fortes entre módulos. O estilo de cada 
 | `notifications` | Notificações | **Hexagonal (saída)** | Vários canais: in-app, Web Push, FCM, e-mail |
 | `assistant` | Assistente | Hexagonal (porta de LLM) | Provedor de IA trocável; ferramentas chamam casos de uso de outros módulos |
 
-Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md). A [spec 005](./specs/005-modulo-account/spec.md) trouxe o primeiro módulo de negócio (`account`), a emissão de token, o contexto de transação (`TransactionRunner`) e o envio de e-mail em modo de prévia.
+Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md). A [spec 005](./specs/005-modulo-account/spec.md) trouxe o primeiro módulo de negócio (`account`), a emissão de token, o contexto de transação (`TransactionRunner`) e o envio de e-mail em modo de prévia. A [spec 006](./specs/006-modulo-household/spec.md) trouxe o módulo `household` e o `HouseholdScope`, em `shared/household-scope`.
 
 ### Estrutura de pastas
 
@@ -174,7 +174,7 @@ sequenceDiagram
 | Idempotência | `Idempotency-Key` obrigatório em `confirm` de entrada e baixa; resposta repetida para a mesma chave |
 | Paginação | Por cursor (`?cursor=&limit=`) nas listagens que crescem (movimentações, notificações, mensagens) |
 | Autenticação | JWT no header `Authorization: Bearer` (sem cookie), compatível com web e app |
-| Autorização | Guard de escopo: todo acesso a dado de casa passa pelo `HouseholdScope` |
+| Autorização | Todo acesso a dado de casa passa pelo `HouseholdScope`: `@Scoped()` resolve o escopo uma vez por requisição, `@CurrentScope()` o entrega e os repositórios filtram com `scopeWhere` ou `scopeSql` |
 | Documentação | OpenAPI gerado a partir dos schemas, servido em `/api/docs` |
 | Endpoints internos | `/internal/*`, protegidos por segredo compartilhado; chamados pelo agendador |
 | Rate limit de IA | Porta `RateLimiter`; implementação em memória (1 instância) trocável por Redis |

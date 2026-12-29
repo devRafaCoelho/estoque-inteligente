@@ -7,7 +7,7 @@
 
 | Peça | Pasta | Stack | Hospedagem |
 |------|-------|-------|------------|
-| API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; porta de entrada única; atende as rotas de conta (módulo `account`) | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
+| API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; porta de entrada única; atende as rotas de conta e de casa (módulos `account` e `household`) | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
 | API legada | `legacy/api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston; atende as rotas de negócio ainda não migradas | No mesmo processo da API |
 | Banco | `apps/api/prisma/migrations/` | PostgreSQL 17 com migrations do Prisma | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
 | Web app | `apps/web/` | React 18 + Vite, JavaScript, MUI, PWA | [Vercel](https://estoque-inteligente-client.vercel.app) |
@@ -35,8 +35,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 3 do [roadmap](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo).
-2. Seguir com a EI-085 em [`tasks.md`](./specs/006-modulo-household/tasks.md), com `executar-feature`.
-3. Depois da 006, planejar a 007 com `planejar-feature`.
+2. Planejar e executar a [007](./specs/007-modulo-catalog/spec.md), com `planejar-feature` e `executar-feature`.
 
 ### Pendências que não bloqueiam
 
