@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from '../../../test/test-db.js';
+import { AccountDeletionHooks } from './account-deletion.hook.js';
 import { AccountDirectoryService } from './account-directory.service.js';
 import { AccountModule } from './account.module.js';
 import { UserRepository } from './user.repository.js';
@@ -43,9 +44,10 @@ describe('AccountDirectoryService', () => {
     expect(await directory.findManyByIds([])).toEqual([]);
   });
 
-  it('is the only provider exported by the module', () => {
+  it('is exported only alongside the deletion hooks', () => {
     expect(Reflect.getMetadata('exports', AccountModule)).toEqual([
       AccountDirectoryService,
+      AccountDeletionHooks,
     ]);
   });
 });

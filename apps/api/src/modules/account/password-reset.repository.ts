@@ -10,6 +10,10 @@ const open = () => ({ usedAt: null, expiresAt: { gt: new Date() } });
 export class PasswordResetRepository {
   constructor(private readonly db: TransactionRunner) {}
 
+  async deleteAll(userId: string): Promise<void> {
+    await this.db.client.passwordResetToken.deleteMany({ where: { userId } });
+  }
+
   async invalidateOpen(userId: string): Promise<void> {
     await this.db.client.passwordResetToken.updateMany({
       where: { userId, ...open() },

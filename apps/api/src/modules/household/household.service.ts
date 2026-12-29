@@ -46,7 +46,10 @@ export class HouseholdService {
       'create' | 'find' | 'findByUser' | 'list' | 'count' | 'remove'
     >,
     @Inject(AccountDirectoryService)
-    private readonly accounts: Pick<AccountDirectoryService, 'findManyByIds'>,
+    private readonly accounts: Pick<
+      AccountDirectoryService,
+      'findById' | 'findManyByIds'
+    >,
     @Inject(HOUSEHOLD_DATA_ATTACHERS)
     private readonly attachers: HouseholdDataAttacher[],
     @Inject(TransactionRunner)
@@ -58,6 +61,10 @@ export class HouseholdService {
     const trimmed = requireName(name);
     const household = await this.tx.run(async () => {
       await this.households.lockUser(userId);
+      // Um token ainda válido de conta excluída não cria casa.
+      if (!(await this.accounts.findById(userId))) {
+        throw new HouseholdError('not-found', 'Usuário não encontrado');
+      }
       if (await this.households.findOwnedBy(userId)) {
         throw new HouseholdError(
           'conflict',
@@ -159,6 +166,31 @@ export class HouseholdService {
       actorId: userId,
     });
     return { removed: true, userId: targetId };
+  }
+
+  /** Encerra o vínculo na transação de exclusão da conta. */
+  async leaveForAccountDeletion(userId: string): Promise<void> {
+    await this.households.lockUser(userId);
+    const found = await this.members.findByUser(userId);
+    if (!found) return;
+    const id = found.householdId;
+    await this.households.lock(id);
+    const membership = await this.members.find(id, userId);
+    if (!membership) return;
+
+    if (membership.role !== OWNER) {
+      await this.members.remove(id, userId);
+      logEvent(this.logger, 'household.left', { householdId: id, userId });
+      return;
+    }
+    if ((await this.members.count(id)) > 1) {
+      throw new HouseholdError(
+        'conflict',
+        'Não é possível excluir a conta sendo dono de uma família com outros membros. Remova os membros ou saia da conta familiar primeiro.',
+      );
+    }
+    await this.households.delete(id);
+    logEvent(this.logger, 'household.dissolved', { householdId: id, userId });
   }
 
   async leave(

@@ -118,6 +118,7 @@ Saem `householdRoutes`, `HouseholdController`, `householdSchemas`, `HouseholdSer
 6. **Exclusão atômica.** No legado, uma falha no meio podia tirar a pessoa da casa sem excluir a conta.
 7. **Id malformado na rota** é tratado como inexistente (`403` para a casa, `404` para membro ou convite). O legado respondia `500`.
 8. **`emailError` é sempre `null`**, para não expor mensagens internas. O web não usa esse campo.
+9. **Token de conta excluída não cria casa nem aceita convite** (`404`). No legado, um JWT ainda válido podia criar uma casa depois da exclusão.
 
 ## Riscos
 - Divergência entre o escopo novo e o do legado expor ou esconder dados — teste de paridade com os mesmos cenários.

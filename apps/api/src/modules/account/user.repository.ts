@@ -51,7 +51,7 @@ const NOT_DELETED = { status: { not: 'deleted' } } as const;
 export class UserRepository {
   constructor(private readonly db: TransactionRunner) {}
 
-  /** Inclui contas excluídas: o e-mail continua ocupado. */
+  /** Inclui contas excluídas antes da anonimização existir. */
   findByEmail(email: string): Promise<UserRow | null> {
     return this.db.client.user.findUnique({ where: { email } });
   }
@@ -76,6 +76,34 @@ export class UserRepository {
     await this.db.client.user.update({
       where: { id },
       data: { lastLoginAt: new Date() },
+    });
+  }
+
+  /** Mantém a linha para preservar o histórico e os dados da casa. */
+  async anonymize(id: string): Promise<void> {
+    const now = new Date();
+    await this.db.client.user.update({
+      where: { id },
+      data: {
+        firstName: 'Conta excluída',
+        lastName: null,
+        email: `deleted+${id}@anon.invalid`,
+        passwordHash: null,
+        avatarUrl: null,
+        phone: null,
+        cpf: null,
+        zipCode: null,
+        street: null,
+        streetNumber: null,
+        complement: null,
+        neighborhood: null,
+        city: null,
+        defaultState: null,
+        lastLoginAt: null,
+        status: 'deleted',
+        deletedAt: now,
+        updatedAt: now,
+      },
     });
   }
 

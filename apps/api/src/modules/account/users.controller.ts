@@ -1,10 +1,12 @@
 import {
+  AccountDeleteResponseSchema,
   PasswordChangeRequestSchema,
   PasswordChangeResponseSchema,
   PreferencesResponseSchema,
   PreferencesUpdateRequestSchema,
   UserResponseSchema,
   UserUpdateRequestSchema,
+  type AccountDeleteResponse,
   type PasswordChangeRequest,
   type PasswordChangeResponse,
   type PreferencesResponse,
@@ -12,20 +14,40 @@ import {
   type UserResponse,
   type UserUpdateRequest,
 } from '@estoque/contracts';
-import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   CurrentUser,
   type AuthenticatedUser,
 } from '../../shared/auth/auth.decorators.js';
 import { ContractResponse } from '../../shared/openapi/openapi.js';
+import { AccountDeletionService } from './account-deletion.service.js';
 import { ProfileService } from './profile.service.js';
 
 @ApiTags('users')
 @ApiBearerAuth()
 @Controller('api/users/me')
 export class UsersController {
-  constructor(private readonly profile: ProfileService) {}
+  constructor(
+    private readonly profile: ProfileService,
+    private readonly deletion: AccountDeletionService,
+  ) {}
+
+  @Delete()
+  @ContractResponse(AccountDeleteResponseSchema)
+  remove(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AccountDeleteResponse> {
+    return this.deletion.delete(user.id);
+  }
 
   @Patch()
   @ContractResponse(UserResponseSchema)
