@@ -30,7 +30,7 @@ describe('CORS', () => {
     });
 
     expect(res.headers.get('access-control-expose-headers')).toBe(
-      'X-Request-Id',
+      'X-Request-Id,Idempotent-Replayed',
     );
   });
 

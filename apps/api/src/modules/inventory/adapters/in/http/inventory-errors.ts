@@ -2,6 +2,8 @@ import type { DomainErrorRegistry } from '../../../../../shared/errors/domain-er
 import type { Problem } from '../../../../../shared/errors/problem.js';
 import {
   InsufficientStockError,
+  EmptyConfirmationError,
+  UnlinkedItemError,
   IntakeNotDraftError,
   LinkedProductNotFoundError,
   IntakeNotFoundError,
@@ -76,6 +78,8 @@ export function toProblem(error: InventoryError): Problem {
   }
   if (
     error instanceof IntakeNotDraftError ||
+    error instanceof EmptyConfirmationError ||
+    error instanceof UnlinkedItemError ||
     error instanceof InsufficientStockError ||
     error instanceof StockOutNotDraftError ||
     error instanceof InvalidDraftStatusError

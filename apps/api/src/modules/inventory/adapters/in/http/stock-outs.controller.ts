@@ -1,5 +1,9 @@
 import {
   DraftClearResponseSchema,
+  StockOutConfirmRequestSchema,
+  StockOutConfirmResponseSchema,
+  type StockOutConfirmRequest,
+  type StockOutConfirmResponse,
   StockOutCreateRequestSchema,
   StockOutListQuerySchema,
   StockOutListResponseSchema,
@@ -30,6 +34,12 @@ import {
   Scoped,
 } from '../../../../../shared/household-scope/household-scope.guard.js';
 import type { HouseholdScope } from '../../../../../shared/household-scope/household-scope.js';
+import {
+  AcceptsIdempotencyKey,
+  Idempotency,
+  type HttpIdempotency,
+} from '../../../../../shared/idempotency/idempotency.http.js';
+import { ConfirmStockOut } from '../../../application/use-cases/confirm-stock-out.js';
 import { ContractResponse } from '../../../../../shared/openapi/openapi.js';
 import { DailyLimit } from '../../../../../shared/rate-limit/rate-limit.guard.js';
 import { CancelStockOut } from '../../../application/use-cases/cancel-stock-out.js';
@@ -63,6 +73,7 @@ export class StockOutsController {
     private readonly updateStockOut: UpdateStockOut,
     private readonly cancelStockOut: CancelStockOut,
     private readonly parseStockOutText: ParseStockOutText,
+    private readonly confirmStockOut: ConfirmStockOut,
   ) {}
 
   @Get()
@@ -136,6 +147,34 @@ export class StockOutsController {
         scope,
         id,
         body.items.map(toStockOutItemInput),
+      ),
+    );
+  }
+
+  @Post(':id/confirm')
+  @HttpCode(200)
+  @AcceptsIdempotencyKey()
+  @ContractResponse(StockOutConfirmResponseSchema)
+  async confirm(
+    @CurrentScope() scope: HouseholdScope,
+    @Param('id') id: string,
+    @Body({ schema: StockOutConfirmRequestSchema })
+    body: StockOutConfirmRequest,
+    @Idempotency() idempotency: HttpIdempotency,
+  ): Promise<StockOutConfirmResponse> {
+    return idempotency.send(
+      await this.confirmStockOut.execute(
+        scope,
+        id,
+        body.items.map(toStockOutItemInput),
+        {
+          claim: idempotency.claim(body),
+          respond: ({ stockOut, products }) =>
+            StockOutConfirmResponseSchema.parse({
+              stockOut: toStockOutDto(stockOut),
+              products,
+            }),
+        },
       ),
     );
   }
