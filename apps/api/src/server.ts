@@ -11,6 +11,7 @@ import {
   createDispatcher,
   createRouteSelector,
 } from './legacy-bridge/dispatcher.js';
+import { intakeDraftsBridge } from './legacy-bridge/intake-drafts.js';
 import type { LegacyApp } from './legacy-bridge/legacy-app.js';
 import {
   extractNestRoutes,
@@ -38,6 +39,7 @@ export async function createApiServer(
 ): Promise<ApiServer> {
   setupApp(app, logger, { standalone: false });
   await app.init();
+  legacy.useIntakeDrafts?.(intakeDraftsBridge(app, logger));
 
   const nest = app.getHttpAdapter().getInstance() as RequestListener;
   const select = createRouteSelector(extractNestRoutes(app));

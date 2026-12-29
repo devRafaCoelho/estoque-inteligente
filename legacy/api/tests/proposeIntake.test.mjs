@@ -12,7 +12,7 @@ process.env.JWT_SECRET ||= "test-secret";
 
 const AppError = require("../src/utils/AppError");
 const ChatToolsService = require("../src/services/ChatToolsService");
-const IntakeService = require("../src/services/IntakeService");
+const IntakeDraftsBridge = require("../src/services/IntakeDraftsBridge");
 const IntakeConfirmService = require("../src/services/IntakeConfirmService");
 const AiRateLimitService = require("../src/services/AiRateLimitService");
 const aiRateLimit = require("../src/middlewares/aiRateLimit");
@@ -114,10 +114,10 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
 
 // AppError 503 mapeado (simula IA indisponível)
 {
-  const original = IntakeService.parseFromChat;
-  IntakeService.parseFromChat = async () => {
-    throw new AppError("Leitura exige IA configurada (AI_API_KEY).", 503);
-  };
+  IntakeDraftsBridge.use(async () => {
+    const err = new AppError("Leitura exige IA configurada (AI_API_KEY).", 503);
+    return { error: { message: err.message, status: err.statusCode, details: err.details } };
+  });
   try {
     const result = await ChatToolsService.executeTool("user-1", "propose_intake", {
       text: "comprei 1 arroz",
@@ -127,21 +127,21 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
     assert.equal(result.payload.type, "answer");
     assert.ok(result.content);
   } finally {
-    IntakeService.parseFromChat = original;
+    IntakeDraftsBridge.use(null);
   }
 }
 
 // 429 não é engolido pela tool (estilo chat / rate limit)
 {
-  const original = IntakeService.parseFromChat;
-  IntakeService.parseFromChat = async () => {
-    throw new AppError("Você atingiu o limite diário do assistente (2 mensagens). Tente novamente amanhã.", 429, {
+  IntakeDraftsBridge.use(async () => {
+    const err = new AppError("Você atingiu o limite diário do assistente (2 mensagens). Tente novamente amanhã.", 429, {
       code: "ai_daily_limit",
       kind: "chat",
       limit: 2,
       used: 2,
     });
-  };
+    return { error: { message: err.message, status: err.statusCode, details: err.details } };
+  });
   try {
     let thrown = null;
     try {
@@ -156,7 +156,7 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
     assert.equal(thrown.details?.code, "ai_daily_limit");
     assert.match(thrown.message, /limite diário do assistente/i);
   } finally {
-    IntakeService.parseFromChat = original;
+    IntakeDraftsBridge.use(null);
   }
 }
 
@@ -213,14 +213,13 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
 
 // executeTool com stub: proposta draft, sem chamar confirm
 {
-  const originalParse = IntakeService.parseFromChat;
   const originalConfirm = IntakeConfirmService.confirm;
   let confirmCalls = 0;
   IntakeConfirmService.confirm = async () => {
     confirmCalls += 1;
     throw new Error("confirm não deveria ser chamado");
   };
-  IntakeService.parseFromChat = async () => ({
+  IntakeDraftsBridge.use(async () => ({ intake: {
     id: "draft-99",
     status: "draft",
     source: "chat",
@@ -228,7 +227,7 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
       { name: "Feijão", quantity: 1, unit: "kg", confidence: 0.88 },
       { name: "Algo duvidoso", quantity: 1, unit: "un", confidence: 0.5 },
     ],
-  });
+  } }));
   try {
     const result = await ChatToolsService.executeTool("user-1", "propose_intake", {
       text: "comprei 1kg de feijão",
@@ -245,7 +244,7 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
     assert.match(result.content, /baixa confiança|rascunho|revis/i);
     assert.equal(confirmCalls, 0);
   } finally {
-    IntakeService.parseFromChat = originalParse;
+    IntakeDraftsBridge.use(null);
     IntakeConfirmService.confirm = originalConfirm;
   }
 }

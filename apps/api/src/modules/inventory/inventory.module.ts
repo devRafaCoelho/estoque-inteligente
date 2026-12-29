@@ -6,10 +6,26 @@ import {
   type Provider,
 } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
+import { APP_CONFIG, type AppConfig } from '../../shared/config/config.js';
+import {
+  HOUSEHOLD_SCOPE_RESOLVER,
+  type HouseholdScopeResolver,
+} from '../../shared/household-scope/household-scope.resolver.js';
 import { TransactionRunner } from '../../shared/database/transaction-runner.js';
 import { DomainErrorRegistry } from '../../shared/errors/domain-error.registry.js';
 import type { EventLogger } from '../../shared/logging/logger.js';
 import { CatalogDirectoryService } from '../catalog/catalog-directory.service.js';
+import { IntakeDraftsFacade } from './adapters/in/intake-drafts.facade.js';
+import { AiClient } from './adapters/out/ai/ai-client.js';
+import { FallbackTextParser } from './adapters/out/ai/fallback-text-parser.js';
+import { GeminiTextParser } from './adapters/out/ai/gemini-text-parser.js';
+import { HeuristicTextParser } from './adapters/out/ai/heuristic-text-parser.js';
+import { IntakeDrafter } from './application/intake-drafter.js';
+import {
+  TEXT_PARSER,
+  type TextParser,
+} from './application/ports/text-parser.js';
+import { ParseIntakeText } from './application/use-cases/parse-intake-text.js';
 import { IntakesController } from './adapters/in/http/intakes.controller.js';
 import { registerInventoryErrors } from './adapters/in/http/inventory-errors.js';
 import { CatalogAdapter } from './adapters/out/catalog/catalog-adapter.js';
@@ -29,7 +45,10 @@ import {
   PRODUCT_CATALOG,
   type ProductCatalog,
 } from './application/ports/product-catalog.js';
-import { PRODUCT_MATCHER } from './application/ports/product-matcher.js';
+import {
+  PRODUCT_MATCHER,
+  type ProductMatcher,
+} from './application/ports/product-matcher.js';
 import {
   UNIT_OF_WORK,
   type UnitOfWork,
@@ -76,6 +95,9 @@ const clock = dep<Clock>(CLOCK);
 const intakes = dep<IntakeRepository>(INTAKE_REPOSITORY);
 const catalog = dep<ProductCatalog>(PRODUCT_CATALOG);
 const logger = dep<InventoryLogger>(INVENTORY_LOGGER);
+const matcher = dep<ProductMatcher>(PRODUCT_MATCHER);
+const drafter = dep<IntakeDrafter>(IntakeDrafter);
+const config = dep<AppConfig>(APP_CONFIG);
 const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
 
 @Module({
@@ -99,7 +121,25 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
     useCase(UpdateIntake, uow, intakes, catalog, clock),
     useCase(CancelIntake, uow, intakes, clock),
     useCase(ClearIntakeDrafts, intakes, clock),
+    useCase(IntakeDrafter, uow, intakes, matcher, clock, logger),
+    provide(TEXT_PARSER, [config, logger], ({ ai }, log) => {
+      const heuristic = new HeuristicTextParser();
+      if (!ai.apiKey) return heuristic;
+      const client = new AiClient({ ...ai, apiKey: ai.apiKey });
+      return new FallbackTextParser(
+        new GeminiTextParser(client),
+        heuristic,
+        log,
+      );
+    }),
+    useCase(ParseIntakeText, dep<TextParser>(TEXT_PARSER), catalog, drafter),
+    useCase(
+      IntakeDraftsFacade,
+      dep<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER),
+      dep<ParseIntakeText>(ParseIntakeText),
+    ),
   ],
+  exports: [IntakeDraftsFacade],
 })
 export class InventoryModule implements OnModuleInit {
   /** `catalog` é a mesma instância de `CatalogModule` usada pela aplicação. */

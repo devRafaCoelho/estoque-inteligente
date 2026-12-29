@@ -16,9 +16,10 @@ export const uniqueEmail = () => `${randomUUID()}@example.com`;
 /** Processo único com banco próprio e atalhos para testes de contrato. */
 export async function startContractApp(
   overrides: [InjectionToken, unknown][] = [],
+  env: Record<string, string> = {},
 ) {
   const db = await createMigratedDatabase();
-  const s = await startSingleProcess(db, [], overrides);
+  const s = await startSingleProcess(db, [], overrides, env);
   await seedCatalogs(s.get(PrismaService));
 
   const call = (

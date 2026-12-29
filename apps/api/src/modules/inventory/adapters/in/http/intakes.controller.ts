@@ -3,12 +3,14 @@ import {
   IntakeCreateRequestSchema,
   IntakeListQuerySchema,
   IntakeListResponseSchema,
+  IntakeParseTextRequestSchema,
   IntakeResponseSchema,
   IntakeUpdateRequestSchema,
   type DraftClearResponse,
   type IntakeCreateRequest,
   type IntakeListQuery,
   type IntakeListResponse,
+  type IntakeParseTextRequest,
   type IntakeResponse,
   type IntakeUpdateRequest,
 } from '@estoque/contracts';
@@ -29,6 +31,8 @@ import {
 } from '../../../../../shared/household-scope/household-scope.guard.js';
 import type { HouseholdScope } from '../../../../../shared/household-scope/household-scope.js';
 import { ContractResponse } from '../../../../../shared/openapi/openapi.js';
+import { DailyLimit } from '../../../../../shared/rate-limit/rate-limit.guard.js';
+import { ParseIntakeText } from '../../../application/use-cases/parse-intake-text.js';
 import { CancelIntake } from '../../../application/use-cases/cancel-intake.js';
 import { ClearIntakeDrafts } from '../../../application/use-cases/clear-intake-drafts.js';
 import { CreateManualIntake } from '../../../application/use-cases/create-manual-intake.js';
@@ -49,6 +53,7 @@ export class IntakesController {
     private readonly getIntake: GetIntake,
     private readonly updateIntake: UpdateIntake,
     private readonly cancelIntake: CancelIntake,
+    private readonly parseIntakeText: ParseIntakeText,
   ) {}
 
   @Get()
@@ -84,6 +89,18 @@ export class IntakesController {
     @CurrentScope() scope: HouseholdScope,
   ): Promise<DraftClearResponse> {
     return { cleared: await this.clearDrafts.execute(scope) };
+  }
+
+  @Post('parse-text')
+  @DailyLimit('parse')
+  @ContractResponse(IntakeResponseSchema, { status: 201 })
+  async parseText(
+    @CurrentScope() scope: HouseholdScope,
+    @Body({ schema: IntakeParseTextRequestSchema })
+    body: IntakeParseTextRequest,
+  ): Promise<IntakeResponse> {
+    const intake = await this.parseIntakeText.execute(scope, body.text);
+    return { intake: toIntakeDto(intake) };
   }
 
   @Get(':id')
