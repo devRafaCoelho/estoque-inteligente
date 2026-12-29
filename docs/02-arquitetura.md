@@ -95,6 +95,8 @@ Monolito modular: um deploy, fronteiras fortes entre módulos. O estilo de cada 
 
 Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md). A [spec 005](./specs/005-modulo-account/spec.md) trouxe o primeiro módulo de negócio (`account`), a emissão de token, o contexto de transação (`TransactionRunner`) e o envio de e-mail em modo de prévia. A [spec 006](./specs/006-modulo-household/spec.md) trouxe o módulo `household` e o `HouseholdScope`, em `shared/household-scope`. A [spec 007](./specs/007-modulo-catalog/spec.md) trouxe o módulo `catalog`, com busca por `pg_trgm` em SQL direto e paginação por cursor em `shared/pagination`. Com ela, a Etapa 3 terminou; `consume` e `mark-out` seguem no legado até a Etapa 4.
 
+A [spec 008](./specs/008-dominio-inventory/spec.md) criou a base hexagonal do módulo `inventory`: domínio, razão de estoque e estimativa de consumo. `InventoryLedgerModule` não depende do catálogo e fornece a ele o `ProductStock`; outros módulos consultam estimativas por `InventoryDirectory`. A tabela `products` é dividida por colunas ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)): `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days`, e `catalog` grava as demais. Toda alteração de saldo é auditada em `stock_balance_audits`.
+
 ### Estrutura de pastas
 
 Módulo em camadas:
@@ -161,7 +163,7 @@ sequenceDiagram
 - O evento é gravado **na mesma transação** da escrita (outbox), então não se perde.
 - Consumidores são **idempotentes** (tabela de eventos processados por consumidor).
 - O worker roda dentro da API (polling curto + disparo após commit). Fila externa só se o volume exigir.
-- Enquanto o outbox não existe, e nos efeitos que precisam ser atômicos, o módulo chamador declara uma interface estreita e participa da mesma transação ([ADR-0022](./adr/0022-efeitos-entre-contextos-antes-do-outbox.md)).
+- Enquanto o outbox não existe, e nos efeitos que precisam ser atômicos, o módulo chamador declara uma interface estreita e participa da mesma transação ([ADR-0022](./adr/0022-efeitos-entre-contextos-antes-do-outbox.md)). Os efeitos da confirmação de entrada e de baixa seguem o [ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md).
 
 ### Convenções da API
 

@@ -1,9 +1,9 @@
-undefined[#51](https://github.com/devRafaCoelho/estoque-inteligente/pull/51)undefined[#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50)undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 008 — Tasks: Domínio do estoque
+undefined[#52](https://github.com/devRafaCoelho/estoque-inteligente/pull/52)undefined[#51](https://github.com/devRafaCoelho/estoque-inteligente/pull/51)undefined[#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50)undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 008 — Tasks: Domínio do estoque
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -241,7 +241,7 @@ undefined[#51](https://github.com/devRafaCoelho/estoque-inteligente/pull/51)unde
 
 ## Fechamento
 
-- [ ] **EI-106. Documentar a base do estoque**
+- [x] **EI-106. Documentar a base do estoque**
   - **Atende:** CA-17, CA-18 (RNF-01, RF-08, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-105
@@ -254,9 +254,9 @@ undefined[#51](https://github.com/devRafaCoelho/estoque-inteligente/pull/51)unde
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então citam `inventory` e a auditoria de saldo.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
+  - **Done:** Documentação atualizada e spec 008 concluída.
+  - **Resultado:** pass — `docs/00-status-atual.md`, `docs/02-arquitetura.md`, `docs/03-banco-de-dados.md` e `apps/api/README.md` citam `inventory` e a auditoria de saldo. Gate: `pnpm verify` passou.
+  - **Achados:** Corrigido o cabeçalho quebrado da tabela em `docs/specs/README.md`.
   - **Aprendizado:** —
 
 ---

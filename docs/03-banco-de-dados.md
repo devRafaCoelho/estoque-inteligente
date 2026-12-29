@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e a seguinte cria a trigger `set_updated_at`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
+**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e as seguintes criam a trigger `set_updated_at`, um índice de trigramas nos apelidos e a auditoria de saldo. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
 
 No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` aplica migrations e seed. O banco de produção adotou a baseline em 2026-12-29 ([spec 004](./specs/004-strangler-fig/spec.md)). Desde então, o container da API aplica as migrations pendentes e o seed ao iniciar, pela conexão direta do Neon ([ADR-0021](./adr/0021-migrations-na-subida-do-container.md)). O legado embutido não altera o schema.
 
@@ -22,7 +22,7 @@ No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` a
 | Conta | `users`, `user_auth_identities`, `password_reset_tokens`, `user_preferences` |
 | Casa | `households`, `household_members`, `household_invites` |
 | Catálogo | `products`, `product_aliases`, `product_categories`, `stock_units`, `brazilian_states` |
-| Estoque | `stock_intakes`, `stock_intake_items`, `stock_outs`, `stock_out_items`, `stock_movements` |
+| Estoque | `stock_intakes`, `stock_intake_items`, `stock_outs`, `stock_out_items`, `stock_movements`, `stock_balance_audits` |
 | Financeiro | `purchases`, `purchase_items` |
 | Lista | `shopping_lists`, `shopping_list_items`, `shopping_list_shares` |
 | Notificações | `notifications`, `push_subscriptions` |
@@ -44,6 +44,7 @@ erDiagram
   USERS ||--o{ STOCK_OUTS : consome
   STOCK_OUTS ||--o{ STOCK_OUT_ITEMS : itens
   PRODUCTS ||--o{ STOCK_MOVEMENTS : movimenta
+  PRODUCTS ||--o{ STOCK_BALANCE_AUDITS : audita
   USERS ||--o{ PURCHASES : gasta
   PURCHASES ||--o{ PURCHASE_ITEMS : linhas
   USERS ||--o{ SHOPPING_LISTS : monta
@@ -58,11 +59,19 @@ erDiagram
 
 Enums principais: `product_category`, `stock_unit`, `intake_source` (natural_language, nf_qr, receipt_photo, manual, chat), `intake_status` (draft, confirmed, cancelled), `stock_out_source`, `movement_type` (in, out, adjust), `shopping_item_origin`, `notification_type`, `auth_provider`. Lista completa em `docs/historico/DATABASE.md`.
 
+### Saldo e auditoria
+
+A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). O módulo `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days`; `catalog` grava as demais colunas. As rotas legadas ainda alteram o saldo até serem migradas.
+
+- **Concorrência:** `PrismaStockLedger` trava os produtos em ordem de id (`FOR NO KEY UPDATE`) e grava com `quantity = quantity + delta`, na mesma transação das movimentações.
+- **Auditoria:** a trigger `trg_products_audit_balance` grava em `stock_balance_audits` toda variação de `products.quantity`, inclusive as do legado. Autor e origem vêm dos parâmetros de transação `estoque.actor_id` e `estoque.audit_origin`; sem eles, `actor_id` fica nulo e `origin` vale `unattributed`.
+- **Imutabilidade:** `trg_stock_balance_audits_immutable` recusa `UPDATE` e `DELETE`, exceto a cascata de um produto apagado fisicamente. A consulta é feita direto no banco.
+
 ### Problemas encontrados no modelo atual
 
 | Problema | Onde | Tratamento planejado |
 |----------|------|----------------------|
-| **Lost update no saldo:** a aplicação calcula a nova quantidade e grava o valor absoluto (`SET quantity = $1`). Duas confirmações simultâneas (dois membros da casa) podem sobrescrever uma à outra | `ProductRepository.setQuantity` e `applyIntake` | Atualização atômica relativa (`quantity = GREATEST(quantity - $1, 0)`) ou `SELECT … FOR UPDATE` no agregado; teste de integração com duas transações concorrentes (Etapa 4) |
+| **Lost update no saldo:** a aplicação calcula a nova quantidade e grava o valor absoluto (`SET quantity = $1`). Duas confirmações simultâneas (dois membros da casa) podem sobrescrever uma à outra | `ProductRepository.setQuantity` e `applyIntake` | Atualização atômica relativa (`quantity = GREATEST(quantity - $1, 0)`) ou `SELECT … FOR UPDATE` no agregado; teste de integração com duas transações concorrentes (Etapa 4). O mecanismo existe em `inventory` desde a [spec 008](./specs/008-dominio-inventory/spec.md) e passa a valer nas confirmações com a spec 011 |
 | `updated_at` mantido à mão em cada `UPDATE` | Repositórios | Trigger `set_updated_at` criada na spec 003 |
 | `media_url` guardava o caminho da foto do cupom | `stock_intakes.media_url` | Não é mais preenchido desde a Etapa 0; remover coluna (Etapa 4) |
 | Sem histórico de schema | `database.sql` | Prisma Migrate com `0_baseline` criado na spec 003 |
@@ -86,7 +95,7 @@ Enums principais: `product_category`, `stock_unit`, `intake_source` (natural_lan
 |-----------|----------|-------|
 | Trigger `set_updated_at()` | `updated_at` automático em todas as tabelas que têm a coluna (criada) | 2 |
 | `idempotency_keys` (`key`, `user_id`, `request_hash`, `response`, `created_at`) | Repetir a resposta de `confirm` para a mesma `Idempotency-Key`; expira em 24 h | 4 |
-| Trigger de auditoria em `stock_movements` / `products.quantity` | Registro imutável de quem alterou o saldo e quando | 4 |
+| `stock_balance_audits` e trigger de auditoria em `products.quantity` | Registro imutável de quem alterou o saldo e quando (criada) | 4 |
 | `outbox_events` (`id`, `type`, `payload`, `occurred_at`, `processed_at`, `attempts`) | Eventos gravados na mesma transação da escrita | 5 |
 | `processed_events` (`event_id`, `consumer`) | Consumidor idempotente: não processa o mesmo evento duas vezes | 5 |
 | Views do financeiro (`v_monthly_spend_by_category`…) | Leitura agregada (CQRS nível 2); materializada só se ficar lenta | 5 |
