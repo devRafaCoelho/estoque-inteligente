@@ -42,12 +42,16 @@ export function createRequestLogger(logger: AppLogger): HttpLogger {
     route: paths.get(req),
     status: res.statusCode,
     durationMs,
-    userId: null,
+    userId:
+      (req as IncomingMessage & { user?: { id?: string } }).user?.id ?? null,
   });
 
   return pinoHttp({
     logger,
     quietReqLogger: true,
+    autoLogging: {
+      ignore: (req) => /^\/health\/?$/i.test(pathOf(req.url)),
+    },
     quietResLogger: true,
     customAttributeKeys: { reqId: 'requestId', responseTime: 'durationMs' },
     genReqId: (req, res) => {

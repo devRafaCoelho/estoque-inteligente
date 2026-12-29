@@ -34,7 +34,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 2 do [roadmap](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
-2. Seguir com a EI-035 em [`tasks.md`](./specs/003-api-nest-esqueleto/tasks.md), com `executar-feature`.
+2. Seguir com a EI-038 em [`tasks.md`](./specs/003-api-nest-esqueleto/tasks.md), com `executar-feature`.
 
 ### Pendências que não bloqueiam
 

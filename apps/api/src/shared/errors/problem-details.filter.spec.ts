@@ -9,7 +9,7 @@ import { DomainErrorRegistry } from './domain-error.registry.js';
 
 describe('ProblemDetailsFilter', () => {
   let t: TestApp;
-  const get = (path: string) => fetch(`${t.url}${path}`);
+  const get = (path: string) => fetch(`${t.url}${path}`, { headers: t.auth });
 
   beforeAll(async () => {
     t = await createTestApp({ controllers: [ProbeController] });
@@ -94,7 +94,7 @@ describe('ProblemDetailsFilter', () => {
     async ({ payload, status, detail }) => {
       const res = await fetch(`${t.url}/probe/items`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...t.auth, 'Content-Type': 'application/json' },
         body: payload,
       });
 

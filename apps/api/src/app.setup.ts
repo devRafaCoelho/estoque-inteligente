@@ -1,9 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import { Logger } from 'nestjs-pino';
+import { APP_CONFIG, type AppConfig } from './shared/config/config.js';
 import {
   createRequestLogger,
   type AppLogger,
 } from './shared/logging/logger.js';
+
+import { REQUEST_ID_HEADER } from './shared/logging/request-id.js';
 
 /** Configuração HTTP comum à execução e aos testes. */
 export function setupApp(
@@ -13,6 +16,12 @@ export function setupApp(
   app.useLogger(app.get(Logger));
   // Antes de qualquer outro middleware, para toda resposta ter id e log.
   app.use(createRequestLogger(logger));
+  const { corsOrigins } = app.get<AppConfig>(APP_CONFIG);
+  app.enableCors({
+    // Requisições sem `Origin` passam; origem desconhecida fica sem liberação.
+    origin: corsOrigins,
+    exposedHeaders: [REQUEST_ID_HEADER],
+  });
   app.enableShutdownHooks();
   return app;
 }

@@ -1,7 +1,11 @@
 import { Controller, Get, Post } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, type TestApp } from '../../../test/test-app.js';
+import {
+  createTestApp,
+  TEST_USER,
+  type TestApp,
+} from '../../../test/test-app.js';
 
 @Controller('probe')
 class ProbeController {
@@ -34,7 +38,7 @@ describe('request logging', () => {
   it('generates a UUID shared by the response and the logs [CA-12]', async () => {
     t.rawLogs.length = 0;
 
-    const res = await fetch(`${t.url}/probe`);
+    const res = await fetch(`${t.url}/probe`, { headers: t.auth });
 
     const id = res.headers.get('x-request-id');
     expect(id).toMatch(UUID);
@@ -45,6 +49,7 @@ describe('request logging', () => {
       route: '/probe',
       status: 200,
       durationMs: expect.any(Number),
+      userId: TEST_USER.id,
     });
     expect(t.logs().find((log) => log.msg === 'inside handler')).toMatchObject({
       requestId: id,
@@ -53,7 +58,7 @@ describe('request logging', () => {
 
   it('reuses a safe incoming id [CA-12]', async () => {
     const res = await fetch(`${t.url}/probe`, {
-      headers: { 'X-Request-Id': 'abc-123' },
+      headers: { ...t.auth, 'X-Request-Id': 'abc-123' },
     });
 
     expect(res.headers.get('x-request-id')).toBe('abc-123');
@@ -63,7 +68,7 @@ describe('request logging', () => {
     'replaces the unsafe id %s [CA-12]',
     async (received) => {
       const res = await fetch(`${t.url}/probe`, {
-        headers: { 'X-Request-Id': received },
+        headers: { ...t.auth, 'X-Request-Id': received },
       });
 
       expect(res.headers.get('x-request-id')).toMatch(UUID);

@@ -36,7 +36,7 @@
 | `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | [#17](https://github.com/devRafaCoelho/estoque-inteligente/pull/17) |
 | `feat/ei-032-api-logging` | EI-032 | [#18](https://github.com/devRafaCoelho/estoque-inteligente/pull/18) |
 | `feat/ei-033-api-errors` | EI-033, EI-034 | [#19](https://github.com/devRafaCoelho/estoque-inteligente/pull/19) |
-| `feat/ei-035-api-health-auth` | EI-035, EI-036, EI-037 | |
+| `feat/ei-035-api-health-auth` | EI-035, EI-036, EI-037 | [#20](https://github.com/devRafaCoelho/estoque-inteligente/pull/20) |
 | `feat/ei-038-api-openapi` | EI-038, EI-039 | |
 
 ---
@@ -305,7 +305,7 @@
 
 ## Health, autenticação e CORS
 
-- [ ] **EI-035. Expor `GET /health`**
+- [x] **EI-035. Expor `GET /health`**
   - **Atende:** CA-08 (RF-08, RF-12)
   - **Camada:** api
   - **Modo:** agente
@@ -319,11 +319,11 @@
   - **Validação:** contract
   - **Teste:** `apps/api/src/shared/health/health.controller.spec.ts` (criar):
     1. Dado o banco indisponível quando chamo `/health` então recebo `200` válido pelo contrato.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `HealthController` em `GET /health`, fora do log de requisições.
+  - **Resultado:** pass — `vitest run src/shared/health/health.controller.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
 
-- [ ] **EI-036. Proteger as rotas com JWT**
+- [x] **EI-036. Proteger as rotas com JWT**
   - **Atende:** CA-08, CA-12, CA-13, CA-14 (RF-08, RF-12, RF-11, RNF-01, RN-04)
   - **Camada:** api
   - **Modo:** pair
@@ -339,12 +339,12 @@
     1. Dado um token assinado pelo legado quando chamo a rota de teste então recebo `id` e `email`.
     2. Dado token ausente, expirado, com assinatura errada ou outro algoritmo quando chamo então recebo `401`.
     3. Dado `/health` sem token quando chamo então recebo `200`.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `JwtAuthGuard` global com HS256 fixo, `@Public()`, `@CurrentUser()` e `userId` no log.
+  - **Resultado:** pass — `vitest run src/shared/auth/jwt-auth.guard.spec.ts` (7/7), com token assinado pelo `signToken` real do legado. Gate: `pnpm verify` passou.
+  - **Achados:** Além do que o legado confere, o guard exige `sub` e `email` no token. O legado sempre emite os dois.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-037. Configurar o CORS**
+- [x] **EI-037. Configurar o CORS**
   - **Atende:** CA-15 (RF-13)
   - **Camada:** api
   - **Modo:** agente
@@ -359,9 +359,9 @@
   - **Teste:** `apps/api/src/cors.spec.ts` (criar):
     1. Dado uma origem permitida quando faz preflight então a resposta a libera.
     2. Dado uma origem desconhecida quando chama então não há cabeçalho de liberação.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** CORS em `app.setup.ts` com as origens de `CORS_ORIGIN` e `X-Request-Id` exposto.
+  - **Resultado:** pass — `vitest run src/cors.spec.ts` (4/4). Gate: `pnpm verify` passou.
+  - **Achados:** —
 
 
 ## Documentação e fechamento

@@ -10,7 +10,7 @@ describe('contract validation', () => {
   const post = (body: unknown) =>
     fetch(`${t.url}/probe/items`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...t.auth, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
 
@@ -43,7 +43,7 @@ describe('contract validation', () => {
 
   it('turns a response outside the contract into a generic 500 [CA-10]', async () => {
     const body = await readProblem(
-      await fetch(`${t.url}/probe/broken-response`),
+      await fetch(`${t.url}/probe/broken-response`, { headers: t.auth }),
     );
 
     expect(body).toMatchObject({
