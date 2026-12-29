@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 4](./05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa) — ainda não iniciada.
+**Etapa atual:** [Etapa 4](./05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa) — specs aprovadas, execução ainda não iniciada.
 
 ## O que existe hoje
 
@@ -35,7 +35,8 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 4 do [roadmap](./05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa).
-2. Especificar `008-dominio-inventory` com `especificar-feature`. Na Etapa 4, substituir o `ProductStock` transitório de `legacy-bridge/compat/` ([ADR-0022](./adr/0022-efeitos-entre-contextos-antes-do-outbox.md)) e manter a exceção de saldo do [ADR-0023](./adr/0023-saldo-no-cadastro-de-produto-durante-a-migracao.md).
+2. Executar as [tasks da spec 008](./specs/008-dominio-inventory/tasks.md), começando pela EI-096. Ela substitui o `ProductStock` transitório de `legacy-bridge/compat/`.
+3. Planejar com `planejar-feature` as specs aprovadas [009](./specs/009-entrada-texto-foto-nf/spec.md), [010](./specs/010-baixa/spec.md) e [011](./specs/011-confirmacao-idempotente/spec.md).
 
 ### Pendências que não bloqueiam
 

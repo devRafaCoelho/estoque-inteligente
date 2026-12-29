@@ -30,3 +30,6 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0022](./0022-efeitos-entre-contextos-antes-do-outbox.md) | Efeitos entre contextos antes do outbox (complementa o 0010) | aceita |
 | [0023](./0023-saldo-no-cadastro-de-produto-durante-a-migracao.md) | Saldo no cadastro e na edição de produto enquanto o web legado existir | aceita |
 | [0024](./0024-agente-escreve-todo-o-codigo.md) | O agente escreve todo o código no fluxo spec → plano → execução | aceita |
+| [0025](./0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md) | Colunas de `products` divididas entre catálogo e estoque e efeitos da confirmação até o outbox (complementa o 0010 e o 0022) | aceita |
+| [0026](./0026-atalhos-de-baixa-durante-a-migracao.md) | Atalhos de baixa imediata mantidos enquanto o web legado existir (complementa o 0023) | aceita |
+| [0027](./0027-idempotency-key-opcional-durante-a-migracao.md) | `Idempotency-Key` opcional enquanto o web legado existir | aceita |

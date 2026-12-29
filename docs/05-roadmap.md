@@ -113,7 +113,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** hexagonal (`04-arquitetura.md` §4); DDD — agregado, VO, linguagem ubíqua (`04-arquitetura.md` §7); Strategy/Factory (`04-arquitetura.md` §7); idempotência (`06-api-rest.md` §3); transações, isolamento e concorrência (`07-banco-de-dados.md` §5); triggers de auditoria (`07-banco-de-dados.md` §3).
 **Pronto quando:** entrada (todas as origens) e baixa atendidas pelo Nest; domínio testado sem banco; confirmar duas vezes não duplica estoque; duas baixas simultâneas resultam no saldo correto.
-**Specs sugeridas:** `008-dominio-inventory`, `009-entrada-texto-foto-nf`, `010-baixa`, `011-confirmacao-idempotente`.
+**Specs sugeridas:** [`008-dominio-inventory`](./specs/008-dominio-inventory/spec.md), [`009-entrada-texto-foto-nf`](./specs/009-entrada-texto-foto-nf/spec.md), [`010-baixa`](./specs/010-baixa/spec.md), [`011-confirmacao-idempotente`](./specs/011-confirmacao-idempotente/spec.md).
 
 ## Etapa 5 — Eventos e leitura: lista, financeiro, painel
 
