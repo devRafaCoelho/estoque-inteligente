@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -27,7 +27,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-130-stock-out-foundation` | EI-130, EI-131, EI-132 | *(execução)* |
+| `feat/ei-130-stock-out-foundation` | EI-130, EI-131, EI-132 | [#67](https://github.com/devRafaCoelho/estoque-inteligente/pull/67) |
 | `feat/ei-133-stock-out-draft-routes` | EI-133, EI-134, EI-135 | *(execução)* |
 | `feat/ei-136-quick-stock-out` | EI-136, EI-137 | *(execução)* |
 | `docs/ei-138-close-stock-out` | EI-138, EI-139 | *(execução)* |
@@ -36,7 +36,7 @@
 
 ## Contrato e domínio
 
-- [ ] **EI-130. Definir os contratos da baixa**
+- [x] **EI-130. Definir os contratos da baixa**
   - **Atende:** CA-04, CA-07, CA-09, CA-13, CA-14 (RF-09, RNF-02)
   - **Camada:** contracts
   - **Depende de:** —
@@ -50,12 +50,12 @@
   - **Teste:** `packages/contracts/src/stock-out.spec.ts` (criar) + cenários:
     1. Dado o corpo montado pelo web então a validação aceita.
     2. Dado 201 itens ou uma origem `chat` na criação então a validação recusa.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Contratos da baixa e dos atalhos em `packages/contracts/src/stock-out.ts`.
+  - **Resultado:** pass — `vitest run stock-out` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-131. Completar as regras do agregado `StockOut`**
+- [x] **EI-131. Completar as regras do agregado `StockOut`**
   - **Atende:** CA-04, CA-08, CA-13 (RN-06, RN-10, RNF-02)
   - **Camada:** api
   - **Depende de:** —
@@ -69,14 +69,14 @@
   - **Teste:** `domain/stock-out.spec.ts` (estender) + cenários:
     1. Dado 201 itens então o agregado recusa.
     2. Dado nenhuma sugestão então a quantidade padrão é 1 na unidade do produto.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Limite de 200 itens, `defaultQuantity`, `assertDraft` público e novos erros de baixa.
+  - **Resultado:** pass — `vitest run domain/stock-out` (11/11). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `StockOut` guarda o limite de itens e a regra da quantidade padrão, então qualquer caso de uso que crie uma baixa obedece às mesmas regras.
 
 ## Persistência
 
-- [ ] **EI-132. Persistir as baixas no Postgres**
+- [x] **EI-132. Persistir as baixas no Postgres**
   - **Atende:** CA-06, CA-08, CA-13 (RF-04, RN-03, RNF-03)
   - **Camada:** api
   - **Depende de:** EI-131
@@ -91,10 +91,10 @@
     1. Dado uma baixa de outra pessoa então busca e lock não a encontram.
     2. Dado 2 e 50 itens então gravar faz o mesmo número de consultas.
     3. Dado várias baixas então a paginação não repete nem perde registros.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `StockOutRepository`, `PrismaStockOutRepository`, `StockLedger.read` e `draft-storage.ts` com o cursor comum.
+  - **Resultado:** pass — `vitest run prisma-stock-out-repository` (4/4), junto com os demais repositórios (19/19). Gate: `pnpm verify` passou.
+  - **Achados:** A tabela guarda só o número de `available_qty`; na releitura ele recebe a unidade do item.
+  - **Aprendizado:** Toda consulta do repositório filtra por `user_id`, e o razão filtra pelo escopo. Um id de outra pessoa se comporta como inexistente.
 
 ## Rascunhos
 

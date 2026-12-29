@@ -149,6 +149,10 @@ export class InMemoryStockLedger implements StockLedger {
     return product && visible(product.owner, scope) ? product : undefined;
   }
 
+  read(scope: InventoryScope, productIds: readonly string[]) {
+    return this.lock(scope, productIds);
+  }
+
   async lock(
     scope: InventoryScope,
     productIds: readonly string[],

@@ -229,3 +229,17 @@ export class NfCollectionError extends InventoryError {
     return this.#info;
   }
 }
+
+export class StockOutNotFoundError extends InventoryError {
+  constructor() {
+    super('Baixa não encontrada');
+  }
+}
+
+export class NoMatchingProductsError extends InventoryError {
+  constructor() {
+    super(
+      'Nenhum produto do texto foi encontrado no estoque. Confira os nomes e tente novamente.',
+    );
+  }
+}

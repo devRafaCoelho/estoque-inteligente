@@ -37,6 +37,12 @@ export interface StatsUpdate {
 
 /** Razão do estoque. Toda operação respeita o escopo do produto. */
 export interface StockLedger {
+  /** Lê os saldos sem travá-los. Ausentes ficam de fora. */
+  read(
+    scope: InventoryScope,
+    productIds: readonly string[],
+  ): Promise<Map<string, StockBalance>>;
+
   /** Trava os saldos até o fim da unidade de trabalho. Ausentes ficam de fora. */
   lock(
     scope: InventoryScope,

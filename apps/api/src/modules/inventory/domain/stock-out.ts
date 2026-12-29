@@ -10,12 +10,13 @@ import {
   type RawPayload,
 } from './draft-status.js';
 import {
+  InvalidItemCountError,
   StockOutNotDraftError,
   StockProductNotFoundError,
   UnlinkedItemError,
 } from './errors.js';
 import type { StockOutConfirmed, StockOutConfirmedItem } from './events.js';
-import { Quantity } from './quantity.js';
+import { Quantity, type StockUnit } from './quantity.js';
 import type { StockBalance, StockChange } from './stock-balance.js';
 
 export type StockOutSource = 'natural_language' | 'chat' | 'manual' | 'nudge';
@@ -87,15 +88,30 @@ function assess(
   return { availableQty, warning: exceeds ? 'exceeds_stock' : null };
 }
 
-const buildStockOutItems = (
+export const MAX_STOCK_OUT_ITEMS = 200;
+
+/** Quantidade de um item aberto sem valor: a usual sugerida ou 1. */
+export const defaultQuantity = (
+  suggested: Quantity | null | undefined,
+  unit: StockUnit,
+): Quantity =>
+  suggested && !suggested.isZero
+    ? suggested.relabel(unit)
+    : Quantity.of(1, unit);
+
+function buildStockOutItems(
   inputs: readonly StockOutItemInput[],
   balances: Balances,
-) =>
-  buildItems<StockOutItemInput, StockOutItem>(inputs, (input, base) => {
+) {
+  if (!inputs.length || inputs.length > MAX_STOCK_OUT_ITEMS) {
+    throw new InvalidItemCountError(MAX_STOCK_OUT_ITEMS);
+  }
+  return buildItems<StockOutItemInput, StockOutItem>(inputs, (input, base) => {
     const quantity = input.quantity.requirePositive();
     const balance = base.productId ? balances.get(base.productId) : undefined;
     return { ...base, quantity, ...assess(base.productId, quantity, balance) };
   });
+}
 
 /** Agregado de uma baixa de estoque. */
 export class StockOut {
@@ -221,7 +237,8 @@ export class StockOut {
     this.state = { ...this.state, status: 'cancelled', updatedAt: now };
   }
 
-  private assertDraft(action: DraftAction): void {
+  /** Recusa cedo uma alteração em baixa que não é rascunho. */
+  assertDraft(action: DraftAction): void {
     assertDraft(
       this.state.status,
       () => new StockOutNotDraftError(this.state.id, action),

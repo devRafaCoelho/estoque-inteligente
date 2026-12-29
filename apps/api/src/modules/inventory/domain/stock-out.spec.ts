@@ -2,13 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   EmptyConfirmationError,
   InsufficientStockError,
+  InvalidItemCountError,
   StockOutNotDraftError,
   StockProductNotFoundError,
   UnlinkedItemError,
 } from './errors.js';
 import { Quantity } from './quantity.js';
 import { StockBalance } from './stock-balance.js';
-import { StockOut, type StockOutItemInput } from './stock-out.js';
+import {
+  defaultQuantity,
+  StockOut,
+  type StockOutItemInput,
+} from './stock-out.js';
 
 const now = new Date('2026-12-29T12:00:00Z');
 const un = (value: number) => Quantity.of(value, 'un');
@@ -44,6 +49,19 @@ const confirm = (
   });
 
 describe('StockOut', () => {
+  it('limits the number of items [CA-13]', () => {
+    expect(draft(Array(200).fill(item(1))).items).toHaveLength(200);
+    expect(() => draft(Array(201).fill(item(1)))).toThrow(
+      InvalidItemCountError,
+    );
+    expect(() => draft([])).toThrow(InvalidItemCountError);
+  });
+
+  it('defaults to the suggestion or one unit [CA-04]', () => {
+    expect(defaultQuantity(un(2), 'un').value).toBe(2);
+    expect(defaultQuantity(null, 'kg')).toEqual(Quantity.of(1, 'kg'));
+  });
+
   it.each([
     ['confirmed', (s: StockOut) => void confirm(s)],
     ['cancelled', (s: StockOut) => s.cancel(now)],
