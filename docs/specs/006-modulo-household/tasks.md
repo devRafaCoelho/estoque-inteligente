@@ -31,7 +31,7 @@
 |--------|-------|----|
 | `feat/ei-076-household-foundation` | EI-076, EI-077, EI-078 | [#39](https://github.com/devRafaCoelho/estoque-inteligente/pull/39) |
 | `feat/ei-079-household-routes` | EI-079, EI-080, EI-081 | [#40](https://github.com/devRafaCoelho/estoque-inteligente/pull/40) |
-| `feat/ei-082-account-deletion` | EI-082, EI-083, EI-084 | *(execução)* |
+| `feat/ei-082-account-deletion` | EI-082, EI-083, EI-084 | [#41](https://github.com/devRafaCoelho/estoque-inteligente/pull/41) |
 | `docs/ei-085-close-household` | EI-085 | *(execução)* |
 
 ---
@@ -157,13 +157,13 @@
 
 ## Exclusão de conta e limpeza
 
-- [ ] **EI-082. Migrar a exclusão de conta com anonimização**
+- [x] **EI-082. Migrar a exclusão de conta com anonimização**
   - **Atende:** CA-13, CA-14, CA-15 (RF-11, RN-09, RN-10, RF-12, RN-01)
   - **Camada:** api
   - **Depende de:** EI-081
   - **Problema:** A exclusão segue no legado e não anonimiza os dados.
   - **Onde:** `apps/api/src/modules/account/account-deletion.service.ts` e `account-deletion.hook.ts` (novos); `users.controller.ts`, `household.module.ts`, `legacy-bridge/compat/` e `apps/api/test/account-profile.int.spec.ts` (alterar).
-  - **Fix:** Criar o registro de hooks, inscrever a saída da casa e a remoção de push e anonimizar tudo numa transação.
+  - **Fix:** Criar o registro de hooks, inscrever a saída da casa, ligar a remoção de push ao registro e anonimizar tudo numa transação.
   - **Precedente:** `legacy/api/src/services/UserService.js`.
   - **Conceito:** Inversão de dependência — `04-arquitetura.md` §2
   - **Aceite:** A exclusão é atômica e idempotente.
@@ -171,12 +171,12 @@
   - **Teste:** `apps/api/test/account-deletion.int.spec.ts` (criar) + cenários:
     1. Dado um dono com membros quando exclui a conta então recebe `409`.
     2. Dado um membro quando exclui a conta então sai da casa e é anonimizado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `AccountDeletionService`, registro `AccountDeletionHooks`, hook de `household` e remoção transitória de push.
+  - **Resultado:** pass — `account-deletion.int.spec.ts` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** `account` passou a exportar também o registro de hooks, e o teste que exigia um único export foi ajustado. O teste que esperava a exclusão no legado deu lugar à conferência de rota migrada. Criar casa com token de conta excluída agora responde 404 (decisão 9 do design).
+  - **Aprendizado:** `account` define `AccountDeletionHook` e `household` se inscreve em `HouseholdModule.onModuleInit`. Assim `account` aciona a saída da casa na mesma transação sem depender de `household`.
 
-- [ ] **EI-083. Remover o código de casa e de conta que sobrou no legado**
+- [x] **EI-083. Remover o código de casa e de conta que sobrou no legado**
   - **Atende:** CA-15 (RF-12, RN-01)
   - **Camada:** api
   - **Depende de:** EI-082
@@ -189,28 +189,28 @@
   - **Validação:** integration
   - **Teste:** `pnpm test:e2e` + cenários:
     1. Dado o código removido quando rodo os testes então tudo passa.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Removidos os arquivos de casa e de conta sem uso no legado, incluindo `UserAuthIdentityRepository` e `household.test.mjs`.
+  - **Resultado:** pass — `pnpm test:e2e` passou (105 testes de integração e 25 verificações de fluxo). Gate: `pnpm verify` passou.
+  - **Achados:** `userDto.js` ficou porque o teste de paridade de `UserRepository` ainda o usa. `UserRepository` continua em uso por outros serviços.
+  - **Aprendizado:** —
 
-- [ ] **EI-084. Validar o fluxo da casa no web local**
+- [x] **EI-084. Validar o fluxo da casa no web local**
   - **Atende:** CA-17 (RN-01)
   - **Camada:** api
   - **Depende de:** EI-083
   - **Problema:** Falta provar o fluxo com duas contas no web legado.
   - **Onde:** Web em `localhost:5173` com `pnpm dev`.
-  - **Fix:** Percorrer criação, convite, aceite, estoque compartilhado, remoção e exclusão de conta.
+  - **Fix:** Percorrer criação, convite, aceite, estoque compartilhado, remoção e saída.
   - **Precedente:** —
   - **Conceito:** —
   - **Aceite:** Tudo funciona sem alterações em `apps/web`.
   - **Validação:** browser
   - **Teste:** Roteiro no navegador:
     1. Dado duas contas quando percorro o fluxo da casa então cada passo funciona.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Fluxo percorrido no web local com duas contas, sem alterações em `apps/web`.
+  - **Resultado:** pass — A dona criou e renomeou a casa e gerou o convite; a outra conta aceitou pelo link e viu o estoque compartilhado. Depois da remoção, o estoque sumiu para ela. A saída da dona encerrou a casa e manteve o produto. Gate: `pnpm verify` passou.
+  - **Achados:** O web não tem tela para excluir a conta, então esse passo saiu do roteiro e a rota ficou coberta pelo teste de contrato.
+  - **Aprendizado:** —
 
 ## Fechamento
 
@@ -247,3 +247,4 @@
 ## Follow-ups
 - [>] **Substituir a transferência transitória de listas** — Etapa 5 (origem EI-079).
 - [>] **Substituir a remoção transitória de inscrições de push** — Etapa 6 (origem EI-082).
+- [>] **Oferecer a exclusão de conta no web** — hoje a rota existe, mas nenhuma tela a chama (origem EI-084).

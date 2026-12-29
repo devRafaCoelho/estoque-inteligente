@@ -92,6 +92,19 @@ describe('HouseholdService', () => {
     expect((await f.service.getMine(member.id)).household).toBeNull();
   });
 
+  it('applies the account deletion rules [CA-13, CA-14]', async () => {
+    const { owner, member, outsider } = await f.scenario();
+
+    await expect(
+      f.service.leaveForAccountDeletion(owner.id),
+    ).rejects.toMatchObject(fails('conflict'));
+    await f.service.leaveForAccountDeletion(outsider.id);
+    await f.service.leaveForAccountDeletion(member.id);
+    expect(f.households.size).toBe(1);
+    await f.service.leaveForAccountDeletion(owner.id);
+    expect(f.households.size).toBe(0);
+  });
+
   it('applies the leaving rules [CA-11]', async () => {
     const { owner, member, id } = await f.scenario();
 

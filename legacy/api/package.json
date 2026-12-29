@@ -18,7 +18,6 @@
     "test:shopping-spend": "node tests/shoppingListSpend.test.mjs",
     "test:shopping-share": "node tests/shoppingListShare.test.mjs",
     "test:shopping-share-privacy": "node tests/shoppingListSharePrivacy.test.mjs",
-    "test:household": "node tests/household.test.mjs",
     "test:household-scope": "node tests/householdScope.test.mjs",
     "test:nf-url": "node tests/nfUrlParser.test.mjs",
     "test:nf-collectors": "node tests/nfCollectors.test.mjs",

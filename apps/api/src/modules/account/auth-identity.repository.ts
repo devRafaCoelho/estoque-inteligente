@@ -59,6 +59,10 @@ export class AuthIdentityRepository {
     });
   }
 
+  async deleteAll(userId: string): Promise<void> {
+    await this.db.client.userAuthIdentity.deleteMany({ where: { userId } });
+  }
+
   async touchLastUsed(id: string): Promise<void> {
     await this.db.client.userAuthIdentity.update({
       where: { id },

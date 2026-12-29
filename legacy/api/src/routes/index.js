@@ -1,4 +1,3 @@
-const userRoutes = require("./userRoutes");
 const productRoutes = require("./productRoutes");
 const intakeRoutes = require("./intakeRoutes");
 const stockOutRoutes = require("./stockOutRoutes");
@@ -14,7 +13,6 @@ const shoppingListShareRoutes = require("./shoppingListShareRoutes");
 const nfRoutes = require("./nfRoutes");
 
 function setRoutes(app) {
-  app.use("/api/users", userRoutes);
   app.use("/api/products", productRoutes);
   app.use("/api/intakes", intakeRoutes);
   app.use("/api/stock-outs", stockOutRoutes);

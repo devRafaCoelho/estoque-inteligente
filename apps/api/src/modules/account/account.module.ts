@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../shared/config/config.js';
 import { DomainErrorRegistry } from '../../shared/errors/domain-error.registry.js';
+import { AccountDeletionHooks } from './account-deletion.hook.js';
+import { AccountDeletionService } from './account-deletion.service.js';
 import { AccountDirectoryService } from './account-directory.service.js';
 import { registerAccountErrors } from './account.errors.js';
 import { AuthIdentityRepository } from './auth-identity.repository.js';
@@ -43,9 +45,11 @@ import { UserRepository } from './user.repository.js';
         new AppleOAuthProvider(config.appleClientId),
       ],
     },
+    AccountDeletionHooks,
+    AccountDeletionService,
     AccountDirectoryService,
   ],
-  exports: [AccountDirectoryService],
+  exports: [AccountDirectoryService, AccountDeletionHooks],
 })
 export class AccountModule implements OnModuleInit {
   /** `compat` fornece as implementações das interfaces de outros contextos. */

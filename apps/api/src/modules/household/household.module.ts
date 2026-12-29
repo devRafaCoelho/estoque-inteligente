@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { DomainErrorRegistry } from '../../shared/errors/domain-error.registry.js';
 import { HOUSEHOLD_SCOPE_RESOLVER } from '../../shared/household-scope/household-scope.resolver.js';
+import { AccountDeletionHooks } from '../account/account-deletion.hook.js';
 import {
   HOUSEHOLD_DATA_ATTACHERS,
   type HouseholdDataAttacher,
@@ -55,9 +56,16 @@ export class HouseholdModule implements OnModuleInit {
     };
   }
 
-  constructor(private readonly errors: DomainErrorRegistry) {}
+  constructor(
+    private readonly errors: DomainErrorRegistry,
+    private readonly deletionHooks: AccountDeletionHooks,
+    private readonly households: HouseholdService,
+  ) {}
 
   onModuleInit(): void {
     registerHouseholdErrors(this.errors);
+    this.deletionHooks.register({
+      beforeDelete: (userId) => this.households.leaveForAccountDeletion(userId),
+    });
   }
 }

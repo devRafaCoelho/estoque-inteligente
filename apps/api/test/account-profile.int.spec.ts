@@ -91,15 +91,6 @@ describe('profile routes', () => {
     expect((await prefs(token)).preferences).toMatchObject(changes);
   });
 
-  it('leaves account deletion to legacy', async () => {
-    const { token } = await app.signUp();
-
-    const res = await app.call('DELETE', '/api/users/me', { token });
-
-    expect(app.upstreamOf(res)).toBe('legacy');
-    expect(res.status).toBe(200);
-  });
-
   it('serves the migrated routes only from Nest [CA-17]', async () => {
     const { token } = await app.signUp();
     await app.expectMigrated(
