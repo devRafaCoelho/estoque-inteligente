@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -33,7 +33,7 @@
 | `feat/ei-096-inventory-domain` | EI-096, EI-097, EI-098, EI-099, EI-100 | [#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49) |
 | `feat/ei-101-stock-ledger` | EI-101, EI-102 | [#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50) |
 | `feat/ei-103-inventory-product-stock` | EI-103, EI-104, EI-105 | [#51](https://github.com/devRafaCoelho/estoque-inteligente/pull/51) |
-| `docs/ei-106-close-inventory-domain` | EI-106 | *(execução)* |
+| `docs/ei-106-close-inventory-domain` | EI-106 | [#52](https://github.com/devRafaCoelho/estoque-inteligente/pull/52) |
 
 ---
 
@@ -241,7 +241,7 @@
 
 ## Fechamento
 
-- [ ] **EI-106. Documentar a base do estoque**
+- [x] **EI-106. Documentar a base do estoque**
   - **Atende:** CA-17, CA-18 (RNF-01, RF-08, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-105
@@ -254,9 +254,9 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então citam `inventory` e a auditoria de saldo.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
+  - **Done:** Documentação atualizada e spec 008 concluída.
+  - **Resultado:** pass — `docs/00-status-atual.md`, `docs/02-arquitetura.md`, `docs/03-banco-de-dados.md` e `apps/api/README.md` citam `inventory` e a auditoria de saldo. Gate: `pnpm verify` passou.
+  - **Achados:** Corrigido o cabeçalho quebrado da tabela em `docs/specs/README.md`.
   - **Aprendizado:** —
 
 ---

@@ -2,7 +2,7 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** em produção, com a base transversal e os módulos `account`, `household` e `catalog`. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory` (este ainda sem rotas). O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
@@ -30,6 +30,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/legacy-bridge`          | Único acesso ao legado e escolha de quem atende         |
 | `src/legacy-bridge/compat`   | Implementações transitórias de contextos legados        |
 | `src/modules`                | Módulos de negócio em camadas                           |
+| `src/modules/inventory`      | Estoque em hexagonal: saldo, razão e estimativa         |
 | `src/shared/config`          | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
 | `src/shared/database`        | `PrismaService`, `TransactionRunner` e seed             |
 | `src/shared/logging`         | Logs pino e `X-Request-Id`                              |
@@ -47,6 +48,12 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 Toda rota exige token (documente com `@ApiBearerAuth()`), a menos que tenha `@Public()`. Use `@Body({ schema })` na entrada e `@ContractResponse(schema)` na saída. Para respostas em lista, passe o schema do item.
 
 Rotas que acessam dados da casa usam `@Scoped()` e `@CurrentScope()`. Os repositórios recebem o `HouseholdScope` como primeiro argumento e filtram com `scopeWhere` (Prisma) ou `scopeSql` (`$queryRaw`).
+
+## Estoque
+
+O módulo `inventory` segue a arquitetura hexagonal. `domain/` e `application/` não conhecem Nest nem Prisma; `inventory-ledger.module.ts` liga as portas aos adapters com `useFactory`. Outros módulos consultam estimativas por `InventoryDirectory`.
+
+Em `products`, `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days` ([ADR-0025](../../docs/adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). Altere o saldo só por `ApplyStockChanges`, dentro de uma transação. Uma trigger registra cada alteração em `stock_balance_audits`.
 
 ## Convivência com o legado
 
