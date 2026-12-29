@@ -29,7 +29,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `main` (commit inicial, antes da proteção) | EI-009, EI-010 | |
-| `chore/ei-011-import-legacy-apps` | EI-011 | |
+| `chore/ei-011-import-legacy-apps` | EI-011 | [#1](https://github.com/devRafaCoelho/estoque-inteligente/pull/1) |
 | `chore/ei-012-shared-config-and-contracts` | EI-012 | |
 | `chore/ei-013-architecture-lint` | EI-013 | |
 | `chore/ei-014-verify-script` | EI-014 | |
