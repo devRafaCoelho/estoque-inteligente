@@ -29,7 +29,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `main` (commit inicial, antes da proteção) | EI-009, EI-010 | |
-| `chore/ei-011-import-legacy-apps` | EI-011 | |
+| `chore/ei-011-import-legacy-apps` | EI-011 | [#1](https://github.com/devRafaCoelho/estoque-inteligente/pull/1) |
 | `chore/ei-012-shared-config-and-contracts` | EI-012 | |
 | `chore/ei-013-architecture-lint` | EI-013 | |
 | `chore/ei-014-verify-script` | EI-014 | |
@@ -81,7 +81,7 @@
   - **Resultado:** pass — `git ls-files` com 66 arquivos, incluindo `docs/`, `.cursor/` e `AGENTS.md` e nenhum arquivo proibido; `gh repo view` = `PUBLIC`. Gate: ainda não há scripts de typecheck, lint ou teste na raiz; `pnpm install` funcionou numa cópia temporária.
   - **Achados:** nenhum segredo encontrado em `docs/` e `.cursor/`, inclusive na comparação com os valores dos `.env` locais. Com confirmação do usuário, foram removidos o caminho local do material de estudo (agora em `.study-material.local`, fora do git), o id do projeto e o usuário do banco no Neon e o nome de outro serviço no Render. O `.nvmrc` fixa só a versão major, para acompanhar as correções que Vercel e Render aplicam. O `pnpm-lock.yaml` fica para a EI-011.
 
-- [ ] **EI-011. Mover a API e o web legados para o workspace**
+- [x] **EI-011. Mover a API e o web legados para o workspace**
   - **Atende:** CA-02 (RF-02, RF-03, RN-01)
   - **Camada:** api
   - **Modo:** agente
@@ -97,9 +97,13 @@
     1. Dado um clone limpo quando rodo `pnpm install --frozen-lockfile` e `pnpm build` então ambos passam.
     2. Dado `pnpm dev` quando abro `localhost:5173` e entro com um usuário de teste no Neon `dev` então o painel carrega.
     3. Dado o código copiado quando comparo `src/` com o original então não há diferenças.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** arquivos versionados copiados para `apps/web` (`@estoque/web`) e `legacy/api` (`@estoque/legacy-api`); `pnpm-lock.yaml` gerado com `pnpm import`; scripts `dev` e `build` na raiz; `.env` locais copiados fora do git.
+  - **Resultado:** pass — num clone limpo, `pnpm install --frozen-lockfile` e `pnpm build` passaram; com `pnpm dev`, o login de um usuário de teste no Neon `dev` abriu o painel em `localhost:5173` (usuário removido em seguida); `src/` idêntico ao original nos dois pacotes. Gate: `pnpm verify`, typecheck e lint ainda não existem; os 19 testes legados sem servidor passaram.
   - **Achados:**
+    - O `pnpm import` na raiz não lê os `package-lock.json` dos pacotes. Eles foram unidos num lockfile temporário na raiz, e todas as versões originais foram preservadas.
+    - `workbox-core`, `workbox-precaching` e `workbox-window` eram usadas pelo web sem estar declaradas; entraram em `devDependencies` na mesma versão (7.4.1).
+    - `allowBuilds` em `pnpm-workspace.yaml` libera o build do `esbuild` e bloqueia o do `@scarf/scarf` (telemetria).
+    - `apps/web/scripts/generate-pwa-icons.mjs` usa `sharp`, que já não era declarado no repositório original.
 
 ## Qualidade e contratos
 

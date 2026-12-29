@@ -1,6 +1,10 @@
 {
   "name": "estoque-inteligente",
   "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build"
+  },
   "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "26.x"
