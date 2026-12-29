@@ -30,16 +30,20 @@ A lista de rotas é automática: criar um controller basta para a rota sair do f
 ### Spike
 Código descartável que confirma os pontos abaixo. O resultado e a abordagem final são registrados nesta seção.
 
-| Ponto | O que confirmar |
-|-------|-----------------|
-| Roteamento | Extração confiável das rotas do Nest 12, incluindo parâmetros, `HEAD` e arquivos do Swagger |
-| Carga do legado | O Nest em ESM carrega `legacy/api/src/app.js`, que é CommonJS |
-| Corpo | JSON de até 2 MB e multipart chegam intactos ao legado |
-| CORS e erros | Respostas idênticas às do legado avulso |
-| Guard global | Não interfere nas rotas públicas do legado |
-| Render | O serviço existente aceita trocar o runtime de Node para Docker |
+| Ponto | O que confirmar | Resultado |
+|-------|-----------------|-----------|
+| Roteamento | Extração confiável das rotas do Nest 12, incluindo parâmetros, `HEAD` e arquivos do Swagger | **Ok.** Depois de `app.init()`, o roteador do Express 5 usado pelo Nest expõe cada rota com método e caminho. Rotas com parâmetro, `HEAD`, maiúsculas e barra final foram para o Nest. Os middlewares globais aparecem como `/{*splat}` e precisam ser ignorados; os arquivos estáticos do Swagger ficam sob `/api/docs/`, sem rota própria. |
+| Carga do legado | O Nest em ESM carrega `legacy/api/src/app.js`, que é CommonJS | **Ok.** `createRequire` carrega o Express 4 do legado no mesmo processo. |
+| Corpo | JSON de até 2 MB e multipart chegam intactos ao legado | **Ok.** JSON de 1,9 MB foi lido pelo legado. Um upload de 500 kB chegou em memória e um de 9 MB recebeu `413`. |
+| CORS e erros | Respostas idênticas às do legado avulso | **Ok.** Preflight, `401`, `404`, `422` e JSON inválido tiveram o mesmo status, cabeçalhos e corpo. |
+| Guard global | Não interfere nas rotas públicas do legado | **Ok.** `/api/product-categories` respondeu `200` sem token. |
+| Render | O serviço existente aceita trocar o runtime de Node para Docker | **Ok.** Em Settings > Build > Source > Edit, o diálogo Update Source oferece Docker. O diálogo não tem o campo Dockerfile Path e inicia um deploy ao confirmar. |
 
-Se o despachante falhar, a alternativa é inserir o legado antes do `404` do Nest, com o parser ajustado. Se nenhuma funcionar, a execução para e o plano B do ADR-0002 volta para decisão.
+**Decisão:** seguir com o despachante antes das duas aplicações. O plano B do ADR-0002 não é necessário.
+
+**Abordagem final:** a lista de rotas vem do roteador do Express do Nest, já inicializado, e o casamento de caminhos usa o mesmo mecanismo dele. Assim o despachante concorda com o Nest em parâmetros, maiúsculas e barra final. A rota curinga dos middlewares fica de fora, e o prefixo `/api/docs/` é atribuído ao Nest.
+
+**Render:** o Dockerfile continua em `apps/api/Dockerfile`. O primeiro build após a troca procura `./Dockerfile` e pode falhar, enquanto a instância atual segue no ar; em seguida o caminho é ajustado nas configurações do serviço.
 
 ## Integração com o legado
 
@@ -128,14 +132,14 @@ O CI ganha a construção e um teste de fumaça da imagem. Para que uma falha bl
 - Logs estruturados — `08-observabilidade.md` §2 — correlação também nas rotas legadas.
 
 ## Decisões
-1. **Despachante antes das duas aplicações**, sujeito ao spike — isola os middlewares de cada lado.
+1. **Despachante antes das duas aplicações**, confirmado pelo spike — isola os middlewares de cada lado.
 2. **Migrations na subida do container** — [ADR-0021](../../adr/0021-migrations-na-subida-do-container.md).
 3. **Mesmo serviço no Render** — preserva URL, variáveis e CORS.
 4. **Dois Swaggers durante a migração** — `/api/docs` para o Nest e `/api-docs` para o legado.
 5. **Ponte única com o legado** — facilita remover tudo na Etapa 6.
 
 ## Riscos
-- O Render pode não permitir trocar o runtime de um serviço existente. Nesse caso a execução para antes do deploy para decidir a saída, porque um serviço novo mudaria a URL.
+- A troca de runtime no Render dispara um build antes de o Dockerfile Path poder ser informado — uma falha nesse build mantém a instância atual no ar.
 - Cold start mais lento com Nest e Prisma — dispensar a CLI quando não há pendências e comparar o tempo de subida com o atual.
 - A CLI do Prisma aumenta a imagem — aceitável nesta etapa; medir quando o Dockerfile existir.
 - Manter o processo vivo após uma exceção não capturada pode esconder falhas — esses eventos saem como erro no log, e o comportamento é revisto ao desligar o legado.

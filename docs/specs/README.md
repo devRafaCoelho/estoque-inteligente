@@ -19,4 +19,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [001 — App legado no ar com custo zero](./001-custo-zero-legado/spec.md) | 0 | concluída |
 | [002 — Fundação do monorepo e CI](./002-monorepo-e-ci/spec.md) | 1 | concluída |
 | [003 — Esqueleto da API Nest e migrations](./003-api-nest-esqueleto/spec.md) | 2 | concluída |
-| [004 — Strangler Fig e deploy em container](./004-strangler-fig/spec.md) | 2 | aprovada |
+| [004 — Strangler Fig e deploy em container](./004-strangler-fig/spec.md) | 2 | em execução |

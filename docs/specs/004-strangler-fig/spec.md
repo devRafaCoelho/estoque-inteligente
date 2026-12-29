@@ -1,6 +1,6 @@
 # 004 — Strangler Fig e deploy em container
 
-**Status:** aprovada
+**Status:** em execução
 **Contexto (módulo):** plataforma
 **Etapa:** [2](../../05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0008](../../adr/0008-postgres-neon-prisma-migrations.md), [ADR-0009](../../adr/0009-imagem-do-cupom-nao-e-persistida.md), [ADR-0011](../../adr/0011-hospedagem-custo-zero-uso-pessoal.md), [ADR-0017](../../adr/0017-branches-curtas-pr-ci-obrigatorio.md), [ADR-0020](../../adr/0020-erros-rfc-9457-compativeis-com-web-legado.md), [ADR-0021](../../adr/0021-migrations-na-subida-do-container.md)
