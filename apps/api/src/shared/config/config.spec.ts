@@ -22,7 +22,7 @@ describe('parseConfig', () => {
 
     expect(config).toEqual({
       env: 'development',
-      port: 3002,
+      port: 3001,
       databaseUrl: required.DATABASE_URL,
       jwtSecret: 'secret',
       corsOrigins: ['http://localhost:5173'],

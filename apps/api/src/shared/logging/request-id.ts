@@ -11,6 +11,13 @@ export function resolveRequestId(received: unknown): string {
     : randomUUID();
 }
 
+const SHARED_LINK = /(\/shares\/+public\/+)[^/]+/i;
+
+/** Caminho para o log, sem o token de links compartilhados. */
+export function loggablePath(url: string | undefined): string {
+  return pathOf(url).replace(SHARED_LINK, '$1:token');
+}
+
 /** Caminho da URL sem a query string, que pode conter dados sensíveis. */
 export function pathOf(url: string | undefined): string {
   return (url ?? '/').split('?')[0] || '/';

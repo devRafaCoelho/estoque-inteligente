@@ -17,6 +17,8 @@ const logger = createLogger(testConfig(), {
   },
 });
 
+export { lines as testLogs, logger as testLogger };
+
 export const TEST_USER = {
   id: '6f1c2a4e-8b3d-4c5e-9f70-1a2b3c4d5e6f',
   email: 'ana@example.com',

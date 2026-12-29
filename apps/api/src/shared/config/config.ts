@@ -32,7 +32,7 @@ const EnvSchema = z.object({
     .regex(/^\d+$/)
     .transform(Number)
     .pipe(z.number().int().min(1).max(65535))
-    .default(3002),
+    .default(3001),
   DATABASE_URL: z.string().refine(isPostgresUrl),
   JWT_SECRET: z.string().min(1),
   CORS_ORIGIN: z

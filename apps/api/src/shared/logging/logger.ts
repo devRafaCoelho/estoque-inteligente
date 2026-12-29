@@ -2,9 +2,17 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pino, type DestinationStream, type Logger } from 'pino';
 import { pinoHttp, type HttpLogger } from 'pino-http';
 import type { AppConfig } from '../config/config.js';
-import { pathOf, REQUEST_ID_HEADER, resolveRequestId } from './request-id.js';
+import {
+  loggablePath,
+  pathOf,
+  REQUEST_ID_HEADER,
+  resolveRequestId,
+} from './request-id.js';
 
 export type AppLogger = Logger;
+
+/** Aplicação que atende a requisição no processo único. */
+export type Upstream = 'nest' | 'legacy';
 
 export function createLogger(
   config: AppConfig,
@@ -30,8 +38,14 @@ export function createLogger(
 }
 
 /** Um log por requisição, só com os campos permitidos. */
-export function createRequestLogger(logger: AppLogger): HttpLogger {
-  const paths = new WeakMap<IncomingMessage, string>();
+export function createRequestLogger(
+  logger: AppLogger,
+  upstreamOf: (req: IncomingMessage) => Upstream = () => 'nest',
+): HttpLogger {
+  const origins = new WeakMap<
+    IncomingMessage,
+    { route: string; upstream: Upstream }
+  >();
 
   const fields = (
     req: IncomingMessage,
@@ -39,7 +53,7 @@ export function createRequestLogger(logger: AppLogger): HttpLogger {
     durationMs: number,
   ) => ({
     method: req.method,
-    route: paths.get(req),
+    ...origins.get(req),
     status: res.statusCode,
     durationMs,
     userId:
@@ -57,7 +71,10 @@ export function createRequestLogger(logger: AppLogger): HttpLogger {
     genReqId: (req, res) => {
       const id = resolveRequestId(req.headers['x-request-id']);
       // O Express altera `req.url` dentro dos roteadores.
-      paths.set(req, pathOf(req.url));
+      origins.set(req, {
+        route: loggablePath(req.url),
+        upstream: upstreamOf(req),
+      });
       res.setHeader(REQUEST_ID_HEADER, id);
       return id;
     },

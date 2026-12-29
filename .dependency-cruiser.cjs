@@ -35,6 +35,15 @@ module.exports = {
       { path: '^apps/web/' },
     ),
     forbid(
+      'legacy-bridge-only',
+      'Só apps/api/src/legacy-bridge/ acessa o legado.',
+      {
+        path: '^apps/api/',
+        pathNot: ['^apps/api/src/legacy-bridge/', '^apps/api/test/'],
+      },
+      { path: '^legacy/' },
+    ),
+    forbid(
       'no-circular',
       'Dependências circulares não são permitidas no código novo.',
       { pathNot: '^legacy/' },
