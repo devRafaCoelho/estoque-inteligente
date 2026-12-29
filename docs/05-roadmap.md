@@ -97,7 +97,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Conceitos:** camadas e quando não usar hexagonal (`04-arquitetura.md` §3–4); Strategy (`04-arquitetura.md` §2 O/C, §7); recursos, status e paginação (`06-api-rest.md` §2, §4, §6); segurança e autenticação (`06-api-rest.md` §8); índices (`07-banco-de-dados.md` §5).
 **Pronto quando:** essas rotas atendidas só pelo Nest, com contratos e testes; o web legado funciona sem mudança.
 **Specs sugeridas:** [`005-modulo-account`](./specs/005-modulo-account/spec.md), [`006-modulo-household`](./specs/006-modulo-household/spec.md), [`007-modulo-catalog`](./specs/007-modulo-catalog/spec.md).
-**Situação:** encerrada em 2026-12-29. O login real com Google em produção ficou como follow-up (EI-075).
+**Situação:** encerrada em 2026-12-29. O login real com Google em produção foi conferido no mesmo dia (EI-075).
 
 ## Etapa 4 — Núcleo do estoque: entrada e baixa
 

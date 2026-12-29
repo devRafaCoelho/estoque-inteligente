@@ -244,7 +244,7 @@
 - Telas para apelidos, busca e paginação — Etapa 7.
 
 ## Follow-ups
-- [>] **Substituir `ProductStock` transitório** — Etapa 4 (origem EI-091).
+- [x] **Substituir `ProductStock` transitório** — Etapa 4 (origem EI-091). Feito na EI-105.
 - [>] **Substituir `ProductListCleanup` transitório** — Etapa 5 (origem EI-091).
 - [>] **Substituir `StockAlerts` transitório** — Etapa 6 (origem EI-091).
 - [>] **Encerrar a exceção de saldo do ADR-0023** — Etapa 7 (origem EI-091).

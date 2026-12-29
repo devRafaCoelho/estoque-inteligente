@@ -366,6 +366,6 @@
 - Landing page, AWS, e-mail e ping em `/health`.
 
 ## Follow-ups
-- [>] **`nestjs-zod` na Etapa 2** — reavaliar a escolha, porque a biblioteca declara suporte só até o Nest 11 (EI-012).
-- [>] **Portas transversais** — decidir na Etapa 4 como `application-isolated` trata portas em `shared/` (EI-013).
-- [>] **Pastas locais antigas** — `estoque-inteligente-service-api/` e `estoque-inteligente-client/` continuam no workspace, ignoradas; remover quando o usuário quiser (EI-022).
+- [x] **`nestjs-zod` na Etapa 2** — reavaliar a escolha, porque a biblioteca declara suporte só até o Nest 11 (EI-012). Resolvido pelo [ADR-0019](../../adr/0019-validacao-zod-nativa-do-nest.md).
+- [x] **Portas transversais** — decidir na Etapa 4 como `application-isolated` trata portas em `shared/` (EI-013). Resolvido: a regra continua estrita; cada módulo declara a própria porta e um adapter chama `shared/` (specs 008 e 011).
+- [x] **Pastas locais antigas** — `estoque-inteligente-service-api/` e `estoque-inteligente-client/` continuam no workspace, ignoradas; remover quando o usuário quiser (EI-022). Removidas em 2026-12-29 com autorização do usuário; os repositórios seguem arquivados no GitHub.

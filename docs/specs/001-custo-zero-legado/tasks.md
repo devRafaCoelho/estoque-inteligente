@@ -195,6 +195,6 @@
 - Remover `media_url` do schema — Etapa 4.
 
 ## Follow-ups
-- [>] **Ping no `/health`** — decidir após alguns dias de uso (origem: spec).
+- [x] **Ping no `/health`** — decidir após alguns dias de uso (origem: spec). Decidido em 2026-12-29: sem ping (ver [04-ambientes-e-deploy.md](../../04-ambientes-e-deploy.md)).
 - [>] **E-mail em produção** — adiado até existir domínio próprio; a direção é o Resend pela API HTTP (EI-005, [ADR-0018](../../adr/0018-email-adiado-ate-dominio-proprio.md)). Especificar antes de mudar.
 - [>] **Teste de baixa e lista no celular** — conferir os dois fluxos em produção (EI-007).
