@@ -6,3 +6,4 @@ export * from './reference.js';
 export * from './product.js';
 export * from './intake.js';
 export * from './nf.js';
+export * from './stock-out.js';

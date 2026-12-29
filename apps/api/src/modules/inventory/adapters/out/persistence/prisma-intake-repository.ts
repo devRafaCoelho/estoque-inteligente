@@ -1,17 +1,11 @@
-import { z } from 'zod';
 import { Prisma } from '../../../../../generated/prisma/client.js';
 import type { TransactionRunner } from '../../../../../shared/database/transaction-runner.js';
 import { isUuid } from '../../../../../shared/database/uuid.js';
-import {
-  decodeCursor,
-  toPage,
-} from '../../../../../shared/pagination/cursor.js';
 import type {
   IntakePage,
   IntakeRepository,
 } from '../../../application/ports/intake-repository.js';
 import type { DraftStatus, RawPayload } from '../../../domain/draft-status.js';
-import { InvalidCursorError } from '../../../domain/errors.js';
 import {
   Intake,
   type IntakeSource,
@@ -24,20 +18,12 @@ import {
   type StockUnit,
 } from '../../../domain/quantity.js';
 
-// O cursor guarda os microssegundos do Postgres, que um `Date` perderia.
-const isPosition = (at: string) => {
-  if (!/^[1-9]\d{3}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(at)) {
-    return false;
-  }
-  const millis = `${at.slice(0, 23)}Z`;
-  const date = new Date(millis);
-  return !Number.isNaN(date.getTime()) && date.toISOString() === millis;
-};
-
-const PositionSchema = z.object({
-  at: z.string().refine(isPosition),
-  id: z.string().refine(isUuid),
-});
+import {
+  afterCursor,
+  draftPage,
+  payloadOf,
+  POSITION,
+} from './draft-storage.js';
 
 interface StoredItem {
   id: string;
@@ -80,11 +66,6 @@ interface SummaryRow {
   updated_at: Date;
   position: string;
 }
-
-const payloadOf = (value: unknown): RawPayload =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as RawPayload)
-    : {};
 
 const storeOf = (payload: RawPayload) =>
   typeof payload.storeName === 'string' && payload.storeName
@@ -207,17 +188,11 @@ export class PrismaIntakeRepository implements IntakeRepository {
       cursor,
     }: { status: DraftStatus; limit: number; cursor?: string },
   ): Promise<IntakePage> {
-    let after = Prisma.empty;
-    if (cursor !== undefined) {
-      const at = decodeCursor(cursor, PositionSchema);
-      if (!at) throw new InvalidCursorError();
-      after = Prisma.sql`AND (updated_at, id) < (${at.at}::timestamptz, ${at.id}::uuid)`;
-    }
+    const after = afterCursor(cursor);
     const rows = await this.db.client.$queryRaw<SummaryRow[]>`
       SELECT p.id::text, p.source::text, p.status::text, p.raw_input, p.raw_payload,
              p.created_at, p.updated_at,
-             to_char(p.updated_at AT TIME ZONE 'UTC',
-                     'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS position,
+             ${POSITION},
              (SELECT COUNT(*)::int FROM stock_intake_items t
               WHERE t.intake_id = p.id) AS item_count
       FROM (
@@ -228,10 +203,7 @@ export class PrismaIntakeRepository implements IntakeRepository {
         LIMIT ${limit + 1}
       ) p
       ORDER BY p.updated_at DESC, p.id DESC`;
-    const page = toPage(rows, limit, (row) => ({
-      at: row.position,
-      id: row.id,
-    }));
+    const page = draftPage(rows, limit);
     return {
       nextCursor: page.nextCursor,
       intakes: page.items.map((row) => ({

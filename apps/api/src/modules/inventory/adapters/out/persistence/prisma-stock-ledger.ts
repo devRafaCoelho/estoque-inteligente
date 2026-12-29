@@ -72,11 +72,23 @@ const decimal = (thousandths: number) =>
 export class PrismaStockLedger implements StockLedger {
   constructor(private readonly db: TransactionRunner) {}
 
+  read(scope: InventoryScope, productIds: readonly string[]) {
+    return this.balances(this.db.client, scope, productIds, false);
+  }
+
   async lock(
     scope: InventoryScope,
     productIds: readonly string[],
   ): Promise<Map<string, StockBalance>> {
-    const client = this.transaction();
+    return this.balances(this.transaction(), scope, productIds, true);
+  }
+
+  private async balances(
+    client: DatabaseClient,
+    scope: InventoryScope,
+    productIds: readonly string[],
+    lock: boolean,
+  ): Promise<Map<string, StockBalance>> {
     const ids = productIds.filter(isUuid);
     if (!ids.length) return new Map();
     // A ordem fixa por id evita deadlock entre transações.
@@ -88,7 +100,7 @@ export class PrismaStockLedger implements StockLedger {
       FROM products p
       WHERE p.id = ANY(${ids}::uuid[]) AND ${inScope(scope)}
       ORDER BY p.id
-      FOR NO KEY UPDATE`;
+      ${lock ? Prisma.sql`FOR NO KEY UPDATE` : Prisma.empty}`;
     return new Map(
       rows.map((row) => [
         row.id,
