@@ -33,7 +33,7 @@
 | `chore/ei-023-api-skeleton` | EI-023, EI-024 | [#14](https://github.com/devRafaCoelho/estoque-inteligente/pull/14) |
 | `feat/ei-025-api-config` | EI-025 | [#15](https://github.com/devRafaCoelho/estoque-inteligente/pull/15) |
 | `feat/ei-026-prisma-baseline` | EI-026, EI-027 | [#16](https://github.com/devRafaCoelho/estoque-inteligente/pull/16) |
-| `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | |
+| `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | [#17](https://github.com/devRafaCoelho/estoque-inteligente/pull/17) |
 | `feat/ei-032-api-logging` | EI-032 | |
 | `feat/ei-033-api-errors` | EI-033, EI-034 | |
 | `feat/ei-035-api-health-auth` | EI-035, EI-036, EI-037 | |
@@ -156,7 +156,7 @@
 
 ## Triggers, seed e acesso ao banco
 
-- [ ] **EI-028. Criar a trigger `set_updated_at`**
+- [x] **EI-028. Criar a trigger `set_updated_at`**
   - **Atende:** CA-05 (RF-05)
   - **Camada:** api
   - **Modo:** pair
@@ -171,12 +171,12 @@
   - **Teste:** `apps/api/prisma/updated-at.int.spec.ts` (criar):
     1. Dado uma linha em cada uma das oito tabelas quando atualizo sem informar `updated_at` então a data avança.
     2. Dado o schema migrado quando listo as colunas `updated_at` então nenhuma ficou sem trigger.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** Migration `20261229150000_add_updated_at_triggers` com a função `set_updated_at()` e oito triggers `BEFORE UPDATE`.
+  - **Resultado:** pass — `pnpm test:e2e` — `prisma/updated-at.int.spec.ts` (9/9). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-029. Criar o seed dos catálogos**
+- [x] **EI-029. Criar o seed dos catálogos**
   - **Atende:** CA-06 (RF-06)
   - **Camada:** api
   - **Modo:** agente
@@ -191,11 +191,11 @@
   - **Teste:** `apps/api/prisma/seed.int.spec.ts` (criar):
     1. Dado um banco migrado quando rodo o seed duas vezes então há 9 categorias, 10 unidades e 27 UFs.
     2. Dado outro banco preenchido pelo legado quando comparo então o conteúdo é igual.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `seedCatalogs()` com upsert numa transação, ligado a `prisma db seed` por `prisma/seed.ts`.
+  - **Resultado:** pass — `pnpm test:e2e` — `prisma/seed.int.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** A lógica fica em `src/shared/database/seed-catalogs.ts` e a entrada compilada em `src/seed.ts`, para o seed ir compilado no container da spec 004. `prisma/seed.ts` chama `dist/seed.js`.
 
-- [ ] **EI-030. Preparar o banco local pelas migrations**
+- [x] **EI-030. Preparar o banco local pelas migrations**
   - **Atende:** CA-04, CA-07 (RF-04, RN-01, RF-07, RN-03)
   - **Camada:** infra
   - **Modo:** agente
@@ -210,11 +210,11 @@
   - **Teste:** `tools/db-setup.test.mjs` (manter) + `pnpm test:e2e`:
     1. Dado um banco local antigo quando rodo `pnpm db:setup` então a baseline é adotada e os dados ficam.
     2. Dado o banco migrado quando rodo o teste de fluxo do legado então passa.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `tools/db-setup.mjs` adota a baseline quando preciso, roda `migrate deploy` e o seed; `tools/run-e2e.mjs` usa o mesmo caminho.
+  - **Resultado:** pass — `node --test tools/db-setup.test.mjs` (7/7); `pnpm test:e2e` — `test/db-setup.int.spec.ts` (2/2) e fluxo do legado (25/25); `pnpm db:setup` adotou o banco local existente. Gate: `pnpm verify` passou.
+  - **Achados:** `buildApi()` em `tools/db-setup.mjs` compila contratos e API antes do seed.
 
-- [ ] **EI-031. Injetar o acesso ao banco**
+- [x] **EI-031. Injetar o acesso ao banco**
   - **Atende:** CA-08, CA-10 (RF-08, RF-12, RF-09, RF-10, RNF-01)
   - **Camada:** api
   - **Modo:** pair
@@ -229,10 +229,10 @@
   - **Teste:** `apps/api/src/shared/database/prisma.service.int.spec.ts` (criar):
     1. Dado o banco migrado quando consulto pelo serviço então recebo dados.
     2. Dado o banco indisponível quando a aplicação inicia então ela sobe.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `DatabaseModule` global e `PrismaService`, com conexão sob demanda e `$disconnect` no encerramento.
+  - **Resultado:** pass — `pnpm test:e2e` — `src/shared/database/prisma.service.int.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 
 ## Logs

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import {
   assertLocalDatabase,
+  buildApi,
   readDatabaseUrl,
   setupDatabase,
 } from './db-setup.mjs';
@@ -22,9 +23,6 @@ const apiPackage = createRequire(path.join(apiDir, 'package.json'))(
   './package.json',
 );
 const nestDir = fileURLToPath(new URL('../apps/api', import.meta.url));
-const contractsDir = fileURLToPath(
-  new URL('../packages/contracts', import.meta.url),
-);
 const READY_TIMEOUT_MS = 30_000;
 const TEST_TIMEOUT_MS = 120_000;
 const INTEGRATION_TIMEOUT_MS = 300_000;
@@ -74,29 +72,8 @@ async function runIntegrationTests(baseUrl) {
   assertLocalDatabase(baseUrl);
   const prefix = `it_${randomBytes(4).toString('hex')}_`;
   try {
-    const run = spawn(
-      process.execPath,
-      [
-        path.join(nestDir, 'node_modules', 'prisma', 'build', 'index.js'),
-        'generate',
-      ],
-      { cwd: nestDir, stdio: 'ignore' },
-    );
-    if ((await exited(run)) !== 0) {
-      throw new Error('Falha ao gerar o cliente Prisma.');
-    }
-    const contracts = spawn(
-      process.execPath,
-      [
-        path.join(contractsDir, 'node_modules', 'typescript', 'bin', 'tsc'),
-        '-p',
-        'tsconfig.build.json',
-      ],
-      { cwd: contractsDir, stdio: 'inherit' },
-    );
-    if ((await exited(contracts)) !== 0) {
-      throw new Error('Falha ao compilar os contratos.');
-    }
+    await buildApi();
+
     const tests = spawn(
       process.execPath,
       [
@@ -163,7 +140,7 @@ async function main() {
   let server;
   let code = 1;
   try {
-    await setupDatabase(testUrl.href);
+    await setupDatabase(testUrl.href, { built: true });
     server = spawn(process.execPath, [path.join(apiDir, apiPackage.main)], {
       cwd,
       env,
