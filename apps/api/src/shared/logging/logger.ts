@@ -14,6 +14,15 @@ export type AppLogger = Logger;
 /** Aplicação que atende a requisição no processo único. */
 export type Upstream = 'nest' | 'legacy';
 
+const REDACTED = [
+  'password',
+  'token',
+  'idToken',
+  'newPassword',
+  'currentPassword',
+  'passwordHash',
+];
+
 export function createLogger(
   config: AppConfig,
   destination?: DestinationStream,
@@ -23,7 +32,7 @@ export function createLogger(
     base: { service: 'estoque-inteligente-api' },
     // Rede de segurança: estes campos não deveriam chegar ao log.
     redact: {
-      paths: ['password', 'token', 'authorization', '*.password', '*.token'],
+      paths: ['authorization', ...REDACTED.flatMap((key) => [key, `*.${key}`])],
       remove: true,
     },
   };
@@ -84,4 +93,10 @@ export function createRequestLogger(
     customErrorObject: (req, res, _error, value: { durationMs: number }) =>
       fields(req, res, value.durationMs),
   });
+}
+
+/** Recorte do logger usado pelos serviços; aceita `PinoLogger` e `pino`. */
+export interface EventLogger {
+  info(fields: object, message: string): void;
+  warn(fields: object, message: string): void;
 }

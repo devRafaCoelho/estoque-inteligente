@@ -98,6 +98,23 @@ describe('request logging', () => {
   });
 });
 
+describe('log redaction', () => {
+  it.each(['idToken', 'newPassword', 'currentPassword', 'passwordHash'])(
+    'removes %s at the top level and one level below [CA-19]',
+    (key) => {
+      testLogs.length = 0;
+
+      testLogger.info(
+        { [key]: 'hidden-value', body: { [key]: 'hidden-value' } },
+        'probe',
+      );
+
+      expect(testLogs).toHaveLength(1);
+      expect(testLogs[0]).not.toContain('hidden-value');
+    },
+  );
+});
+
 describe('request logging in the single process', () => {
   let server: ApiServer;
   let url: string;

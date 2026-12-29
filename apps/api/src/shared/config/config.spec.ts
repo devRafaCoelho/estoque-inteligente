@@ -25,8 +25,32 @@ describe('parseConfig', () => {
       port: 3001,
       databaseUrl: required.DATABASE_URL,
       jwtSecret: 'secret',
+      jwtExpiration: '7d',
+      appUrl: 'http://localhost:5173',
+      googleClientId: null,
+      appleClientId: null,
+      emailPreviewDir: 'tmp/email-previews',
       corsOrigins: ['http://localhost:5173'],
       logLevel: 'info',
+    });
+  });
+
+  it('reads session, OAuth and email settings [CA-08]', () => {
+    const config = parseConfig({
+      ...required,
+      JWT_EXPIRATION: '2h',
+      APP_URL: 'https://app.test/',
+      GOOGLE_CLIENT_ID: 'google-id',
+      APPLE_CLIENT_ID: '',
+      EMAIL_PREVIEW_DIR: 'outbox',
+    });
+
+    expect(config).toMatchObject({
+      jwtExpiration: '2h',
+      appUrl: 'https://app.test',
+      googleClientId: 'google-id',
+      appleClientId: null,
+      emailPreviewDir: 'outbox',
     });
   });
 

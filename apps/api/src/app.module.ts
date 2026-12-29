@@ -3,6 +3,7 @@ import { AuthModule } from './shared/auth/auth.module.js';
 import type { AppConfig } from './shared/config/config.js';
 import { ConfigModule } from './shared/config/config.module.js';
 import { DatabaseModule } from './shared/database/database.module.js';
+import { EmailModule } from './shared/email/email.module.js';
 import { ErrorsModule } from './shared/errors/errors.module.js';
 import { HealthModule } from './shared/health/health.module.js';
 import { createLogger, type AppLogger } from './shared/logging/logger.js';
@@ -24,6 +25,7 @@ export class AppModule {
         ErrorsModule,
         ValidationModule,
         AuthModule,
+        EmailModule,
         HealthModule,
       ],
     };
