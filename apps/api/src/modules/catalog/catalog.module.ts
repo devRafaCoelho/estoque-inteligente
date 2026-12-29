@@ -31,9 +31,9 @@ import { ReferenceService } from './reference.service.js';
   exports: [CatalogDirectoryService],
 })
 export class CatalogModule implements OnModuleInit {
-  /** `compat` fornece as implementações dos colaboradores. */
-  static withCompat(compat: Type): DynamicModule {
-    return { module: CatalogModule, imports: [compat] };
+  /** `imports` traz os módulos que fornecem os colaboradores. */
+  static withDeps(deps: { imports: (Type | DynamicModule)[] }): DynamicModule {
+    return { module: CatalogModule, imports: deps.imports };
   }
 
   constructor(private readonly errors: DomainErrorRegistry) {}
