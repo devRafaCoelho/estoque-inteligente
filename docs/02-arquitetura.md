@@ -168,7 +168,7 @@ sequenceDiagram
 |------|-----------|
 | Rotas | Mantêm o caminho do legado (`/api/<recurso>`) durante a migração = contrato v1 implícito. Quebra de contrato → `/api/v2/...` |
 | Recursos | Substantivos no plural, kebab-case (`/api/stock-outs`) |
-| Validação | Schemas Zod de `packages/contracts` via pipe (`nestjs-zod`); DTOs gerados dos schemas |
+| Validação | Schemas Zod de `packages/contracts` passados direto aos decorators do Nest 12 (`StandardSchemaValidationPipe` e `StandardSchemaSerializerInterceptor`, [ADR-0019](./adr/0019-validacao-zod-nativa-do-nest.md)) |
 | Erros | RFC 9457 (Problem Details) num filtro global: `type`, `title`, `status`, `detail`, `instance`, `errors[]` |
 | Idempotência | `Idempotency-Key` obrigatório em `confirm` de entrada e baixa; resposta repetida para a mesma chave |
 | Paginação | Por cursor (`?cursor=&limit=`) nas listagens que crescem (movimentações, notificações, mensagens) |

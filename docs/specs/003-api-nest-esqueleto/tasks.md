@@ -35,7 +35,7 @@
 | `feat/ei-026-prisma-baseline` | EI-026, EI-027 | [#16](https://github.com/devRafaCoelho/estoque-inteligente/pull/16) |
 | `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | [#17](https://github.com/devRafaCoelho/estoque-inteligente/pull/17) |
 | `feat/ei-032-api-logging` | EI-032 | [#18](https://github.com/devRafaCoelho/estoque-inteligente/pull/18) |
-| `feat/ei-033-api-errors` | EI-033, EI-034 | |
+| `feat/ei-033-api-errors` | EI-033, EI-034 | [#19](https://github.com/devRafaCoelho/estoque-inteligente/pull/19) |
 | `feat/ei-035-api-health-auth` | EI-035, EI-036, EI-037 | |
 | `feat/ei-038-api-openapi` | EI-038, EI-039 | |
 
@@ -261,7 +261,7 @@
 
 ## Erros e validação
 
-- [ ] **EI-033. Responder erros em RFC 9457**
+- [x] **EI-033. Responder erros em RFC 9457**
   - **Atende:** CA-10, CA-11 (RF-09, RF-10, RNF-01)
   - **Camada:** api
   - **Modo:** pair
@@ -277,12 +277,12 @@
     1. Dado uma `HttpException` quando lançada então a resposta é `application/problem+json` válida e `error` é igual a `detail`.
     2. Dado um erro inesperado quando lançado então recebo `500` genérico sem stack.
     3. Dado violação de unicidade quando lançada então recebo `409` sem detalhe do banco.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `src/shared/errors/` com `ProblemDetailsFilter` global, `DomainErrorRegistry` e `ProblemException`; `test/probe.controller.ts`.
+  - **Resultado:** pass — `vitest run src/shared/errors/problem-details.filter.spec.ts` (8/8); uma violação real de unicidade no Postgres também virou 409 em `prisma.service.int.spec.ts`. Gate: `pnpm verify` passou.
+  - **Achados:** O filtro é registrado por `APP_FILTER` no `ErrorsModule`, para receber o registro e o logger por injeção. Mensagens geradas pelo framework são trocadas por textos em português.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-034. Validar entrada e saída com os contratos**
+- [x] **EI-034. Validar entrada e saída com os contratos**
   - **Atende:** CA-09, CA-10 (RF-09, RF-10, RNF-01)
   - **Camada:** api
   - **Modo:** agente
@@ -298,9 +298,9 @@
     1. Dado um corpo inválido quando envio então recebo `422` com os campos em `errors[]` e mensagens em `details`.
     2. Dado um campo desconhecido quando envio então ele é descartado.
     3. Dado uma resposta fora do contrato quando a rota responde então recebo `500`.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `ValidationModule` com `StandardSchemaValidationPipe` e `StandardSchemaSerializerInterceptor` globais e mensagens em pt-BR; menções ao `nestjs-zod` substituídas.
+  - **Resultado:** pass — `vitest run src/shared/validation/validation.spec.ts` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** O `StandardSchemaSerializerInterceptor` valida cada item de uma lista separadamente; para respostas em lista, `@SerializeOptions` deve receber o schema do item.
 
 
 ## Health, autenticação e CORS

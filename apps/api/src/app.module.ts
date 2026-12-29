@@ -2,8 +2,10 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import type { AppConfig } from './shared/config/config.js';
 import { ConfigModule } from './shared/config/config.module.js';
 import { DatabaseModule } from './shared/database/database.module.js';
+import { ErrorsModule } from './shared/errors/errors.module.js';
 import { createLogger, type AppLogger } from './shared/logging/logger.js';
 import { loggingModule } from './shared/logging/logging.module.js';
+import { ValidationModule } from './shared/validation/validation.module.js';
 
 @Module({})
 export class AppModule {
@@ -17,6 +19,8 @@ export class AppModule {
         ConfigModule.forRoot(config),
         loggingModule(logger),
         DatabaseModule,
+        ErrorsModule,
+        ValidationModule,
       ],
     };
   }
