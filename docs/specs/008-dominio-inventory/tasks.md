@@ -1,4 +1,4 @@
-undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 008 — Tasks: Domínio do estoque
+undefined[#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50)undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 008 — Tasks: Domínio do estoque
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -139,7 +139,7 @@ undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 00
 
 ## Persistência
 
-- [ ] **EI-101. Criar a auditoria de saldo**
+- [x] **EI-101. Criar a auditoria de saldo**
   - **Atende:** CA-12, CA-13, CA-18 (RF-07, RNF-04, RN-09, RF-08)
   - **Camada:** api
   - **Depende de:** —
@@ -154,12 +154,12 @@ undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 00
     1. Dado uma alteração direta no banco então surge um registro `unattributed`.
     2. Dado só a troca do nome então nada é registrado.
     3. Dado um registro quando altero ou apago então o banco recusa.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Migration `add_stock_balance_audit` com `stock_balance_audits`, índice, `trg_products_audit_balance` e `trg_stock_balance_audits_immutable`, mais o modelo `StockBalanceAudit`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts stock-balance-audit baseline` (10/10), incluindo `prisma migrate diff` sem divergência. Gate: `pnpm verify` passou.
+  - **Achados:** `actor_id` ficou sem chave estrangeira, porque uma ação referencial conflitaria com a imutabilidade. `changed_at` usa `clock_timestamp()` para ordenar alterações da mesma transação. O teste de baseline passou a exigir que as tabelas originais continuem presentes.
+  - **Aprendizado:** A trigger em `products` grava a auditoria dentro do banco, alcançando também o legado e escritas manuais. Autor e origem chegam por `current_setting` de parâmetros locais à transação, e uma segunda trigger recusa `UPDATE` e `DELETE`.
 
-- [ ] **EI-102. Implementar o razão de estoque no Postgres**
+- [x] **EI-102. Implementar o razão de estoque no Postgres**
   - **Atende:** CA-06, CA-07, CA-08, CA-09, CA-12 (RF-04, RNF-02, RNF-03, RF-07, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-097, EI-101
@@ -175,10 +175,10 @@ undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 00
     2. Dado A, B e B, A em paralelo então ambas terminam.
     3. Dado uma falha antes do commit então nada muda.
     4. Dado um produto de outro escopo então ele não é encontrado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Portas `StockLedger`, `UnitOfWork` e `Clock`; `PrismaStockLedger`, `TransactionalUnitOfWork` e `SystemClock`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts prisma-stock-ledger` (8/8). Gate: `pnpm verify` passou.
+  - **Achados:** As movimentações usam o horário do comando no banco, porque `NOW()` marca o início da transação e poderia inverter a ordem de quem esperou pelo lock. Várias variações do mesmo produto numa gravação geram um único registro de auditoria. `TransactionRunner` ganhou `inTransaction`.
+  - **Aprendizado:** `PrismaStockLedger.lock` trava as linhas em ordem de id com `FOR NO KEY UPDATE`, e `save` grava com `quantity = quantity + delta`, conferindo o saldo de partida. A aplicação só conhece a porta `StockLedger`; SQL e Prisma ficam no adapter.
 
 ## Aplicação
 
