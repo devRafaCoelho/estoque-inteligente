@@ -1,4 +1,3 @@
-import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createMigratedDatabase } from '../../../test/database.js';
 import { testConfig } from '../../../test/test-config.js';
@@ -46,13 +45,27 @@ describe('TransactionRunner', () => {
   });
 
   it('keeps parallel transactions isolated', async () => {
+    // Barreiras garantem que as duas transações estejam abertas ao mesmo tempo.
+    const barrier = () => {
+      let arrived = 0;
+      let release = () => {};
+      const done = new Promise<void>((resolve) => (release = resolve));
+      return () => {
+        if (++arrived === 2) release();
+        return done;
+      };
+    };
+    const written = barrier();
+    const read = barrier();
     const observe = (email: string) =>
       tx.run(async () => {
         await create(email);
-        await sleep(100);
-        return tx.client.user.count({
+        await written();
+        const total = await tx.client.user.count({
           where: { email: { in: ['a@example.com', 'b@example.com'] } },
         });
+        await read();
+        return total;
       });
 
     expect(
