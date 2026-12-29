@@ -222,7 +222,7 @@
 
 ## CI e proteção da main
 
-- [~] **EI-017. Criar o workflow de CI no GitHub Actions**
+- [x] **EI-017. Criar o workflow de CI no GitHub Actions**
   - **Atende:** CA-09 (RF-09, RNF-03, RNF-04), CA-11 (RF-11), CA-16 (RNF-05)
   - **Camada:** infra
   - **Modo:** pair
@@ -237,10 +237,13 @@
   - **Teste:** Execução do CI no próprio PR:
     1. Dado o PR aberto quando o CI roda então os jobs passam.
     2. Dado um commit temporário fora do padrão então o job `commits` falha (remover o commit em seguida).
-  - **Done:**
-  - **Resultado:**
+  - **Done:** `.github/workflows/ci.yml` com os jobs `verify`, `e2e` e `commits`; `commitlint.config.mjs`; `tools/run-e2e.mjs` exposto como `pnpm test:e2e` na raiz.
+  - **Resultado:** pass — os três jobs passaram no PR #6 em menos de 1 minuto, sem segredos e com `permissions: contents: read`; num PR descartável (#7) com commit fora do padrão, o job `commits` falhou. Localmente, `pnpm verify` e `pnpm test:e2e` (25/25) passaram.
   - **Achados:**
-  - **Aprendizado:**
+    - O teste do commit inválido foi feito num PR descartável, para não reescrever o histórico da branch.
+    - `run-e2e.mjs` cria e apaga um banco próprio e ignora o `.env` local, então também pode rodar na máquina sem sujar os dados de desenvolvimento.
+    - Em push na `main`, o job `commits` é pulado.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 - [ ] **EI-018. Proteger a `main` e validar o fluxo de PR**
   - **Atende:** CA-10 (RF-10)
