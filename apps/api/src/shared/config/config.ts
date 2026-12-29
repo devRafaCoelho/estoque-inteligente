@@ -76,3 +76,11 @@ export function parseConfig(
     logLevel: env.LOG_LEVEL,
   });
 }
+
+export function parseDatabaseUrl(
+  source: Record<string, string | undefined>,
+): string {
+  const result = EnvSchema.shape.DATABASE_URL.safeParse(source.DATABASE_URL);
+  if (!result.success) throw new ConfigError(['DATABASE_URL']);
+  return result.data;
+}
