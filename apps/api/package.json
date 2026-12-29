@@ -1,0 +1,31 @@
+{
+  "name": "@estoque/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "node --watch-path=./src ../../tools/dev-api.mjs",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@estoque/contracts": "workspace:*",
+    "@nestjs/common": "^12.8.0",
+    "@nestjs/core": "^12.8.0",
+    "@nestjs/platform-express": "^12.8.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@estoque/config": "workspace:*",
+    "@nestjs/testing": "^12.8.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
