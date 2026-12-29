@@ -32,7 +32,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `docs/ei-040-strangler-spike` | EI-040 | [#22](https://github.com/devRafaCoelho/estoque-inteligente/pull/22) |
-| `feat/ei-041-single-process` | EI-041, EI-042, EI-043, EI-044, EI-045 | |
+| `feat/ei-041-one-process` | EI-041, EI-042, EI-043, EI-044, EI-045 | [#24](https://github.com/devRafaCoelho/estoque-inteligente/pull/24) |
 | `feat/ei-046-container-lifecycle` | EI-046, EI-047 | |
 | `feat/ei-048-docker-image` | EI-048, EI-049 | |
 | `docs/ei-050-production-cutover` | EI-050, EI-051, EI-052 | |
@@ -63,7 +63,7 @@
 
 ## Processo único
 
-- [ ] **EI-041. Criar a ponte com o legado**
+- [x] **EI-041. Criar a ponte com o legado**
   - **Atende:** CA-02, CA-08 (RF-02, RN-05, RF-05)
   - **Camada:** api
   - **Modo:** agente
@@ -78,11 +78,11 @@
   - **Teste:** `apps/api/src/legacy-bridge/legacy-app.int.spec.ts` (criar):
     1. Dado um banco migrado sem catálogos quando o processo sobe então os catálogos continuam vazios e os índices não são recriados.
     2. Dado um import do legado fora da ponte quando rodo o lint de arquitetura então ele falha.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `legacy/api/src/embedded.js`, `legacy-bridge/legacy-app.ts` e a regra `legacy-bridge-only`.
+  - **Resultado:** pass — Na subida os catálogos ficaram vazios e os índices mantiveram o mesmo OID. Importar o legado fora da ponte falha no lint de arquitetura. Gate: `pnpm verify` passou.
+  - **Achados:** A regra libera `apps/api/test/`, para os testes de integração substituírem a leitura do cupom por IA.
 
-- [ ] **EI-042. Despachar cada requisição para o Nest ou para o legado**
+- [x] **EI-042. Despachar cada requisição para o Nest ou para o legado**
   - **Atende:** CA-02, CA-03 (RF-02, RN-05)
   - **Camada:** api
   - **Modo:** pair
@@ -97,12 +97,12 @@
   - **Teste:** `apps/api/src/legacy-bridge/dispatcher.spec.ts` (criar) e `apps/api/test/single-process.int.spec.ts`:
     1. Dado uma rota registrada quando despacho então escolho o Nest; fora dela, o legado.
     2. Dado uma rota de teste do Nest sob `/api/products` quando chamo essa rota e outra do prefixo então cada lado atende a sua.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `dispatcher.ts`, `nest-routes.ts` e `server.ts`.
+  - **Resultado:** pass — `/health` e `/api/docs` foram ao Nest, `/api/products` e `/api-docs` ao legado, e uma rota de teste sob `/api/products` foi separada corretamente. Gate: `pnpm verify` passou.
+  - **Achados:** O casamento de caminhos é feito pelo próprio despachante, com as regras do Express. Sintaxe além de `:id` interrompe a subida.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-043. Registrar as requisições do legado**
+- [x] **EI-043. Registrar as requisições do legado**
   - **Atende:** CA-07 (RF-04, RNF-06)
   - **Camada:** api
   - **Modo:** pair
@@ -116,12 +116,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/shared/logging/logging.spec.ts` (alterar):
     1. Dado uma chamada à lista compartilhada quando termina então há um log com `requestId`, `upstream` e o token mascarado.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** Log movido para antes do despachante, com `upstream` e máscara do token.
+  - **Resultado:** pass — Um log por requisição, com `requestId`, `upstream` e `:token` no lugar do token. Gate: `pnpm verify` passou.
+  - **Achados:** O log de requisição antigo do legado, ativo só em `http` e `debug`, foi desligado no modo embutido para não duplicar nem expor o token.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-044. Provar a paridade com o legado avulso**
+- [x] **EI-044. Provar a paridade com o legado avulso**
   - **Atende:** CA-04, CA-05, CA-06, CA-18 (RF-03, RN-01, RN-03, RNF-05)
   - **Camada:** api
   - **Modo:** agente
@@ -137,11 +137,11 @@
     1. Dado JSON válido, grande e inválido quando envio aos dois então as respostas são iguais.
     2. Dado um upload quando envio então chega em memória, o excesso recebe `413` e nada vai para o disco.
     3. Dado preflight, rota pública, sem token e inexistente quando comparo então são iguais.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `apps/api/test/single-process.int.spec.ts`.
+  - **Resultado:** pass — Respostas idênticas para JSON, upload, CORS e erros. Acréscimo de mediana abaixo de 0,1 ms em 1000 chamadas por rota. Gate: `pnpm verify` passou.
+  - **Achados:** —
 
-- [ ] **EI-045. Usar o processo único no desenvolvimento e no e2e**
+- [x] **EI-045. Usar o processo único no desenvolvimento e no e2e**
   - **Atende:** CA-09, CA-10 (RF-06, RF-07, RN-01)
   - **Camada:** infra
   - **Modo:** agente
@@ -156,9 +156,9 @@
   - **Teste:** `pnpm test:e2e` e clone limpo:
     1. Dado o processo único quando rodo o teste de fluxo então passa.
     2. Dado um clone limpo quando sigo o README então crio conta e vejo o painel em `localhost:5173`.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** Ambiente único em `apps/api/.env`, porta 3001, `dev:legacy` e e2e contra `dist/main.js`.
+  - **Resultado:** pass — O teste de fluxo passou 25 de 25. Num clone limpo, o cadastro levou ao painel em `localhost:5173`. Gate: `pnpm verify` passou.
+  - **Achados:** —
 
 
 ## Ciclo de vida do container

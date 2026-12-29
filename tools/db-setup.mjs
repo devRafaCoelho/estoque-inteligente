@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEnv, promisify } from 'node:util';
 import pg from 'pg';
 
-const ENV_FILE = new URL('../legacy/api/.env', import.meta.url);
+const ENV_FILE = new URL('../apps/api/.env', import.meta.url);
 const API_DIR = fileURLToPath(new URL('../apps/api', import.meta.url));
 const CONTRACTS_DIR = path.resolve(API_DIR, '../../packages/contracts');
 const BASELINE = '0_baseline';
@@ -45,7 +45,7 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 /** Recusa qualquer URL que não aponte para um banco local. */
 export function assertLocalDatabase(connectionString) {
   if (!connectionString) {
-    throw new Error('Defina DATABASE_URL no ambiente ou em legacy/api/.env.');
+    throw new Error('Defina DATABASE_URL no ambiente ou em apps/api/.env.');
   }
   let url;
   try {

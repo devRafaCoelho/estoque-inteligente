@@ -218,6 +218,9 @@ importers:
       '@estoque/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@estoque/legacy-api':
+        specifier: workspace:*
+        version: link:../../legacy/api
       '@nestjs/common':
         specifier: ^12.8.0
         version: 12.8.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)

@@ -1,5 +1,5 @@
-// Roda os testes de integração da API Nest e o teste de fluxo do legado,
-// sempre contra bancos locais descartáveis.
+// Roda os testes de integração da API Nest e o teste de fluxo do legado
+// contra o processo único, sempre em bancos locais descartáveis.
 // Uso: pnpm test:e2e
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -55,13 +55,12 @@ const exited = (child) =>
     } else child.once('exit', (code) => resolve(code));
   });
 
-// A API abre a porta antes de preparar o banco; espera o log de catálogos.
-async function waitUntilReady(server, output) {
+// O banco já está preparado; basta esperar a API responder.
+async function waitUntilReady(server, baseUrl) {
   const deadline = Date.now() + READY_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    const log = output.join('');
-    if (log.includes('Catálogos de referência garantidos')) return;
-    if (server.exitCode !== null || log.includes('Falha ao aquecer')) break;
+  while (Date.now() < deadline && server.exitCode === null) {
+    const res = await fetch(`${baseUrl}/health`).catch(() => undefined);
+    if (res?.ok) return;
     await sleep(200);
   }
   throw new Error('A API não ficou pronta para o teste.');
@@ -141,14 +140,14 @@ async function main() {
   let code = 1;
   try {
     await setupDatabase(testUrl.href, { built: true });
-    server = spawn(process.execPath, [path.join(apiDir, apiPackage.main)], {
+    server = spawn(process.execPath, [path.join(nestDir, 'dist', 'main.js')], {
       cwd,
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     server.stdout.on('data', (d) => output.push(String(d)));
     server.stderr.on('data', (d) => output.push(String(d)));
-    await waitUntilReady(server, output);
+    await waitUntilReady(server, env.BASE_URL);
 
     const testFile = apiPackage.scripts['test:e2e'].replace(/^node /, '');
     const test = spawn(process.execPath, [path.join(apiDir, testFile)], {

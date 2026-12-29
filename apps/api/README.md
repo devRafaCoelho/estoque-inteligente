@@ -2,16 +2,16 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** base transversal pronta, sem módulos de negócio e só para uso local. A produção continua na API legada até a [spec 004](../../docs/specs/004-strangler-fig/spec.md).
+**Estado atual:** base transversal pronta, sem módulos de negócio. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
-Copie `.env.example` para `.env` e use o mesmo `JWT_SECRET` da API legada para aceitar os tokens dela. A configuração é validada na subida; se estiver inválida, o processo encerra citando só os nomes das variáveis.
+Copie `.env.example` para `.env`. O arquivo reúne as variáveis do Nest e do legado. A configuração é validada na subida; se estiver inválida, o processo encerra citando só os nomes das variáveis.
 
-O `pnpm dev` da raiz sobe esta API junto com o legado e o web.
+O `pnpm dev` da raiz sobe esta API junto com o web.
 
-- Saúde: http://localhost:3002/health
-- OpenAPI: http://localhost:3002/api/docs (documento em `/api/docs-json`)
+- Saúde: http://localhost:3001/health
+- OpenAPI: http://localhost:3001/api/docs (documento em `/api/docs-json`)
 
 | Comando                            | O que faz                                      |
 | ---------------------------------- | ---------------------------------------------- |
@@ -24,6 +24,8 @@ O `pnpm dev` da raiz sobe esta API junto com o legado e o web.
 
 | Pasta                   | Responsabilidade                                        |
 | ----------------------- | ------------------------------------------------------- |
+| `src/server.ts`         | Servidor HTTP único, com log e despachante              |
+| `src/legacy-bridge`     | Único acesso ao legado e escolha de quem atende         |
 | `src/shared/config`     | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
 | `src/shared/database`   | `PrismaService` e seed dos catálogos                    |
 | `src/shared/logging`    | Logs pino e `X-Request-Id`                              |
@@ -36,6 +38,10 @@ O `pnpm dev` da raiz sobe esta API junto com o legado e o web.
 | `test`                  | Apoio e rotas usadas só nos testes                      |
 
 Toda rota exige token (documente com `@ApiBearerAuth()`), a menos que tenha `@Public()`. Use `@Body({ schema })` na entrada e `@ContractResponse(schema)` na saída. Para respostas em lista, passe o schema do item.
+
+## Convivência com o legado
+
+Uma rota registrada num controller do Nest passa a ser atendida por ele automaticamente. Antes de criar uma rota com parâmetro, confira se ela não captura um caminho fixo do legado. O despachante aceita segmentos fixos e parâmetros simples (`:id`).
 
 ## Migrations
 
