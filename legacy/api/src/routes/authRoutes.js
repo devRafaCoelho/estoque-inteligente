@@ -13,8 +13,6 @@ const {
 
 const router = Router();
 
-router.post("/register", validateSchema(registerSchema), asyncHandler(AuthController.register));
-router.post("/login", validateSchema(loginSchema), asyncHandler(AuthController.login));
 router.post(
   "/forgot-password",
   validateSchema(forgotPasswordSchema),
@@ -27,7 +25,6 @@ router.post(
 );
 router.post("/google", validateSchema(oauthTokenSchema), asyncHandler(AuthController.google));
 router.post("/apple", validateSchema(oauthTokenSchema), asyncHandler(AuthController.apple));
-router.get("/me", validateAuthentication, asyncHandler(AuthController.me));
 router.post(
   "/link/google",
   validateAuthentication,

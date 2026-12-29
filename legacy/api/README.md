@@ -30,7 +30,7 @@ routes → middlewares → controllers → services → repositories
          mail / bootstrap / docs
 ```
 
-Entrada: `src/embedded.js`, usada pelo processo único. `src/index.js` sobe o legado avulso e fica só para reverter o deploy.
+Entrada: `src/embedded.js`, usada pelo processo único. `src/index.js` sobe o legado avulso para investigação local. Ele não serve para reverter o deploy, porque as rotas migradas foram removidas; veja [Reverter o deploy](../../apps/api/README.md#reverter-o-deploy).
 
 ## Banco de dados
 
@@ -57,7 +57,7 @@ pnpm db:setup
 
 No dia a dia, use `pnpm dev` na raiz. As variáveis ficam em `apps/api/.env`.
 
-Para subir o legado avulso:
+Para subir o legado avulso localmente (sem as rotas já migradas):
 
 1. Copie `.env.example` → `.env` e confira `DATABASE_URL` e `JWT_SECRET`.
 2. Suba o PostgreSQL e aplique o schema, como acima.

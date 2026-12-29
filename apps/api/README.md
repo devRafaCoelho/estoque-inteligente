@@ -87,14 +87,9 @@ As respostas trazem o cabeçalho `X-Request-Id`, e cada log de requisição indi
 
 ## Reverter o deploy
 
-Para desfazer uma versão ruim, prefira reverter o commit num PR ou usar o rollback do Render para um deploy anterior.
+O legado avulso não serve mais como reversão: as rotas migradas para o Nest foram removidas dele.
 
-Para voltar ao legado avulso, sem mexer no banco:
+- **Urgente:** no Render, abra Events, escolha o último deploy Docker bom e use Rollback. Depois reverta o commit, porque o próximo merge na `main` publica de novo.
+- **Definitivo:** reverta o commit (`git revert`) num PR. Com o CI verde, o merge publica a correção.
 
-1. No Render, abra Settings > Build > Source > Edit, escolha o mesmo repositório e o runtime Node.
-2. Informe os comandos abaixo e confirme em Deploy.
-   - Build Command: `npx --yes pnpm@12.31.0 install --frozen-lockfile --prod --filter @estoque/legacy-api`
-   - Start Command: `cd legacy/api && node src/index.js`
-3. Confira os Build Filters, porque a troca de runtime pode apagá-los. Para o legado, use `legacy/api/**` e `pnpm-lock.yaml`.
-
-Essa saída só vale enquanto nenhuma rota de negócio tiver sido removida do legado (até o início da Etapa 3). Depois disso, volte para um deploy Docker anterior.
+Se a versão revertida trouxe uma migration, confira antes se o código anterior funciona com o schema atual.

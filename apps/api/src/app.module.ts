@@ -1,4 +1,5 @@
 import { Module, type DynamicModule } from '@nestjs/common';
+import { AccountModule } from './modules/account/account.module.js';
 import { AuthModule } from './shared/auth/auth.module.js';
 import type { AppConfig } from './shared/config/config.js';
 import { ConfigModule } from './shared/config/config.module.js';
@@ -27,6 +28,7 @@ export class AppModule {
         AuthModule,
         EmailModule,
         HealthModule,
+        AccountModule,
       ],
     };
   }
