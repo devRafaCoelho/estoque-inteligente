@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { DomainErrorRegistry } from '../../shared/errors/domain-error.registry.js';
 import { AliasRepository } from './alias.repository.js';
+import { AliasService } from './alias.service.js';
+import { AliasesController } from './aliases.controller.js';
 import { CatalogDirectoryService } from './catalog-directory.service.js';
 import { registerCatalogErrors } from './catalog.errors.js';
 import { ProductRepository } from './product.repository.js';
@@ -16,7 +18,7 @@ import { ReferenceRepository } from './reference.repository.js';
 import { ReferenceService } from './reference.service.js';
 
 @Module({
-  controllers: [ReferenceController, ProductsController],
+  controllers: [ReferenceController, ProductsController, AliasesController],
   providers: [
     ReferenceRepository,
     ReferenceService,
@@ -24,6 +26,7 @@ import { ReferenceService } from './reference.service.js';
     AliasRepository,
     CatalogDirectoryService,
     ProductService,
+    AliasService,
   ],
   exports: [CatalogDirectoryService],
 })
