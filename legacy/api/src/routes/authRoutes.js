@@ -13,19 +13,5 @@ const {
 
 const router = Router();
 
-router.post("/google", validateSchema(oauthTokenSchema), asyncHandler(AuthController.google));
-router.post("/apple", validateSchema(oauthTokenSchema), asyncHandler(AuthController.apple));
-router.post(
-  "/link/google",
-  validateAuthentication,
-  validateSchema(oauthTokenSchema),
-  asyncHandler(AuthController.linkGoogle),
-);
-router.post(
-  "/link/apple",
-  validateAuthentication,
-  validateSchema(oauthTokenSchema),
-  asyncHandler(AuthController.linkApple),
-);
 
 module.exports = router;

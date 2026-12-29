@@ -37,7 +37,7 @@
 | `chore/ei-061-prepare-route-migration` | EI-061, EI-062 | [#32](https://github.com/devRafaCoelho/estoque-inteligente/pull/32) |
 | `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | [#33](https://github.com/devRafaCoelho/estoque-inteligente/pull/33) |
 | `feat/ei-066-password-reset` | EI-066 | [#34](https://github.com/devRafaCoelho/estoque-inteligente/pull/34) |
-| `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | *(execução)* |
+| `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | [#35](https://github.com/devRafaCoelho/estoque-inteligente/pull/35) |
 | `feat/ei-070-profile-routes` | EI-070, EI-071 | *(execução)* |
 | `chore/ei-072-account-cleanup` | EI-072, EI-073, EI-074 | *(execução)* |
 | `docs/ei-075-close-account` | EI-075 | *(execução)* |
@@ -322,7 +322,7 @@
 
 ## Login social
 
-- [ ] **EI-067. Criar as estratégias de verificação do Google e da Apple**
+- [x] **EI-067. Criar as estratégias de verificação do Google e da Apple**
   - **Atende:** CA-08 (RF-04, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-063
@@ -337,12 +337,12 @@
     1. Dado um token válido assinado com chave de teste quando verificado então devolve o perfil.
     2. Dado `aud`, emissor ou validade incorretos então o erro é de token inválido.
     3. Dado provedor sem configuração então o erro indica indisponibilidade.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `OAuthProvider`, `GoogleOAuthProvider` e `AppleOAuthProvider` com `jose`.
+  - **Resultado:** pass — `oauth-providers.spec.ts` (14/14). Gate: `pnpm verify` passou.
+  - **Achados:** O Google mantém a tolerância de relógio de 5 minutos da biblioteca usada no legado. As chaves são buscadas no primeiro login e ficam em cache.
+  - **Aprendizado:** `verifyIdToken` em `oauth-provider.ts` confere assinatura RS256, emissor, `aud` e validade do ID token OpenID Connect antes de confiar em qualquer dado dele.
 
-- [ ] **EI-068. Implementar login e vínculo social**
+- [x] **EI-068. Implementar login e vínculo social**
   - **Atende:** CA-06, CA-07, CA-09 (RF-04, RN-05, RF-05, RN-06)
   - **Camada:** api
   - **Depende de:** EI-067
@@ -357,12 +357,12 @@
     1. Dado e-mail verificado de conta existente quando entro então o login é associado.
     2. Dado o mesmo e-mail não verificado então a entrada é recusada.
     3. Dado um login de outra conta quando vinculo então há conflito.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `OAuthService`, que escolhe a estratégia pelo nome.
+  - **Resultado:** pass — `oauth.service.spec.ts` (6/6). Gate: `pnpm verify` passou.
+  - **Achados:** Dois primeiros acessos simultâneos terminam na mesma conta. Repetir um vínculo manual não altera mais `last_used_at`, como pede a RN-06.
+  - **Aprendizado:** `OAuthService` depende só da interface `OAuthProvider`. Um provedor novo entra na lista montada em `account.module.ts`, sem mudar as regras de entrada e vínculo.
 
-- [ ] **EI-069. Migrar as rotas de login social**
+- [x] **EI-069. Migrar as rotas de login social**
   - **Atende:** CA-06, CA-07, CA-08, CA-09, CA-17 (RF-04, RN-05, RNF-04, RF-05, RN-06, RF-12, RN-01)
   - **Camada:** api
   - **Depende de:** EI-068, EI-064
@@ -376,10 +376,10 @@
   - **Teste:** `apps/api/test/account-oauth.int.spec.ts` (criar) + cenários:
     1. Dado uma estratégia substituída quando entro e vinculo então as respostas obedecem ao contrato.
     2. Dado Google sem configuração então recebo `503`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Quatro rotas sociais no `AuthController`, removidas do legado.
+  - **Resultado:** pass — `account-oauth.int.spec.ts` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** O caso `503` foi provado com a estratégia real da Apple sem configuração; o teste unitário cobre o Google.
+  - **Aprendizado:** —
 
 ## Perfil e preferências
 

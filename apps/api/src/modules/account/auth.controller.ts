@@ -1,4 +1,8 @@
 import {
+  OAuthLinkResponseSchema,
+  OAuthRequestSchema,
+  type OAuthLinkResponse,
+  type OAuthRequest,
   ForgotPasswordRequestSchema,
   ForgotPasswordResponseSchema,
   ResetPasswordRequestSchema,
@@ -25,6 +29,7 @@ import {
 } from '../../shared/auth/auth.decorators.js';
 import { ContractResponse } from '../../shared/openapi/openapi.js';
 import { AuthService } from './auth.service.js';
+import { OAuthService } from './oauth.service.js';
 import { PasswordResetService } from './password-reset.service.js';
 
 @ApiTags('auth')
@@ -33,6 +38,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly resets: PasswordResetService,
+    private readonly oauth: OAuthService,
   ) {}
 
   @Public()
@@ -79,5 +85,46 @@ export class AuthController {
     @Body({ schema: ResetPasswordRequestSchema }) body: ResetPasswordRequest,
   ): Promise<ResetPasswordResponse> {
     return this.resets.reset(body);
+  }
+  @Public()
+  @Post('google')
+  @HttpCode(200)
+  @ContractResponse(SessionResponseSchema)
+  google(
+    @Body({ schema: OAuthRequestSchema }) body: OAuthRequest,
+  ): Promise<SessionResponse> {
+    return this.oauth.login('google', body);
+  }
+
+  @ApiBearerAuth()
+  @Post('link/google')
+  @HttpCode(200)
+  @ContractResponse(OAuthLinkResponseSchema)
+  linkGoogle(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body({ schema: OAuthRequestSchema }) body: OAuthRequest,
+  ): Promise<OAuthLinkResponse> {
+    return this.oauth.link(user.id, 'google', body);
+  }
+
+  @Public()
+  @Post('apple')
+  @HttpCode(200)
+  @ContractResponse(SessionResponseSchema)
+  apple(
+    @Body({ schema: OAuthRequestSchema }) body: OAuthRequest,
+  ): Promise<SessionResponse> {
+    return this.oauth.login('apple', body);
+  }
+
+  @ApiBearerAuth()
+  @Post('link/apple')
+  @HttpCode(200)
+  @ContractResponse(OAuthLinkResponseSchema)
+  linkApple(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body({ schema: OAuthRequestSchema }) body: OAuthRequest,
+  ): Promise<OAuthLinkResponse> {
+    return this.oauth.link(user.id, 'apple', body);
   }
 }
