@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -29,7 +29,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-140-idempotency` | EI-140, EI-141 | *(execução)* |
+| `feat/ei-140-idempotency` | EI-140, EI-141 | [#71](https://github.com/devRafaCoelho/estoque-inteligente/pull/71) |
 | `feat/ei-142-confirmation-ports` | EI-142, EI-143, EI-144 | *(execução)* |
 | `feat/ei-145-confirm-stock-out` | EI-145, EI-146 | *(execução)* |
 | `feat/ei-147-confirm-intake` | EI-147, EI-148 | *(execução)* |
@@ -40,7 +40,7 @@
 
 ## Contrato e idempotência
 
-- [ ] **EI-140. Definir os contratos da confirmação**
+- [x] **EI-140. Definir os contratos da confirmação**
   - **Atende:** CA-01, CA-03, CA-10, CA-16 (RF-08, RNF-03)
   - **Camada:** contracts
   - **Depende de:** —
@@ -54,12 +54,12 @@
   - **Teste:** `packages/contracts/src/confirm.spec.ts` (criar) + cenários:
     1. Dado `purchasedAt` como data ou data e hora então é aceito.
     2. Dado uma chave vazia ou com 256 caracteres então é recusada.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Schemas das confirmações e de `IdempotencyKey` em `intake.ts` e `stock-out.ts`.
+  - **Resultado:** pass — `vitest run confirm` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-141. Criar a tabela e o mecanismo de idempotência**
+- [x] **EI-141. Criar a tabela e o mecanismo de idempotência**
   - **Atende:** CA-08, CA-09, CA-10, CA-11, CA-14 (RF-05, RN-07, RN-08, RNF-01, RNF-04)
   - **Camada:** api
   - **Depende de:** —
@@ -74,10 +74,10 @@
     1. Dado corpos com chaves em outra ordem então o hash é igual.
     2. Dado duas execuções paralelas com a mesma chave então a operação roda uma vez.
     3. Dado uma chave vencida então ela deixa de valer e é apagada.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Tabela `idempotency_keys`, `IdempotencyStore` em `shared/idempotency` e limpeza na exclusão de conta.
+  - **Resultado:** pass — `vitest run request-hash` (2/2) e `idempotency.store` (4/4). Gate: `pnpm verify` passou.
+  - **Achados:** A limpeza das vencidas usa `FOR UPDATE SKIP LOCKED`, e a própria chave vencida é apagada à parte para não ser reaproveitada.
+  - **Aprendizado:** Reservar a chave com `ON CONFLICT DO NOTHING` na mesma transação da operação faz a requisição concorrente esperar e receber a resposta original. Se a operação falha, a reserva some junto.
 
 ## Portas e adapters
 

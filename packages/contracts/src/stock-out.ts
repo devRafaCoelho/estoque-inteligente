@@ -61,6 +61,11 @@ export const StockOutUpdateRequestSchema = z.object({
 });
 export type StockOutUpdateRequest = z.infer<typeof StockOutUpdateRequestSchema>;
 
+export const StockOutConfirmRequestSchema = StockOutUpdateRequestSchema;
+export type StockOutConfirmRequest = z.infer<
+  typeof StockOutConfirmRequestSchema
+>;
+
 export const ProductConsumeRequestSchema = z.object({
   quantity,
   note: z.string().max(1000).nullable().optional(),
@@ -120,3 +125,12 @@ export type StockOutListResponse = z.infer<typeof StockOutListResponseSchema>;
 
 export const ProductResponseSchema = z.object({ product: ProductSchema });
 export type ProductResponse = z.infer<typeof ProductResponseSchema>;
+
+export const StockOutConfirmResponseSchema = z.object({
+  stockOut: StockOutSchema,
+  /** Um elemento por item aplicado, na ordem dos itens. */
+  products: z.array(ProductSchema),
+});
+export type StockOutConfirmResponse = z.infer<
+  typeof StockOutConfirmResponseSchema
+>;
