@@ -36,7 +36,7 @@
 | `chore/ei-015-local-postgres` | EI-015, EI-016 | [#5](https://github.com/devRafaCoelho/estoque-inteligente/pull/5) |
 | `chore/ei-017-ci-workflow` | EI-017 | [#6](https://github.com/devRafaCoelho/estoque-inteligente/pull/6) |
 | `chore/ei-018-protect-main` | EI-018 | [#9](https://github.com/devRafaCoelho/estoque-inteligente/pull/9) |
-| `chore/ei-019-switch-deploys` | EI-019, EI-020 | |
+| `chore/ei-019-switch-deploys` | EI-019, EI-020 | [#10](https://github.com/devRafaCoelho/estoque-inteligente/pull/10) |
 | `docs/ei-021-monorepo-docs` | EI-021 | |
 | `chore/ei-022-archive-legacy-repos` | EI-022 | |
 
@@ -267,7 +267,7 @@
 
 ## Deploy
 
-- [ ] **EI-019. Ligar o Render ao monorepo**
+- [x] **EI-019. Ligar o Render ao monorepo**
   - **Atende:** CA-12, CA-13 (RF-12, RN-02, RNF-01, RNF-06)
   - **Camada:** infra
   - **Modo:** agente (painel no browser; usuário faz login)
@@ -282,11 +282,13 @@
   - **Teste:** Painel do Render + HTTP:
     1. Dado o deploy concluído quando chamo `/health` então responde `ok`, e login inexistente responde `401`.
     2. Dado o merge deste PR então o deploy começa depois do fim do CI.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** origem do serviço trocada para o monorepo (`main`), sem Root Directory. Build: `npx --yes pnpm@12.31.0 install --frozen-lockfile --prod --filter @estoque/legacy-api`. Start: `cd legacy/api && node src/index.js`. Auto-deploy em "After CI Checks Pass" e build filter para `legacy/api/**` e `pnpm-lock.yaml`. Variáveis mantidas. Configuração registrada em `legacy/api/README.md`.
+  - **Resultado:** pass — deploy a partir do monorepo concluído em 26 s, na mesma URL e no plano Free; `/health` → `200 {"status":"ok"}`; login inexistente → `401`. A espera pelo CI é conferida logo após o merge deste PR. Gate: `pnpm verify` no CI.
   - **Achados:**
+    - Configuração anterior, para reversão: origem `devRafaCoelho/estoque-inteligente-service-api`, branch `main`, sem Root Directory, build `npm install`, start `node src/index.js`, auto-deploy "On Commit" e sem build filter.
+    - O Render usou o Node 26.15.1 a partir do `.nvmrc`; não havia `NODE_VERSION` no serviço.
 
-- [ ] **EI-020. Ligar a Vercel ao monorepo e isolar o preview**
+- [x] **EI-020. Ligar a Vercel ao monorepo e isolar o preview**
   - **Atende:** CA-12, CA-14 (RF-12, RN-02, RNF-01)
   - **Camada:** infra
   - **Modo:** agente (painel no browser; usuário faz login)
@@ -301,9 +303,12 @@
   - **Teste:** Roteiro no browser:
     1. Dado o app em produção quando o usuário faz login então o painel mostra os dados existentes.
     2. Dado o preview de um PR quando tento entrar então nenhuma requisição vai para o Render.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** git do projeto reconectado ao monorepo; Root Directory `apps/web` com acesso a arquivos fora dele; `vercel.json` mantido; Node `26.x`; instalação e build com pnpm 12.31.0; `VITE_API_BASE_URL` restrita a Production; CORS mantido. Configuração registrada em `apps/web/README.md`.
+  - **Resultado:** pass — produção publicada a partir da `main` do monorepo, na mesma URL e no plano Hobby. Login com uma conta temporária abriu o painel, com todas as chamadas à API em `200`; a conta foi removida em seguida e os dados existentes (1 conta, 21 produtos, 3 entradas) continuam no banco. No preview, a tentativa de login foi para a própria origem (`405`) e nenhuma requisição foi ao Render. Gate: `pnpm verify` no CI.
   - **Achados:**
+    - Sem as credenciais da conta real, o login foi validado com uma conta temporária; a preservação dos dados existentes foi conferida por contagem no banco.
+    - O CORS recusa a origem do preview.
+    - A Vercel já reconhece o pnpm 12 pelo `packageManager`; os comandos fixados garantem a mesma versão usada no CI.
 
 ## Encerramento
 
