@@ -226,7 +226,7 @@
   - **Achados:** A imagem tem cerca de 200 MB comprimida. O OpenSSL foi instalado para o motor de migrations do Prisma.
   - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-049. Testar a imagem no CI**
+- [x] **EI-049. Testar a imagem no CI**
   - **Atende:** CA-14 (RF-11, RNF-08)
   - **Camada:** infra
   - **Modo:** agente
@@ -241,9 +241,9 @@
   - **Teste:** CI do PR e comando local:
     1. Dado uma imagem que não sobe quando rodo o teste de fumaça então ele falha.
     2. Dado o PR quando o CI roda então a imagem é testada e o total fica abaixo de 10 minutos.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** Build e teste de fumaça da imagem no job obrigatório `e2e`.
+  - **Resultado:** pass — Uma imagem que não sobe fez o teste de fumaça falhar. O CI do PR passou em cerca de 2 minutos e 15 segundos. Gate: `pnpm verify` passou.
+  - **Achados:** —
 
 
 ## Produção
