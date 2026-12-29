@@ -35,7 +35,7 @@
 | `feat/ei-053-account-foundation` | EI-053, EI-054, EI-055, EI-056, EI-057 | [#30](https://github.com/devRafaCoelho/estoque-inteligente/pull/30) |
 | `feat/ei-058-account-persistence` | EI-058, EI-059, EI-060 | [#31](https://github.com/devRafaCoelho/estoque-inteligente/pull/31) |
 | `chore/ei-061-prepare-route-migration` | EI-061, EI-062 | [#32](https://github.com/devRafaCoelho/estoque-inteligente/pull/32) |
-| `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | *(execução)* |
+| `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | [#33](https://github.com/devRafaCoelho/estoque-inteligente/pull/33) |
 | `feat/ei-066-password-reset` | EI-066 | *(execução)* |
 | `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | *(execução)* |
 | `feat/ei-070-profile-routes` | EI-070, EI-071 | *(execução)* |
@@ -240,7 +240,7 @@
 
 ## Cadastro, login e sessão
 
-- [ ] **EI-063. Implementar cadastro, login e consulta da conta**
+- [x] **EI-063. Implementar cadastro, login e consulta da conta**
   - **Atende:** CA-01, CA-02, CA-03, CA-04, CA-05, CA-15 (RF-01, RN-02, RN-01, RF-02, RN-03, RN-04, RF-03, RNF-02, RF-10, RN-11, RNF-03)
   - **Camada:** api
   - **Depende de:** EI-056, EI-057, EI-059
@@ -255,12 +255,12 @@
     1. Dado um hash gerado pelo legado quando confiro a senha então confere.
     2. Dado uma falha ao criar a identidade quando cadastro então a conta não fica gravada.
     3. Dado uma conta sem senha quando tento entrar então recebo a orientação de login social.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `AuthService`, `PasswordHasher`, `AccountError` e repositórios em memória em `apps/api/test/account-fakes.ts`.
+  - **Resultado:** pass — `auth.service.spec.ts` (8/8) e `auth.service.int.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** O Nest usa `bcryptjs` 3, que já traz tipos e aceita os hashes do `bcryptjs` 2 do legado.
+  - **Aprendizado:** As camadas ficam em `auth.controller.ts` (HTTP), `auth.service.ts` (regras) e nos repositórios (Prisma). Em `AuthService.register`, conta, preferências e identidade são gravadas numa única transação, e o hash bcrypt fica fora dela para não segurar a conexão.
 
-- [ ] **EI-064. Migrar as rotas de cadastro, login e sessão**
+- [x] **EI-064. Migrar as rotas de cadastro, login e sessão**
   - **Atende:** CA-01, CA-02, CA-03, CA-04, CA-05, CA-17, CA-18 (RF-01, RN-02, RN-01, RF-02, RN-03, RN-04, RF-03, RNF-02, RF-12, RF-13)
   - **Camada:** api
   - **Depende de:** EI-063, EI-061, EI-062
@@ -275,12 +275,12 @@
     1. Dado um cadastro quando entro e consulto a conta então recebo `201`, `200` e `200` dentro do contrato.
     2. Dado o token novo quando chamo `/api/notifications` então o legado aceita.
     3. Dado dois cadastros simultâneos com o mesmo e-mail então um recebe `409`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `AuthController` com as três rotas, removidas de `authRoutes.js`. `apps/api/test/contract-client.ts` apoia os testes de contrato.
+  - **Resultado:** pass — `account-auth.int.spec.ts` (6/6) e `pnpm test:e2e` passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `AuthController.login` usa `@HttpCode(200)` para manter o status do legado, e `registerAccountErrors` traduz cada tipo de erro do módulo para o mesmo status de antes (401, 404, 409).
 
-- [ ] **EI-065. Atualizar o procedimento de reversão**
+- [x] **EI-065. Atualizar o procedimento de reversão**
   - **Atende:** CA-18 (RF-13)
   - **Camada:** api
   - **Depende de:** EI-064
@@ -293,10 +293,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos guias:
     1. Dado os READMEs quando procuro a reversão então ela aponta para um deploy Docker anterior.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Seção de reversão reescrita em `apps/api/README.md` e avisos em `legacy/api/README.md`.
+  - **Resultado:** pass — Os dois guias apontam para o rollback de um deploy Docker anterior ou para a reversão do commit. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ## Redefinição de senha
 
