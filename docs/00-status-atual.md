@@ -41,7 +41,6 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ### Pendências que não bloqueiam
 
 - Oferecer a exclusão de conta no web (EI-084) quando as telas de conta forem convertidas na Etapa 7. Hoje a rota existe, mas nenhuma tela a chama.
-- Conferir baixa e lista de compras no celular (EI-007). Conta e entrada por foto já funcionaram em produção.
 - Religar o e-mail quando houver domínio próprio.
 
 ## Histórico de etapas
