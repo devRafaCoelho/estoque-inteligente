@@ -1,0 +1,118 @@
+import {
+  Module,
+  type DynamicModule,
+  type InjectionToken,
+  type OnModuleInit,
+  type Provider,
+} from '@nestjs/common';
+import { PinoLogger } from 'nestjs-pino';
+import { TransactionRunner } from '../../shared/database/transaction-runner.js';
+import { DomainErrorRegistry } from '../../shared/errors/domain-error.registry.js';
+import type { EventLogger } from '../../shared/logging/logger.js';
+import { CatalogDirectoryService } from '../catalog/catalog-directory.service.js';
+import { IntakesController } from './adapters/in/http/intakes.controller.js';
+import { registerInventoryErrors } from './adapters/in/http/inventory-errors.js';
+import { CatalogAdapter } from './adapters/out/catalog/catalog-adapter.js';
+import { CatalogProductMatcher } from './adapters/out/catalog/catalog-product-matcher.js';
+import { PrismaIntakeRepository } from './adapters/out/persistence/prisma-intake-repository.js';
+import { PinoInventoryLogger } from './adapters/out/pino-inventory-logger.js';
+import { CLOCK, type Clock } from './application/ports/clock.js';
+import {
+  INTAKE_REPOSITORY,
+  type IntakeRepository,
+} from './application/ports/intake-repository.js';
+import {
+  INVENTORY_LOGGER,
+  type InventoryLogger,
+} from './application/ports/inventory-logger.js';
+import {
+  PRODUCT_CATALOG,
+  type ProductCatalog,
+} from './application/ports/product-catalog.js';
+import { PRODUCT_MATCHER } from './application/ports/product-matcher.js';
+import {
+  UNIT_OF_WORK,
+  type UnitOfWork,
+} from './application/ports/unit-of-work.js';
+import { CancelIntake } from './application/use-cases/cancel-intake.js';
+import { ClearIntakeDrafts } from './application/use-cases/clear-intake-drafts.js';
+import { CreateManualIntake } from './application/use-cases/create-manual-intake.js';
+import { GetIntake } from './application/use-cases/get-intake.js';
+import { ListIntakes } from './application/use-cases/list-intakes.js';
+import { UpdateIntake } from './application/use-cases/update-intake.js';
+import { InventoryLedgerModule } from './inventory-ledger.module.js';
+
+/** Dependência declarada com o tipo que o token entrega. */
+interface Dep<T> {
+  token: InjectionToken;
+  readonly type?: T;
+}
+const dep = <T>(token: InjectionToken): Dep<T> => ({ token });
+type Values<D extends Dep<unknown>[]> = {
+  [K in keyof D]: D[K] extends Dep<infer T> ? T : never;
+};
+
+function provide<D extends Dep<unknown>[]>(
+  token: InjectionToken,
+  deps: [...D],
+  build: (...values: Values<D>) => unknown,
+): Provider {
+  return {
+    provide: token,
+    inject: deps.map((d) => d.token),
+    useFactory: build,
+  };
+}
+
+function useCase<D extends Dep<unknown>[]>(
+  Type: new (...values: Values<D>) => unknown,
+  ...deps: [...D]
+): Provider {
+  return provide(Type, deps, (...values) => new Type(...values));
+}
+
+const uow = dep<UnitOfWork>(UNIT_OF_WORK);
+const clock = dep<Clock>(CLOCK);
+const intakes = dep<IntakeRepository>(INTAKE_REPOSITORY);
+const catalog = dep<ProductCatalog>(PRODUCT_CATALOG);
+const logger = dep<InventoryLogger>(INVENTORY_LOGGER);
+const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
+
+@Module({
+  controllers: [IntakesController],
+  providers: [
+    provide(
+      INTAKE_REPOSITORY,
+      [dep<TransactionRunner>(TransactionRunner)],
+      (tx) => new PrismaIntakeRepository(tx),
+    ),
+    provide(PRODUCT_CATALOG, [directory], (d) => new CatalogAdapter(d)),
+    provide(PRODUCT_MATCHER, [directory], (d) => new CatalogProductMatcher(d)),
+    provide(
+      INVENTORY_LOGGER,
+      [dep<EventLogger>(PinoLogger)],
+      (l) => new PinoInventoryLogger(l),
+    ),
+    useCase(CreateManualIntake, uow, intakes, catalog, clock, logger),
+    useCase(ListIntakes, intakes),
+    useCase(GetIntake, intakes),
+    useCase(UpdateIntake, uow, intakes, catalog, clock),
+    useCase(CancelIntake, uow, intakes, clock),
+    useCase(ClearIntakeDrafts, intakes, clock),
+  ],
+})
+export class InventoryModule implements OnModuleInit {
+  /** `catalog` é a mesma instância de `CatalogModule` usada pela aplicação. */
+  static withDeps(catalogModule: DynamicModule): DynamicModule {
+    return {
+      module: InventoryModule,
+      imports: [InventoryLedgerModule, catalogModule],
+    };
+  }
+
+  constructor(private readonly errors: DomainErrorRegistry) {}
+
+  onModuleInit(): void {
+    registerInventoryErrors(this.errors);
+  }
+}

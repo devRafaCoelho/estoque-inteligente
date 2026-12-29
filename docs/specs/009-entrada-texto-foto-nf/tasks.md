@@ -1,4 +1,4 @@
-undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -172,7 +172,7 @@ undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)unde
 
 ## Manutenção de rascunhos
 
-- [ ] **EI-113. Implementar criação manual, consulta, edição e cancelamento**
+- [x] **EI-113. Implementar criação manual, consulta, edição e cancelamento**
   - **Atende:** CA-09, CA-12, CA-13, CA-14 (RF-04, RN-02, RF-07, RN-03, RF-08, RN-04, RN-11, RF-09)
   - **Camada:** api
   - **Depende de:** EI-111, EI-112
@@ -187,12 +187,12 @@ undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)unde
     1. Dado um rascunho de outra pessoa então ele não é encontrado.
     2. Dado um produto fora do escopo quando edito então é recusado.
     3. Dado três rascunhos quando cancelo um e limpo os demais então `cleared` é 2.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Seis casos de uso de manutenção de rascunhos, `InventoryLogger` e dublês em memória.
+  - **Resultado:** pass — `vitest run intake-drafts` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Os casos de uso são classes comuns que recebem portas pelo construtor. Os mesmos cenários rodam em memória, e só `inventory.module.ts` sabe que em produção há Postgres e pino.
 
-- [ ] **EI-114. Migrar as rotas de manutenção de rascunhos**
+- [x] **EI-114. Migrar as rotas de manutenção de rascunhos**
   - **Atende:** CA-09, CA-12, CA-13, CA-14, CA-17, CA-18 (RF-04, RN-02, RF-07, RN-03, RF-08, RN-04, RN-11, RF-09, RNF-05, RNF-06, RF-11, RN-01)
   - **Camada:** api
   - **Depende de:** EI-107, EI-113
@@ -208,10 +208,10 @@ undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)unde
     2. Dado a entrada de outra pessoa da mesma casa então recebo `404`.
     3. Dado uma entrada confirmada quando edito então recebo `400`.
     4. Dado um rascunho criado no Nest quando confirmo então o legado responde `200`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `InventoryModule` com as seis rotas de manutenção; as rotas equivalentes saíram do legado.
+  - **Resultado:** pass — `vitest run test/intakes` (7/7). As 3 entradas e os 59 itens de produção passaram pelo repositório, pelo mapper e pelo contrato. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Toda consulta filtra por `user_id`, então a entrada de outra pessoa da casa é indistinguível de uma inexistente. O cursor `(updated_at, id)` mantém a paginação estável mesmo com empates.
 
 ## Entrada por texto
 
