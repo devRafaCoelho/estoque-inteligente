@@ -49,7 +49,8 @@ describe('baseline migration', () => {
     expect(await query(url, 'SELECT email FROM users')).toEqual([
       { email: 'ana@example.com' },
     ]);
-    expect(await tableIds(url)).toEqual(before);
+    // Migrations posteriores podem criar tabelas; as originais permanecem.
+    expect(await tableIds(url)).toEqual(expect.arrayContaining(before));
   });
 
   it('matches the Prisma schema without drift [CA-03]', async () => {

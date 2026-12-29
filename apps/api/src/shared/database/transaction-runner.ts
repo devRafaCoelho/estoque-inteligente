@@ -26,6 +26,10 @@ export class TransactionRunner {
     return this.storage.getStore() ?? this.prisma;
   }
 
+  get inTransaction(): boolean {
+    return this.storage.getStore() !== undefined;
+  }
+
   /** Uma chamada aninhada reaproveita a transação já aberta. */
   async run<T>(work: () => Promise<T>): Promise<T> {
     if (this.storage.getStore()) return work();

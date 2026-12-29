@@ -35,7 +35,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 4 do [roadmap](./05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa).
-2. Continuar as [tasks da spec 008](./specs/008-dominio-inventory/tasks.md) a partir da EI-101. Ela substitui o `ProductStock` transitório de `legacy-bridge/compat/`.
+2. Continuar as [tasks da spec 008](./specs/008-dominio-inventory/tasks.md) a partir da EI-103. Ela substitui o `ProductStock` transitório de `legacy-bridge/compat/`.
 3. Planejar com `planejar-feature` as specs aprovadas [009](./specs/009-entrada-texto-foto-nf/spec.md), [010](./specs/010-baixa/spec.md) e [011](./specs/011-confirmacao-idempotente/spec.md).
 
 ### Pendências que não bloqueiam
