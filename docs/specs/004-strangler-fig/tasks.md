@@ -35,7 +35,8 @@
 | `feat/ei-041-one-process` | EI-041, EI-042, EI-043, EI-044, EI-045 | [#24](https://github.com/devRafaCoelho/estoque-inteligente/pull/24) |
 | `feat/ei-046-container-lifecycle` | EI-046, EI-047 | [#25](https://github.com/devRafaCoelho/estoque-inteligente/pull/25) |
 | `feat/ei-048-docker-image` | EI-048, EI-049 | [#26](https://github.com/devRafaCoelho/estoque-inteligente/pull/26) |
-| `docs/ei-050-production-cutover` | EI-050, EI-051, EI-052 | |
+| `docs/ei-050-production-cutover` | EI-050, EI-052 | [#27](https://github.com/devRafaCoelho/estoque-inteligente/pull/27) |
+| `docs/ei-051-close-stage-2` | EI-051 | |
 
 ---
 
@@ -248,7 +249,7 @@
 
 ## Produção
 
-- [ ] **EI-050. Ensaiar e aplicar a baseline em produção**
+- [x] **EI-050. Ensaiar e aplicar a baseline em produção**
   - **Atende:** CA-15 (RF-12, RN-04)
   - **Camada:** infra
   - **Modo:** pair
@@ -263,10 +264,10 @@
   - **Teste:** Consultas no Neon:
     1. Dado uma cópia de produção quando adoto a baseline então os dados ficam.
     2. Dado o ensaio aprovado quando repito em produção então as contagens são iguais.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** Schema comparado, ensaio na branch `rehearsal-ei-050`, branch de segurança `backup-pre-baseline` e adoção em produção.
+  - **Resultado:** pass — Nenhuma diferença de schema. No ensaio e em produção, as 27 tabelas mantiveram as mesmas 220 linhas e as duas migrations ficaram registradas. Gate: `pnpm verify` passou.
+  - **Achados:** A imagem também subiu contra a branch de ensaio. As branches temporárias expiram sozinhas em 1 e 7 dias.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 - [ ] **EI-051. Publicar a imagem no Render**
   - **Atende:** CA-16, CA-17 (RF-13, RN-01, RN-02, RNF-01)
@@ -287,7 +288,7 @@
   - **Resultado:**
   - **Achados:**
 
-- [ ] **EI-052. Documentar o deploy e a reversão**
+- [x] **EI-052. Documentar o deploy e a reversão**
   - **Atende:** CA-19 (RF-14, RNF-07)
   - **Camada:** infra
   - **Modo:** agente
@@ -301,9 +302,9 @@
   - **Validação:** manual
   - **Teste:** Comandos do procedimento de reversão:
     1. Dado um banco migrado quando subo o legado avulso pelos comandos de reversão então o teste de fluxo passa.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** READMEs, `AGENTS.md`, regras do agente e `docs/02` a `04` atualizados; deploy e reversão em `apps/api/README.md`.
+  - **Resultado:** pass — Num clone limpo, o legado avulso subiu com os comandos de reversão sobre um banco migrado e o teste de fluxo passou 25 de 25. Gate: `pnpm verify` passou.
+  - **Achados:** Voltar ao legado avulso só vale até a primeira rota de negócio ser removida dele.
 
 ---
 
@@ -311,7 +312,7 @@
 1. **Uma task `pair` por conceito** do design.
 2. **Ponte, despachante, paridade e troca do `dev` no mesmo PR** — separar deixaria a `main` com um servidor incompleto ou duas APIs disputando a porta 3001.
 3. **O spike fica com o agente** — é código descartável; a prática acontece no despachante definitivo.
-4. **Produção e documentação no mesmo PR** — o merge desse PR comprova o auto-deploy (CA-17).
+4. **Documentação antes do fechamento** — o merge do PR de documentação comprova o auto-deploy (CA-17), e um PR seguinte registra o resultado.
 
 ## Fora de escopo
 - Migração de rotas de negócio — Etapas 3 a 6.

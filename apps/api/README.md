@@ -2,7 +2,7 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** base transversal pronta, sem módulos de negócio. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, com a base transversal pronta e sem módulos de negócio. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
@@ -63,4 +63,38 @@ Ao iniciar, o container aplica as migrations pendentes e o seed. Ao receber `SIG
 3. Revise o arquivo gerado em `prisma/migrations/`. Ele não pode remover índices, `CHECK` ou triggers existentes.
 4. Aplique com `pnpm db:setup` e rode `pnpm test:e2e`.
 
+Em produção, o container aplica a migration ao iniciar. O seed só roda junto com uma migration pendente.
+
 Enquanto a API legada usar o banco, siga expand/contract: adicione primeiro e só remova depois que nada mais usar a estrutura antiga.
+
+## Deploy no Render
+
+Serviço `estoque-inteligente-service-api` (plano Free):
+
+| Campo                          | Valor                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Source                         | `devRafaCoelho/estoque-inteligente`, branch `main`                                                                |
+| Runtime                        | Docker                                                                                                            |
+| Root Directory                 | vazio (raiz do repositório)                                                                                       |
+| Dockerfile Path                | `apps/api/Dockerfile`                                                                                             |
+| Docker Build Context Directory | `.`                                                                                                               |
+| Docker Command                 | vazio (usa o `CMD` da imagem)                                                                                     |
+| Health Check Path              | `/health`                                                                                                         |
+| Auto-Deploy                    | After CI Checks Pass                                                                                              |
+| Build Filters (Included Paths) | `apps/api/**`, `packages/contracts/**`, `legacy/api/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.dockerignore` |
+
+As respostas trazem o cabeçalho `X-Request-Id`, e cada log de requisição indica em `upstream` quem atendeu. Ao atualizar o `packageManager` da raiz, atualize também a versão do pnpm no `Dockerfile`.
+
+## Reverter o deploy
+
+Para desfazer uma versão ruim, prefira reverter o commit num PR ou usar o rollback do Render para um deploy anterior.
+
+Para voltar ao legado avulso, sem mexer no banco:
+
+1. No Render, abra Settings > Build > Source > Edit, escolha o mesmo repositório e o runtime Node.
+2. Informe os comandos abaixo e confirme em Deploy.
+   - Build Command: `npx --yes pnpm@12.31.0 install --frozen-lockfile --prod --filter @estoque/legacy-api`
+   - Start Command: `cd legacy/api && node src/index.js`
+3. Confira os Build Filters, porque a troca de runtime pode apagá-los. Para o legado, use `legacy/api/**` e `pnpm-lock.yaml`.
+
+Essa saída só vale enquanto nenhuma rota de negócio tiver sido removida do legado (até o início da Etapa 3). Depois disso, volte para um deploy Docker anterior.

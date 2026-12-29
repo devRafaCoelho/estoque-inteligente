@@ -2,7 +2,7 @@
 
 API HTTP do **Estoque Inteligente**: autenticação, estoque doméstico, entrada e baixa (texto, foto, NF-e), lista de compras, financeiro, chat com assistente, notificações, Web Push, e-mail transacional e conta familiar.
 
-Pacote `@estoque/legacy-api` do monorepo. Para subir o projeto inteiro, siga o [README da raiz](../../README.md).
+Pacote `@estoque/legacy-api` do monorepo. Roda dentro do processo de [`apps/api`](../../apps/api/README.md), que entrega a ele as rotas ainda não migradas. Para subir o projeto inteiro, siga o [README da raiz](../../README.md).
 
 ## Stack
 
@@ -30,11 +30,11 @@ routes → middlewares → controllers → services → repositories
          mail / bootstrap / docs
 ```
 
-Entrada: `src/index.js` (sobe o server, aquece o Postgres e garante catálogos de referência).
+Entrada: `src/embedded.js`, usada pelo processo único. `src/index.js` sobe o legado avulso e fica só para reverter o deploy.
 
 ## Banco de dados
 
-Único script SQL do pacote: **`database.sql`** (extensões, ENUMs, tabelas, índices — sem INSERTs).
+O schema agora vem das migrations em `apps/api/prisma/migrations`. O **`database.sql`** é o ponto de partida histórico.
 
 Localmente, na raiz do monorepo:
 
@@ -43,7 +43,7 @@ docker compose up -d --wait
 pnpm db:setup
 ```
 
-Na subida, `src/bootstrap/ensureReferenceData.js` popula rótulos de categorias, unidades e UFs.
+Os catálogos vêm do seed do Prisma. `src/bootstrap/` só roda no legado avulso.
 
 Zerar o banco local:
 
@@ -55,6 +55,10 @@ pnpm db:setup
 
 ## Como rodar
 
+No dia a dia, use `pnpm dev` na raiz. As variáveis ficam em `apps/api/.env`.
+
+Para subir o legado avulso:
+
 1. Copie `.env.example` → `.env` e confira `DATABASE_URL` e `JWT_SECRET`.
 2. Suba o PostgreSQL e aplique o schema, como acima.
 3. Instale e suba, a partir desta pasta:
@@ -62,7 +66,7 @@ pnpm db:setup
 ```bash
 pnpm install
 pnpm start         # simples
-pnpm dev           # watch em ./src
+pnpm dev:legacy    # watch em ./src
 ```
 
 API em `http://localhost:3001`. Health: `GET /health`.
@@ -170,7 +174,7 @@ Observabilidade: `nf_collector_logs`, `GET /api/nf/coverage`, `GET /api/nf/colle
 
 ## Como testar
 
-Na raiz do monorepo, com o Docker rodando, o teste de fluxo sobe a própria API num banco descartável:
+Na raiz do monorepo, com o Docker rodando, o teste de fluxo sobe o processo único num banco descartável:
 
 ```bash
 pnpm test:e2e
@@ -207,8 +211,8 @@ pnpm notifications:digest
 ```
 database.sql
 src/
-  index.js / app.js
-  bootstrap/          # catálogos no boot
+  embedded.js / index.js / app.js
+  bootstrap/          # catálogos no boot do modo avulso
   config/             # env, db
   routes/ controllers/ services/ repositories/
   schemas/ dto/v1/ middlewares/ helpers/ utils/
@@ -226,7 +230,7 @@ tests/
 
 ## Deploy no Render
 
-Configuração do serviço `estoque-inteligente-service-api` (plano Free):
+A produção roda a imagem Docker de `apps/api` ([configuração e reversão](../../apps/api/README.md#deploy-no-render)). A tabela abaixo é a configuração antiga, usada só para voltar ao legado avulso:
 
 | Campo | Valor |
 |-------|-------|

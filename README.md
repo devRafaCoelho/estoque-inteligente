@@ -6,16 +6,16 @@ O projeto está em reestruturação por etapas. Veja o [status atual](./docs/00-
 
 ## Estrutura
 
-| Caminho              | Conteúdo                                                           |
-| -------------------- | ------------------------------------------------------------------ |
-| `apps/web`           | Web app em React + Vite (`@estoque/web`)                           |
-| `legacy/api`         | API legada em Express (`@estoque/legacy-api`)                      |
-| `apps/api`           | API em NestJS (`@estoque/api`), em construção                      |
-| `packages/contracts` | Schemas Zod compartilhados (`@estoque/contracts`)                  |
-| `packages/config`    | Configurações de TypeScript, ESLint e Prettier (`@estoque/config`) |
-| `infra`              | Reservado para a infraestrutura na AWS                             |
-| `tools`              | Scripts da raiz                                                    |
-| `docs`               | Documentação, ADRs e specs                                         |
+| Caminho              | Conteúdo                                                              |
+| -------------------- | --------------------------------------------------------------------- |
+| `apps/web`           | Web app em React + Vite (`@estoque/web`)                              |
+| `legacy/api`         | API legada em Express (`@estoque/legacy-api`), servida por `apps/api` |
+| `apps/api`           | API em NestJS (`@estoque/api`), porta de entrada única                |
+| `packages/contracts` | Schemas Zod compartilhados (`@estoque/contracts`)                     |
+| `packages/config`    | Configurações de TypeScript, ESLint e Prettier (`@estoque/config`)    |
+| `infra`              | Reservado para a infraestrutura na AWS                                |
+| `tools`              | Scripts da raiz                                                       |
+| `docs`               | Documentação, ADRs e specs                                            |
 
 ## Pré-requisitos
 
@@ -99,5 +99,5 @@ As regras para agentes estão em [AGENTS.md](./AGENTS.md).
 
 ## Deploy
 
-- A API vai para o Render depois que o CI da `main` passa, quando há mudanças em `legacy/api` ou em `pnpm-lock.yaml`. Detalhes em [legacy/api/README.md](./legacy/api/README.md#deploy-no-render).
+- A API vai para o Render como imagem Docker depois que o CI da `main` passa, quando há mudanças que a afetam. Detalhes e reversão em [apps/api/README.md](./apps/api/README.md#deploy-no-render).
 - O web vai para a Vercel a cada merge que afete `apps/web`. Os previews não acessam a API de produção. Detalhes em [apps/web/README.md](./apps/web/README.md#deploy-na-vercel).
