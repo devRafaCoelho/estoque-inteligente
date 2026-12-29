@@ -1,3 +1,4 @@
+import { ConfirmIntake } from '../src/modules/inventory/application/use-cases/confirm-intake.js';
 import { Confirmer } from '../src/modules/inventory/application/confirmation.js';
 import { ConfirmStockOut } from '../src/modules/inventory/application/use-cases/confirm-stock-out.js';
 import type {
@@ -472,6 +473,9 @@ export class RecordingLogger implements InventoryLogger {
   stockOutConfirmed(f: object) {
     this.record('stockOutConfirmed', f);
   }
+  intakeConfirmed(f: object) {
+    this.record('intakeConfirmed', f);
+  }
   nfLogFailed(f: object) {
     this.record('nfLogFailed', f);
   }
@@ -672,6 +676,8 @@ export function stockOutFakes() {
     alerts,
     logger,
   );
+  const intakes = new InMemoryIntakeRepository();
+  const purchases = new InMemoryPurchaseRecorder();
   const quick = new QuickStockOut(uow, f.apply, catalog, alerts, logger);
   return {
     ...f,
@@ -681,6 +687,17 @@ export function stockOutFakes() {
     stockOutDrafter,
     alerts,
     confirmer,
+    purchases,
+    createIn: new CreateManualIntake(uow, intakes, catalog, clock, logger),
+    confirmIn: new ConfirmIntake(
+      confirmer,
+      intakes,
+      f.apply,
+      catalog,
+      purchases,
+      clock,
+      logger,
+    ),
     confirmOut: new ConfirmStockOut(
       confirmer,
       stockOuts,

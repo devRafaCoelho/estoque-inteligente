@@ -123,6 +123,11 @@ import {
 } from './application/ports/idempotency-guard.js';
 import { SharedIdempotencyGuard } from './adapters/out/shared-idempotency-guard.js';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store.js';
+import { ConfirmIntake } from './application/use-cases/confirm-intake.js';
+import {
+  PURCHASE_RECORDER,
+  type PurchaseRecorder,
+} from './application/ports/purchase-recorder.js';
 import { InventoryLedgerModule } from './inventory-ledger.module.js';
 
 /** Dependência declarada com o tipo que o token entrega. */
@@ -280,6 +285,16 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       ledger,
       apply,
       catalog,
+      clock,
+      logger,
+    ),
+    useCase(
+      ConfirmIntake,
+      confirmer,
+      intakes,
+      apply,
+      catalog,
+      dep<PurchaseRecorder>(PURCHASE_RECORDER),
       clock,
       logger,
     ),

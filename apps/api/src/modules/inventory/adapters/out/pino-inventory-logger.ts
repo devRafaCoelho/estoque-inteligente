@@ -61,6 +61,13 @@ export class PinoInventoryLogger implements InventoryLogger {
     );
   }
 
+  intakeConfirmed(fields: Event<'intakeConfirmed'>) {
+    this.logger.info(
+      { event: 'inventory.intake_confirmed', ...fields },
+      'inventory.intake_confirmed',
+    );
+  }
+
   nfLogFailed(fields: Event<'nfLogFailed'>) {
     this.logger.warn(
       { event: 'inventory.nf_log_failed', ...fields },

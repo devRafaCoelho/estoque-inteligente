@@ -32,7 +32,7 @@
 | `feat/ei-140-idempotency` | EI-140, EI-141 | [#71](https://github.com/devRafaCoelho/estoque-inteligente/pull/71) |
 | `feat/ei-142-confirmation-ports` | EI-142, EI-143, EI-144 | [#72](https://github.com/devRafaCoelho/estoque-inteligente/pull/72) |
 | `feat/ei-145-confirm-stock-out` | EI-145, EI-146 | [#73](https://github.com/devRafaCoelho/estoque-inteligente/pull/73) |
-| `feat/ei-147-confirm-intake` | EI-147, EI-148 | *(execução)* |
+| `feat/ei-147-confirm-intake` | EI-147, EI-148 | [#74](https://github.com/devRafaCoelho/estoque-inteligente/pull/74) |
 | `chore/ei-149-drop-media-url` | EI-149 | *(execução)* |
 | `docs/ei-150-close-stage-4` | EI-150, EI-151 | *(execução)* |
 
@@ -180,7 +180,7 @@
 
 ## Confirmação de entrada
 
-- [ ] **EI-147. Implementar `ConfirmIntake`**
+- [x] **EI-147. Implementar `ConfirmIntake`**
   - **Atende:** CA-01, CA-02, CA-03, CA-05, CA-06, CA-08 (RF-01, RF-02, RF-03, RN-03, RN-04, RN-05)
   - **Camada:** api
   - **Depende de:** EI-143, EI-145
@@ -194,12 +194,12 @@
   - **Teste:** `application/use-cases/confirm-intake.spec.ts` (criar) + cenários:
     1. Dado saldo 2 e entrada de 3 então o saldo é 5.
     2. Dado uma entrada sem preços então não há gasto.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `ConfirmIntake`, com notas por origem e gasto derivado do evento.
+  - **Resultado:** pass — `vitest run confirm-intake` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Seguir a mesma ordem de locks do catálogo (nomes antes das linhas de produto) evita deadlock entre os dois módulos que participam da transação.
 
-- [ ] **EI-148. Migrar a confirmação de entrada**
+- [x] **EI-148. Migrar a confirmação de entrada**
   - **Atende:** CA-01, CA-02, CA-03, CA-05, CA-06, CA-07, CA-08, CA-09, CA-16 (RF-08, RN-01, RNF-02)
   - **Camada:** api
   - **Depende de:** EI-146, EI-147
@@ -214,10 +214,10 @@
     1. Dado dois rascunhos paralelos com "Granola" então há um produto com a soma.
     2. Dado um rascunho gravado no formato legado então a confirmação funciona.
     3. Dado 200 itens então a confirmação termina dentro do prazo.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `POST /api/intakes/:id/confirm` no Nest; todo o código de entrada saiu do legado.
+  - **Resultado:** pass — `vitest run confirm-intake` (7/7) e `pnpm test:e2e` (240 testes de integração e 25 verificações e2e). Gate: `pnpm verify` passou.
+  - **Achados:** `CompatModule` já chegava a `inventory` desde EI-137, então `app.module.ts` não precisou mudar. Testes garantem que a ponte e `IntakeDraftsFacade` só criam rascunhos.
+  - **Aprendizado:** —
 
 ## Remoção de `media_url`
 

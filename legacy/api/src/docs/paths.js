@@ -718,52 +718,6 @@ const paths = {
     },
   },
 
-  "/api/intakes/{id}/confirm": {
-    post: {
-      tags: ["Intakes"],
-      summary: "Confirmar draft → atualiza estoque",
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      requestBody: {
-        required: true,
-        content: {
-          "application/json": {
-            schema: { $ref: "#/components/schemas/ConfirmIntakeRequest" },
-          },
-        },
-      },
-      responses: {
-        200: {
-          description: "Estoque atualizado",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  intake: { $ref: "#/components/schemas/Intake" },
-                  products: {
-                    type: "array",
-                    items: { $ref: "#/components/schemas/Product" },
-                  },
-                  purchase: { type: "object", nullable: true },
-                },
-              },
-            },
-          },
-        },
-        400: { $ref: "#/components/responses/BadRequest" },
-        401: { $ref: "#/components/responses/Unauthorized" },
-        404: { $ref: "#/components/responses/NotFound" },
-      },
-    },
-  },
-
   "/api/shopping-lists/active": {
     get: {
       tags: ["ShoppingLists"],

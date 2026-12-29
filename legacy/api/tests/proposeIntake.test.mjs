@@ -13,7 +13,6 @@ process.env.JWT_SECRET ||= "test-secret";
 const AppError = require("../src/utils/AppError");
 const ChatToolsService = require("../src/services/ChatToolsService");
 const IntakeDraftsBridge = require("../src/services/IntakeDraftsBridge");
-const IntakeConfirmService = require("../src/services/IntakeConfirmService");
 const AiRateLimitService = require("../src/services/AiRateLimitService");
 const aiRateLimit = require("../src/middlewares/aiRateLimit");
 const {
@@ -32,13 +31,19 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
   assert.ok(names.includes("propose_stock_out"));
 }
 
-// ChatToolsService não importa/confirm via IntakeConfirmService
+// A ponte só cria rascunhos; ChatToolsService não confirma
 {
   const source = readFileSync(
     join(__dirname, "../src/services/ChatToolsService.js"),
     "utf8",
   );
-  assert.equal(source.includes("IntakeConfirmService"), false);
+  assert.deepEqual(Object.keys(IntakeDraftsBridge).sort(), [
+    "propose",
+    "proposeStockOut",
+    "use",
+    "useStockOuts",
+  ]);
+  assert.equal(source.includes("ConfirmService"), false);
   assert.equal(source.includes(".confirm("), false);
 }
 
@@ -211,15 +216,10 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
   assert.match(source, /postMessage/);
 }
 
-// executeTool com stub: proposta draft, sem chamar confirm
+// executeTool com stub: proposta draft pela ponte
 {
-  const originalConfirm = IntakeConfirmService.confirm;
-  let confirmCalls = 0;
-  IntakeConfirmService.confirm = async () => {
-    confirmCalls += 1;
-    throw new Error("confirm não deveria ser chamado");
-  };
-  IntakeDraftsBridge.use(async () => ({ intake: {
+  let proposals = 0;
+  IntakeDraftsBridge.use(async () => (++proposals, { intake: {
     id: "draft-99",
     status: "draft",
     source: "chat",
@@ -242,10 +242,9 @@ const { inferToolFromMessage, buildProposeIntakePayload, definitions } =
     assert.equal(result.payload.items.length, 2);
     assert.equal(result.payload.items[1].lowConfidence, true);
     assert.match(result.content, /baixa confiança|rascunho|revis/i);
-    assert.equal(confirmCalls, 0);
+    assert.equal(proposals, 1);
   } finally {
     IntakeDraftsBridge.use(null);
-    IntakeConfirmService.confirm = originalConfirm;
   }
 }
 

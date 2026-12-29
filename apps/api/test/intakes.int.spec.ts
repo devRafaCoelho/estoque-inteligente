@@ -120,7 +120,7 @@ describe('intake draft routes', () => {
     expect((await list(token)).intakes).toEqual([]);
   });
 
-  it('edits a draft and lets legacy confirm it [CA-13] [CA-18]', async () => {
+  it('edits and confirms a draft [CA-13] [CA-18]', async () => {
     const { token, user } = await app.signUp();
     const other = await app.signUp();
     const foreign = await prisma.product.create({
@@ -154,7 +154,7 @@ describe('intake draft routes', () => {
       body: { storeName: intake.storeName, items: intake.items },
     });
     expect(confirmed.status).toBe(200);
-    expect(app.upstreamOf(confirmed)).toBe('legacy');
+    expect(app.upstreamOf(confirmed)).toBe('nest');
     const product = await prisma.product.findFirstOrThrow({
       where: { userId: user.id },
     });
