@@ -2,7 +2,7 @@
 
 Front-end web **mobile-first** (PWA) do Estoque Inteligente: autenticação, estoque, entrada e baixa, lista de compras, financeiro, chat, notificações, Web Push e conta familiar.
 
-Consome a API em `estoque-inteligente-service-api`.
+Pacote `@estoque/web` do monorepo. Consome a API em [`legacy/api`](../../legacy/api/README.md). Para subir o projeto inteiro, siga o [README da raiz](../../README.md).
 
 ## Stack
 
@@ -40,8 +40,8 @@ Fluxo típico de mutação de estoque: **captura (texto/voz/foto/QR) → chamada
 3. Instale e suba:
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Abre em **http://localhost:5173**.
@@ -54,8 +54,8 @@ Abre em **http://localhost:5173**.
 Outros scripts:
 
 ```bash
-npm run build      # build de produção
-npm run preview    # serve o build
+pnpm build      # build de produção
+pnpm preview    # serve o build
 ```
 
 > Após mudar o service worker / PWA, faça hard refresh (`Ctrl+Shift+R`).
@@ -118,12 +118,14 @@ Em produção (ex.: Vercel), defina as mesmas `VITE_*` no painel e faça **redep
 ## Como testar
 
 ```bash
-# Teste de lógica de share (sem browser)
-npm run test:shopping-share
+# Todos os testes (sem browser)
+pnpm test
+# Só a lógica de share
+pnpm test:shopping-share
 
 # Manual sugerido
 # 1. API no ar (local ou Render com CORS incluindo http://localhost:5173)
-# 2. npm run dev
+# 2. pnpm dev
 # 3. Cadastro/login → entrada texto → preview → confirmar
 # 4. Lista, baixa, chat, Minha conta (preferências / família)
 ```

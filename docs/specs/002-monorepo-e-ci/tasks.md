@@ -37,7 +37,7 @@
 | `chore/ei-017-ci-workflow` | EI-017 | [#6](https://github.com/devRafaCoelho/estoque-inteligente/pull/6) |
 | `chore/ei-018-protect-main` | EI-018 | [#9](https://github.com/devRafaCoelho/estoque-inteligente/pull/9) |
 | `chore/ei-019-switch-deploys` | EI-019, EI-020 | [#10](https://github.com/devRafaCoelho/estoque-inteligente/pull/10) |
-| `docs/ei-021-monorepo-docs` | EI-021 | |
+| `docs/ei-021-monorepo-docs` | EI-021 | [#11](https://github.com/devRafaCoelho/estoque-inteligente/pull/11) |
 | `chore/ei-022-archive-legacy-repos` | EI-022 | |
 
 ---
@@ -283,7 +283,7 @@
     1. Dado o deploy concluído quando chamo `/health` então responde `ok`, e login inexistente responde `401`.
     2. Dado o merge deste PR então o deploy começa depois do fim do CI.
   - **Done:** origem do serviço trocada para o monorepo (`main`), sem Root Directory. Build: `npx --yes pnpm@12.31.0 install --frozen-lockfile --prod --filter @estoque/legacy-api`. Start: `cd legacy/api && node src/index.js`. Auto-deploy em "After CI Checks Pass" e build filter para `legacy/api/**` e `pnpm-lock.yaml`. Variáveis mantidas. Configuração registrada em `legacy/api/README.md`.
-  - **Resultado:** pass — deploy a partir do monorepo concluído em 26 s, na mesma URL e no plano Free; `/health` → `200 {"status":"ok"}`; login inexistente → `401`. A espera pelo CI é conferida logo após o merge deste PR. Gate: `pnpm verify` no CI.
+  - **Resultado:** pass — deploy a partir do monorepo concluído em 26 s, na mesma URL e no plano Free; `/health` → `200 {"status":"ok"}`; login inexistente → `401`. Após o merge do PR #10 (11:05:11), o Render esperou: o CI terminou às 11:06:10 e o auto-deploy começou às 11:06:12. Gate: `pnpm verify` no CI.
   - **Achados:**
     - Configuração anterior, para reversão: origem `devRafaCoelho/estoque-inteligente-service-api`, branch `main`, sem Root Directory, build `npm install`, start `node src/index.js`, auto-deploy "On Commit" e sem build filter.
     - O Render usou o Node 26.15.1 a partir do `.nvmrc`; não havia `NODE_VERSION` no serviço.
@@ -312,7 +312,7 @@
 
 ## Encerramento
 
-- [ ] **EI-021. Documentar o monorepo e atualizar os caminhos**
+- [x] **EI-021. Documentar o monorepo e atualizar os caminhos**
   - **Atende:** CA-16 (RF-14, RNF-05)
   - **Camada:** infra
   - **Modo:** agente
@@ -326,9 +326,12 @@
   - **Validação:** manual
   - **Teste:** Clone limpo no Windows:
     1. Dado um clone limpo quando sigo o README então `pnpm dev` e `pnpm verify` funcionam.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** `README.md` criado na raiz com preparação, execução, scripts e fluxo de PR. Caminhos e comandos atualizados em `AGENTS.md`, `docs/00`, `02`, `03` e `04`, `.cursor/rules/legado.mdc` e nos READMEs de `legacy/api` e `apps/web`.
+  - **Resultado:** pass — num clone limpo no Windows, seguindo o README, `pnpm db:setup` aplicou o schema, `pnpm dev` subiu API e web (`/health`, página e proxy `/api` em `200`) e `pnpm verify` passou.
   - **Achados:**
+    - O `EMAIL_FROM` de `legacy/api/.env.example` usava o domínio `.local`, recusado pela validação da própria API, e impedia a subida num clone limpo. Trocado por `noreply@example.com`.
+    - O clone de teste usou um projeto do Compose separado, para validar a primeira carga sem tocar nos dados locais.
+    - A regra `legado.mdc` vale para o JavaScript de `apps/web`; `web.mdc` continua cobrindo a pasta inteira.
 
 - [ ] **EI-022. Arquivar os repositórios antigos**
   - **Atende:** CA-15 (RF-13, RNF-06)

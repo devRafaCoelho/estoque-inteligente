@@ -23,10 +23,13 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 | Caminho | O que é | Estado |
 |---------|---------|--------|
 | `docs/` | Documentação (fonte da verdade do plano) | Atual |
-| `estoque-inteligente-service-api/` | API legada (Express, JS) | Legado — vira `legacy/api` na Etapa 1; só muda por task |
-| `estoque-inteligente-client/` | Web legado (React + Vite, JS) | Vira `apps/web` na Etapa 1 |
-| `estoque-inteligente-lading-page/` | Landing page estática | Fora do escopo |
-| `apps/api`, `apps/web`, `packages/*`, `infra/`, `legacy/api` | Estrutura alvo do monorepo | A partir da Etapa 1 |
+| `legacy/api/` | API legada (Express, JS) | Legado — só muda por task |
+| `apps/web/` | Web app (React + Vite, JS legado) | Atual; conversão para TypeScript na Etapa 7 |
+| `apps/api/` | API NestJS | Reservada para a Etapa 2 |
+| `packages/contracts/`, `packages/config/` | Contratos Zod e configurações compartilhadas | Atual |
+| `infra/` | Infraestrutura na AWS | Reservada para a Etapa 9 |
+| `tools/` | Scripts da raiz | Atual |
+| `estoque-inteligente-lading-page/` | Landing page estática (pasta local, fora do monorepo) | Fora do escopo |
 
 ## Regras que valem sempre
 
@@ -36,7 +39,7 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 - **Git:** branches curtas a partir da `main`, PR com CI obrigatório (ADR-0017).
 - **Custo zero:** não criar recurso pago nem sugerir plano pago sem pedido explícito; na AWS, seguir a lista de proibidos de `docs/04-ambientes-e-deploy.md`.
 - **Fora do escopo:** GraphQL, BFF, microsserviços, Kubernetes em produção (ADR-0014).
-- **Verificação:** task só fecha com `pnpm verify` (quando existir) e a validação do card passando; nunca enfraquecer teste ou lint para passar.
+- **Verificação:** task só fecha com `pnpm verify` e a validação do card passando; nunca enfraquecer teste ou lint para passar.
 - **Decisão nova de arquitetura** → ADR, não só comentário ou texto solto.
 - **Documentação:** ao concluir uma etapa ou mudar o estado do projeto, atualizar `docs/00-status-atual.md` e os índices de `docs/specs/` e `docs/adr/`.
 

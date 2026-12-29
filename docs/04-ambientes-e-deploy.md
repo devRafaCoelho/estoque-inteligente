@@ -7,7 +7,7 @@ Objetivo: **custo zero** para uso pessoal ([ADR-0011](./adr/0011-hospedagem-cust
 | Ambiente | API | Web | Banco | Para quê |
 |----------|-----|-----|-------|----------|
 | Local | `pnpm dev` (porta 3001) | `pnpm dev` (porta 5173) | Postgres no `docker compose` | Desenvolvimento e testes |
-| CI | — | build | Postgres em container (service do GitHub Actions) | `pnpm verify` e build a cada PR e push na `main` |
+| CI | `pnpm test:e2e` | build | Postgres em container (service do GitHub Actions) | `pnpm verify`, build e e2e a cada PR e push na `main` |
 | Dev remoto | local apontando para Neon | local | Neon branch `dev` | Testar com dados parecidos com os reais |
 | Produção pessoal | Render free (Docker) | Vercel Hobby | Neon branch `production` | Uso diário em casa |
 | Android | APK instalado direto no celular | bundle local no app | — (usa a API de produção) | Uso diário no celular |
@@ -85,17 +85,17 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | `INTERNAL_JOBS_SECRET` | API e Lambda | Protege `/internal/*` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | API | Grafana Cloud |
 | `SENTRY_DSN` / `VITE_SENTRY_DSN` | API / web | Erros |
-| `VITE_API_BASE_URL` | Web | URL da API, sem barra final. Vazia no desenvolvimento local (proxy do Vite) |
+| `VITE_API_BASE_URL` | Web | URL da API, sem barra final. Vazia no desenvolvimento local (proxy do Vite). Na Vercel, definida só em Production |
 | `NF_PRIORITY_STATES`, `NF_MOCK_COLLECTOR` | API | UFs habilitadas; mock para dev |
 
 ## Branches e pull requests
 
-**Estado alvo**, configurado na Etapa 1 ([ADR-0017](./adr/0017-branches-curtas-pr-ci-obrigatorio.md)). Hoje os repositórios legados têm só a `main`, sem CI.
+**Estado atual**, configurado na Etapa 1 ([ADR-0017](./adr/0017-branches-curtas-pr-ci-obrigatorio.md)).
 
 1. Criar uma branch curta a partir da `main` para uma task ou um pequeno grupo de tasks.
 2. Testar localmente e abrir um pull request para a `main`. O nome da branch segue `<tipo>/ei-<NNN>-<slug>`.
-3. O GitHub Actions roda `pnpm verify` e o build. O merge só é liberado com o CI verde, sem exigir aprovação de outra pessoa.
-4. O merge dispara o deploy, e a branch é apagada.
+3. O GitHub Actions roda `pnpm verify`, o build, `pnpm test:e2e` e a checagem dos commits. O merge só é liberado com o CI verde, sem exigir aprovação de outra pessoa.
+4. O merge (merge commit) dispara o deploy, e a branch é apagada.
 
 A `main` é a única branch permanente. As branches `production` e `dev` do Neon são do banco e não têm relação com as branches do git.
 
@@ -103,10 +103,10 @@ A `main` é a única branch permanente. As branches `production` e `dev` do Neon
 
 | Peça | Como |
 |------|------|
-| API | Merge na `main` → Render espera o CI passar → build do `Dockerfile` → `prisma migrate deploy` → sobe. Desligamento gracioso ao receber `SIGTERM` |
-| Web | Merge na `main` → Vercel build (`pnpm --filter web build`). O comportamento do preview de PR é definido na [spec 002](./specs/002-monorepo-e-ci/design.md) |
+| API | Merge na `main` → Render espera o CI passar → build do `Dockerfile` → `prisma migrate deploy` → sobe. Hoje o Render usa o runtime Node e só publica quando `legacy/api/` ou `pnpm-lock.yaml` mudam ([configuração](../legacy/api/README.md#deploy-no-render)). Desligamento gracioso ao receber `SIGTERM` |
+| Web | Merge na `main` → Vercel build de `apps/web` ([configuração](../apps/web/README.md#deploy-na-vercel)). O preview de PR não recebe `VITE_API_BASE_URL` e mostra só as telas públicas |
 | Infra AWS | Manual e consciente: `pnpm --filter infra cdk diff` e depois `cdk deploy` |
-| Android | `pnpm --filter web build` → `npx cap sync android` → build no Android Studio → instalar o APK |
+| Android | `pnpm --filter @estoque/web build` → `npx cap sync android` → build no Android Studio → instalar o APK |
 
 ## Android (Capacitor)
 

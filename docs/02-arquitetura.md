@@ -64,6 +64,7 @@ estoque-inteligente/
 ├── infra/                   # AWS CDK (TypeScript)
 ├── legacy/
 │   └── api/                 # Express legado, montado como fallback durante a migração
+├── tools/                   # Scripts da raiz
 ├── docs/
 ├── .cursor/                 # rules e skills do projeto
 ├── .github/workflows/       # CI no GitHub Actions
@@ -72,7 +73,7 @@ estoque-inteligente/
 └── package.json             # scripts da raiz, incluindo `pnpm verify`
 ```
 
-O web app legado é migrado **para dentro** de `apps/web` (conversão para TypeScript aos poucos). A API legada vai para `legacy/api` e é removida quando a última rota for migrada. A landing page fica fora do monorepo por enquanto.
+O web app legado está em `apps/web` e será convertido para TypeScript aos poucos. A API legada está em `legacy/api` e é removida quando a última rota for migrada. A landing page fica fora do monorepo por enquanto.
 
 ## API
 
@@ -129,7 +130,7 @@ modules/inventory/
 
 ### Regras de dependência
 
-Verificadas no CI pelo dependency-cruiser (`pnpm verify`):
+Verificadas no CI pelo dependency-cruiser (`.dependency-cruiser.cjs`, via `pnpm verify`):
 
 1. `domain/` não importa nada de fora do próprio `domain/` (nem Nest, nem Prisma, nem Zod).
 2. `application/` importa só `domain/` e as próprias `ports/`.
@@ -221,7 +222,7 @@ O código das features **nunca** chama API do navegador ou plugin do Capacitor d
 |------|------|
 | Container | Dockerfile multi-stage da API (imagem mínima, usuário não root, desligamento gracioso) |
 | Local | `docker compose up` sobe o Postgres; API e web rodam com `pnpm dev` |
-| CI | GitHub Actions: `pnpm verify` (typecheck, lint, lint de arquitetura, testes com Postgres em container) + build; obrigatório para o merge na `main` |
+| CI | GitHub Actions: `pnpm verify` (typecheck, lint, formatação, lint de arquitetura, testes) + build + `pnpm test:e2e` com Postgres em container; obrigatório para o merge na `main` |
 | Deploy | API via Docker no Render free, depois que o CI passa; web na Vercel; migrations aplicadas no deploy (`prisma migrate deploy`) |
 | Agendamento | EventBridge Scheduler → Lambda → `/internal/jobs/*` (acorda a API) |
 | Filas | SQS + DLQ para fan-out do digest e, opcionalmente, parse assíncrono da foto |

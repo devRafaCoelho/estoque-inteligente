@@ -2,11 +2,13 @@
 
 API HTTP do **Estoque Inteligente**: autenticação, estoque doméstico, entrada e baixa (texto, foto, NF-e), lista de compras, financeiro, chat com assistente, notificações, Web Push, e-mail transacional e conta familiar.
 
+Pacote `@estoque/legacy-api` do monorepo. Para subir o projeto inteiro, siga o [README da raiz](../../README.md).
+
 ## Stack
 
 | Item | Tecnologia |
 |------|------------|
-| Runtime | Node.js 20+ |
+| Runtime | Node.js 26 |
 | HTTP | Express 4 |
 | Banco | PostgreSQL (`pg`) |
 | Validação / contrato | Joi (`schemas/`) + DTOs (`dto/v1/`) |
@@ -32,31 +34,35 @@ Entrada: `src/index.js` (sobe o server, aquece o Postgres e garante catálogos d
 
 ## Banco de dados
 
-Único script SQL do repositório: **`database.sql`** (extensões, ENUMs, tabelas, índices — sem INSERTs).
+Único script SQL do pacote: **`database.sql`** (extensões, ENUMs, tabelas, índices — sem INSERTs).
+
+Localmente, na raiz do monorepo:
 
 ```bash
-psql "$DATABASE_URL" -f database.sql
+docker compose up -d --wait
+pnpm db:setup
 ```
 
 Na subida, `src/bootstrap/ensureReferenceData.js` popula rótulos de categorias, unidades e UFs.
 
-Zerar um banco existente:
+Zerar o banco local:
 
 ```bash
-psql "$DATABASE_URL" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
-psql "$DATABASE_URL" -f database.sql
+docker compose down -v
+docker compose up -d --wait
+pnpm db:setup
 ```
 
 ## Como rodar
 
-1. PostgreSQL com schema aplicado (`database.sql`).
-2. Copie `.env.example` → `.env` e preencha pelo menos `DATABASE_URL` e `JWT_SECRET`.
-3. Instale e suba:
+1. Copie `.env.example` → `.env` e confira `DATABASE_URL` e `JWT_SECRET`.
+2. Suba o PostgreSQL e aplique o schema, como acima.
+3. Instale e suba, a partir desta pasta:
 
 ```bash
-npm install
-npm start          # produção / simples
-npm run dev        # watch em ./src
+pnpm install
+pnpm start         # simples
+pnpm dev           # watch em ./src
 ```
 
 API em `http://localhost:3001`. Health: `GET /health`.
@@ -159,40 +165,41 @@ Observabilidade: `nf_collector_logs`, `GET /api/nf/coverage`, `GET /api/nf/colle
 ### Dashboard, notificações, push, financeiro
 
 - Stats ok/low/out; alertas in-app (monitor dispara na listagem)
-- Web Push + quiet hours; digest por script `npm run notifications:digest`
+- Web Push + quiet hours; digest por script `pnpm notifications:digest`
 - Summary, categorias, série mensal, tips
 
 ## Como testar
 
-Com a API no ar (quando o teste exigir HTTP):
+Na raiz do monorepo, com o Docker rodando, o teste de fluxo sobe a própria API num banco descartável:
 
 ```bash
-npm run test:e2e
+pnpm test:e2e
 ```
 
 Testes unitários / de domínio (não precisam de servidor, salvo se o próprio script subir/usar DB):
 
 ```bash
-npm run test:rate-limit
-npm run test:consumption
-npm run test:nudge
-npm run test:nudge-policy
-npm run test:stock-rules
-npm run test:propose-intake
-npm run test:finance-tips
-npm run test:shopping-spend
-npm run test:shopping-share
-npm run test:shopping-share-privacy
-npm run test:household
-npm run test:household-scope
-npm run test:nf-url
-npm run test:nf-collectors
+pnpm test          # todos de uma vez
+pnpm test:rate-limit
+pnpm test:consumption
+pnpm test:nudge
+pnpm test:nudge-policy
+pnpm test:stock-rules
+pnpm test:propose-intake
+pnpm test:finance-tips
+pnpm test:shopping-spend
+pnpm test:shopping-share
+pnpm test:shopping-share-privacy
+pnpm test:household
+pnpm test:household-scope
+pnpm test:nf-url
+pnpm test:nf-collectors
 ```
 
 Digest de e-mail (opt-in nas preferências):
 
 ```bash
-npm run notifications:digest
+pnpm notifications:digest
 ```
 
 ## Estrutura de pastas (resumo)
