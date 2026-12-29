@@ -6,6 +6,10 @@ import {
   IntakeParseTextRequestSchema,
   IntakeParseNfRequestSchema,
   IntakeResponseSchema,
+  IntakeConfirmRequestSchema,
+  IntakeConfirmResponseSchema,
+  type IntakeConfirmRequest,
+  type IntakeConfirmResponse,
   IntakeUpdateRequestSchema,
   type DraftClearResponse,
   type IntakeCreateRequest,
@@ -33,6 +37,12 @@ import {
   Scoped,
 } from '../../../../../shared/household-scope/household-scope.guard.js';
 import type { HouseholdScope } from '../../../../../shared/household-scope/household-scope.js';
+import {
+  AcceptsIdempotencyKey,
+  Idempotency,
+  type HttpIdempotency,
+} from '../../../../../shared/idempotency/idempotency.http.js';
+import { ConfirmIntake } from '../../../application/use-cases/confirm-intake.js';
 import { ContractResponse } from '../../../../../shared/openapi/openapi.js';
 import { DailyLimit } from '../../../../../shared/rate-limit/rate-limit.guard.js';
 import { ParseIntakeText } from '../../../application/use-cases/parse-intake-text.js';
@@ -66,6 +76,7 @@ export class IntakesController {
     private readonly parseIntakeText: ParseIntakeText,
     private readonly parseReceiptPhoto: ParseReceiptPhoto,
     private readonly parseNfQr: ParseNfQr,
+    private readonly confirmIntake: ConfirmIntake,
   ) {}
 
   @Get()
@@ -160,6 +171,41 @@ export class IntakesController {
       items: body.items.map(toItemInput),
     });
     return { intake: toIntakeDto(intake) };
+  }
+
+  @Post(':id/confirm')
+  @HttpCode(200)
+  @AcceptsIdempotencyKey()
+  @ContractResponse(IntakeConfirmResponseSchema)
+  async confirm(
+    @CurrentScope() scope: HouseholdScope,
+    @Param('id') id: string,
+    @Body({ schema: IntakeConfirmRequestSchema }) body: IntakeConfirmRequest,
+    @Idempotency() idempotency: HttpIdempotency,
+  ): Promise<IntakeConfirmResponse> {
+    return idempotency.send(
+      await this.confirmIntake.execute(
+        scope,
+        id,
+        {
+          storeName: body.storeName,
+          purchasedAt: body.purchasedAt ? new Date(body.purchasedAt) : null,
+          items: body.items.map(toItemInput),
+        },
+        {
+          claim: idempotency.claim(body),
+          respond: ({ intake, products, purchase }) =>
+            IntakeConfirmResponseSchema.parse({
+              intake: toIntakeDto(intake),
+              products,
+              purchase: purchase && {
+                ...purchase,
+                purchasedAt: purchase.purchasedAt.toISOString(),
+              },
+            }),
+        },
+      ),
+    );
   }
 
   @Post(':id/cancel')

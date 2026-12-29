@@ -33,6 +33,12 @@ export interface InventoryLogger {
     userId: string;
     itemCount: number;
   }): void;
+  intakeConfirmed(event: {
+    intakeId: string;
+    userId: string;
+    itemCount: number;
+    purchaseId: string | null;
+  }): void;
   nfLogFailed(event: { stateCode: string }): void;
 }
 export const INVENTORY_LOGGER = Symbol('INVENTORY_LOGGER');
