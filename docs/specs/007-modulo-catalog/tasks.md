@@ -33,7 +33,7 @@
 | `feat/ei-086-catalog-foundation` | EI-086, EI-087, EI-088, EI-089 | [#43](https://github.com/devRafaCoelho/estoque-inteligente/pull/43) |
 | `feat/ei-090-reference-routes` | EI-090 | [#44](https://github.com/devRafaCoelho/estoque-inteligente/pull/44) |
 | `feat/ei-091-product-routes` | EI-091, EI-092 | [#45](https://github.com/devRafaCoelho/estoque-inteligente/pull/45) |
-| `feat/ei-093-product-aliases` | EI-093, EI-094 | *(execução)* |
+| `feat/ei-093-product-aliases` | EI-093, EI-094 | [#46](https://github.com/devRafaCoelho/estoque-inteligente/pull/46) |
 | `docs/ei-095-close-catalog` | EI-095 | *(execução)* |
 
 ---
@@ -176,7 +176,7 @@
 
 ## Apelidos e validação
 
-- [ ] **EI-093. Expor os apelidos de produtos**
+- [x] **EI-093. Expor os apelidos de produtos**
   - **Atende:** CA-03, CA-12, CA-16 (RF-02, RF-05, RN-02, RF-10, RN-10, RF-13, RN-01)
   - **Camada:** api
   - **Depende de:** EI-092
@@ -189,12 +189,12 @@
   - **Validação:** contract
   - **Teste:** `apps/api/src/modules/catalog/alias.service.spec.ts` e `apps/api/test/catalog-aliases.int.spec.ts` (criar) + cenários:
     1. Dado um apelido em uso quando adicionado a outro produto então recebe `409`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Rotas para listar, adicionar e remover apelidos em `/api/products/:id/aliases`, com unicidade no escopo sob o mesmo lock dos nomes.
+  - **Resultado:** pass — `alias.service.spec.ts` (6/6) e `catalog-aliases.int.spec.ts` (6/6). Gate: `pnpm verify` passou.
+  - **Achados:** A restrição `(user_id, alias)` pode barrar um apelido que a pessoa deixou numa casa anterior; esse caso responde `409`.
+  - **Aprendizado:** Os apelidos são um sub-recurso de `/api/products/:id/aliases`, porque só existem ligados a um produto. Os status seguem o contrato: `201` na criação, `409` no conflito, `404` fora do escopo e `422` para entrada inválida.
 
-- [ ] **EI-094. Validar o fluxo de produtos no web local**
+- [x] **EI-094. Validar o fluxo de produtos no web local**
   - **Atende:** CA-18 (RN-01)
   - **Camada:** api
   - **Depende de:** EI-093
@@ -207,10 +207,10 @@
   - **Validação:** browser
   - **Teste:** Roteiro no navegador:
     1. Dado o web local quando percorro o fluxo de produtos então cada passo funciona.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Fluxo de produtos percorrido no web local, sem alterações em `apps/web`.
+  - **Resultado:** pass — No navegador: cadastro manual de dois produtos, filtros por situação e categoria, edição, baixa, marcar como acabou e exclusão funcionaram; painel, alertas, lista de compras e baixa abriram normalmente. Gate: `pnpm verify` passou.
+  - **Achados:** O alerta do produto zerado foi gerado após o lote. Alertas antigos de um produto excluído continuam visíveis, como no legado.
+  - **Aprendizado:** —
 
 ## Fechamento
 
