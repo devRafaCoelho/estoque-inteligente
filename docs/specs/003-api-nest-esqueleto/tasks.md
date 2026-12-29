@@ -31,7 +31,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `chore/ei-023-api-skeleton` | EI-023, EI-024 | [#14](https://github.com/devRafaCoelho/estoque-inteligente/pull/14) |
-| `feat/ei-025-api-config` | EI-025 | |
+| `feat/ei-025-api-config` | EI-025 | [#15](https://github.com/devRafaCoelho/estoque-inteligente/pull/15) |
 | `feat/ei-026-prisma-baseline` | EI-026, EI-027 | |
 | `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | |
 | `feat/ei-032-api-logging` | EI-032 | |
@@ -43,7 +43,7 @@
 
 ## Contratos e base da API
 
-- [ ] **EI-023. Criar o contrato de erro RFC 9457**
+- [x] **EI-023. Criar o contrato de erro RFC 9457**
   - **Atende:** CA-09, CA-11 (RF-09, RF-10)
   - **Camada:** contracts
   - **Modo:** agente
@@ -59,11 +59,11 @@
     1. Dado um erro com os campos obrigatórios quando valido então é aceito.
     2. Dado um erro sem `detail` ou sem `error` quando valido então é recusado.
     3. Dado `details` em lista ou em objeto quando valido então ambos são aceitos.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `FieldErrorSchema`, `ProblemDetailsSchema` e seus tipos exportados por `@estoque/contracts`.
+  - **Resultado:** pass — `pnpm --filter @estoque/contracts test` (10/10). Gate: `pnpm verify` passou.
+  - **Achados:** —
 
-- [ ] **EI-024. Montar o pacote `@estoque/api`**
+- [x] **EI-024. Montar o pacote `@estoque/api`**
   - **Atende:** CA-01 (RF-01, RNF-03)
   - **Camada:** infra
   - **Modo:** agente
@@ -78,14 +78,14 @@
   - **Teste:** `apps/api/src/app.module.spec.ts` (criar):
     1. Dado um provider injetado por tipo quando o módulo de teste é criado então a dependência chega preenchida.
     2. Dado o repositório quando rodo `pnpm build` então `apps/api/dist/main.js` existe.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** Pacote `@estoque/api` com Nest 12.8 em ESM, `tsc`, Vitest com metadados de decorators e `tools/dev-api.mjs`; `pnpm dev` da raiz compila os contratos antes.
+  - **Resultado:** pass — `pnpm --filter @estoque/api test` (2/2); `pnpm build` gerou `apps/api/dist/main.js`; `pnpm dev` respondeu nas portas 3001, 3002 e 5173. Gate: `pnpm verify` passou.
+  - **Achados:** O Node não executa decorators direto do TypeScript, então `tools/dev-api.mjs` recompila com `tsc` a cada reinício.
 
 
 ## Configuração
 
-- [ ] **EI-025. Validar e injetar a configuração**
+- [x] **EI-025. Validar e injetar a configuração**
   - **Atende:** CA-02 (RF-02, RNF-02)
   - **Camada:** api
   - **Modo:** pair
@@ -102,10 +102,10 @@
     2. Dado `JWT_SECRET` ausente quando carrego então o erro cita `JWT_SECRET`.
     3. Dado `DATABASE_URL` inválida quando carrego então o erro não contém o valor.
     4. Dado `LOG_LEVEL=http` quando carrego então o nível é `debug`.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `src/shared/config/` com schema Zod, `loadConfig()` e `ConfigModule` global; `apps/api/.env.example`.
+  - **Resultado:** pass — `vitest run src/shared/config/config.spec.ts` (10/10); `node dist/main.js` com configuração inválida saiu com código 1 citando só `DATABASE_URL` e `JWT_SECRET`. Gate: `pnpm verify` passou.
+  - **Achados:** Uma regra de ESLint em `apps/api/eslint.config.js` impede o uso de `process.env` fora de `shared/config`.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 
 ## Persistência
