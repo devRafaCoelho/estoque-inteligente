@@ -791,44 +791,6 @@ const paths = {
     },
   },
 
-  "/api/intakes": {
-    get: {
-      tags: ["Intakes"],
-      summary: "Listar entradas (ex.: rascunhos)",
-      parameters: [
-        {
-          name: "status",
-          in: "query",
-          schema: { type: "string", enum: ["draft", "confirmed", "cancelled"], default: "draft" },
-        },
-        {
-          name: "limit",
-          in: "query",
-          schema: { type: "integer", minimum: 1, maximum: 50, default: 20 },
-        },
-      ],
-      responses: {
-        200: {
-          description: "Lista de entradas",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  intakes: {
-                    type: "array",
-                    items: { $ref: "#/components/schemas/Intake" },
-                  },
-                },
-              },
-            },
-          },
-        },
-        401: { $ref: "#/components/responses/Unauthorized" },
-      },
-    },
-  },
-
   "/api/intakes/parse-text": {
     post: {
       tags: ["Intakes"],
@@ -972,76 +934,6 @@ const paths = {
     },
   },
 
-  "/api/intakes/{id}": {
-    get: {
-      tags: ["Intakes"],
-      summary: "Obter draft/preview da entrada",
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      responses: {
-        200: {
-          description: "Entrada encontrada",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  intake: { $ref: "#/components/schemas/Intake" },
-                },
-              },
-            },
-          },
-        },
-        401: { $ref: "#/components/responses/Unauthorized" },
-        404: { $ref: "#/components/responses/NotFound" },
-      },
-    },
-    patch: {
-      tags: ["Intakes"],
-      summary: "Editar itens do draft",
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      requestBody: {
-        required: true,
-        content: {
-          "application/json": {
-            schema: { $ref: "#/components/schemas/UpdateIntakeRequest" },
-          },
-        },
-      },
-      responses: {
-        200: {
-          description: "Draft atualizado",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  intake: { $ref: "#/components/schemas/Intake" },
-                },
-              },
-            },
-          },
-        },
-        400: { $ref: "#/components/responses/BadRequest" },
-        401: { $ref: "#/components/responses/Unauthorized" },
-        404: { $ref: "#/components/responses/NotFound" },
-      },
-    },
-  },
-
   "/api/intakes/{id}/confirm": {
     post: {
       tags: ["Intakes"],
@@ -1076,39 +968,6 @@ const paths = {
                     items: { $ref: "#/components/schemas/Product" },
                   },
                   purchase: { type: "object", nullable: true },
-                },
-              },
-            },
-          },
-        },
-        400: { $ref: "#/components/responses/BadRequest" },
-        401: { $ref: "#/components/responses/Unauthorized" },
-        404: { $ref: "#/components/responses/NotFound" },
-      },
-    },
-  },
-
-  "/api/intakes/{id}/cancel": {
-    post: {
-      tags: ["Intakes"],
-      summary: "Cancelar draft",
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      responses: {
-        200: {
-          description: "Draft cancelado",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  intake: { $ref: "#/components/schemas/Intake" },
                 },
               },
             },

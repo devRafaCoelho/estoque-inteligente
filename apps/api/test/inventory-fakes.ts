@@ -1,4 +1,26 @@
 import { randomUUID } from 'node:crypto';
+import type { DraftStatus } from '../src/modules/inventory/domain/draft-status.js';
+import {
+  Intake,
+  type IntakeState,
+} from '../src/modules/inventory/domain/intake.js';
+import { createMatcher } from '../src/modules/inventory/domain/product-matching.js';
+import type {
+  IntakePage,
+  IntakeRepository,
+} from '../src/modules/inventory/application/ports/intake-repository.js';
+import type { InventoryLogger } from '../src/modules/inventory/application/ports/inventory-logger.js';
+import type {
+  CatalogProduct,
+  ProductCatalog,
+} from '../src/modules/inventory/application/ports/product-catalog.js';
+import type { ProductMatcher } from '../src/modules/inventory/application/ports/product-matcher.js';
+import { CancelIntake } from '../src/modules/inventory/application/use-cases/cancel-intake.js';
+import { ClearIntakeDrafts } from '../src/modules/inventory/application/use-cases/clear-intake-drafts.js';
+import { CreateManualIntake } from '../src/modules/inventory/application/use-cases/create-manual-intake.js';
+import { GetIntake } from '../src/modules/inventory/application/use-cases/get-intake.js';
+import { ListIntakes } from '../src/modules/inventory/application/use-cases/list-intakes.js';
+import { UpdateIntake } from '../src/modules/inventory/application/use-cases/update-intake.js';
 import type { Clock } from '../src/modules/inventory/application/ports/clock.js';
 import type {
   LedgerContext,
@@ -226,4 +248,142 @@ export function inventoryFakes() {
   const estimates = new EstimateConsumption(ledger, clock);
   const apply = new ApplyStockChanges(uow, ledger, estimates);
   return { scope, clock, ledger, uow, estimates, apply };
+}
+
+export class InMemoryIntakeRepository implements IntakeRepository {
+  readonly rows = new Map<string, IntakeState>();
+
+  async create(intake: Intake) {
+    this.rows.set(intake.id, intake.snapshot());
+  }
+
+  async find(userId: string, id: string) {
+    const row = this.rows.get(id);
+    return row?.userId === userId ? Intake.restore(row) : null;
+  }
+
+  lock(userId: string, id: string) {
+    return this.find(userId, id);
+  }
+
+  async save(intake: Intake) {
+    this.rows.set(intake.id, intake.snapshot());
+    return intake;
+  }
+
+  async cancelDrafts(userId: string) {
+    const drafts = [...this.rows.values()].filter(
+      (r) => r.userId === userId && r.status === 'draft',
+    );
+    for (const r of drafts) this.rows.set(r.id, { ...r, status: 'cancelled' });
+    return drafts.length;
+  }
+
+  async list(
+    userId: string,
+    query: { status: DraftStatus; limit: number },
+  ): Promise<IntakePage> {
+    return {
+      intakes: [...this.rows.values()]
+        .filter((r) => r.userId === userId && r.status === query.status)
+        .slice(0, query.limit)
+        .map((r) => ({ ...r, itemCount: r.items.length })),
+      nextCursor: null,
+    };
+  }
+}
+
+export class InMemoryCatalog implements ProductCatalog, ProductMatcher {
+  private readonly products: (CatalogProduct & {
+    owner: InventoryScope;
+    aliases: string[];
+  })[] = [];
+
+  add(owner: InventoryScope, name: string, unit: StockUnit = 'kg') {
+    const product = {
+      id: randomUUID(),
+      name,
+      unit,
+      category: 'grocery' as const,
+      owner,
+      aliases: [],
+    };
+    this.products.push(product);
+    return product;
+  }
+
+  private in(scope: InventoryScope) {
+    return this.products.filter((p) => visible(p.owner, scope));
+  }
+
+  async findMany(scope: InventoryScope, ids: readonly string[]) {
+    return this.in(scope).filter((p) => ids.includes(p.id));
+  }
+
+  async hints(scope: InventoryScope) {
+    return this.in(scope).map((p) => p.name);
+  }
+
+  async match(scope: InventoryScope, names: readonly string[]) {
+    const find = createMatcher(this.in(scope));
+    return names.map((name) => find(name));
+  }
+}
+
+export class RecordingLogger implements InventoryLogger {
+  readonly events: ({ event: string } & Record<string, unknown>)[] = [];
+  private record(event: string, fields: object) {
+    this.events.push({ event, ...fields });
+  }
+  intakeDrafted(f: object) {
+    this.record('intakeDrafted', f);
+  }
+  parseFallback(f: object) {
+    this.record('parseFallback', f);
+  }
+  receiptFailed(f: object) {
+    this.record('receiptFailed', f);
+  }
+  nfCollected(f: object) {
+    this.record('nfCollected', f);
+  }
+  nfLogFailed(f: object) {
+    this.record('nfLogFailed', f);
+  }
+}
+
+export class TrackingUnitOfWork implements UnitOfWork {
+  open = false;
+
+  async run<T>(work: () => Promise<T>): Promise<T> {
+    this.open = true;
+    try {
+      return await work();
+    } finally {
+      this.open = false;
+    }
+  }
+}
+
+export function intakeFakes() {
+  const scope = inventoryScope(randomUUID(), null);
+  const clock = new FixedClock();
+  const uow = new TrackingUnitOfWork();
+  const intakes = new InMemoryIntakeRepository();
+  const catalog = new InMemoryCatalog();
+  const logger = new RecordingLogger();
+  return {
+    scope,
+    clock,
+    uow,
+    intakes,
+    catalog,
+    logger,
+    create: new CreateManualIntake(uow, intakes, catalog, clock, logger),
+    list: new ListIntakes(intakes),
+    get: new GetIntake(intakes),
+    update: new UpdateIntake(uow, intakes, catalog, clock),
+    cancel: new CancelIntake(uow, intakes, clock),
+    clear: new ClearIntakeDrafts(intakes, clock),
+  };
 }

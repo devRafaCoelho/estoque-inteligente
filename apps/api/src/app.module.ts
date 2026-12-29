@@ -5,6 +5,7 @@ import { AccountModule } from './modules/account/account.module.js';
 import { CatalogDirectoryService } from './modules/catalog/catalog-directory.service.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { HouseholdModule } from './modules/household/household.module.js';
+import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { InventoryLedgerModule } from './modules/inventory/inventory-ledger.module.js';
 import { AuthModule } from './shared/auth/auth.module.js';
 import type { AppConfig } from './shared/config/config.js';
@@ -46,6 +47,7 @@ export class AppModule {
         account,
         HouseholdScopeModule.forRoot(household),
         catalog,
+        InventoryModule.withDeps(catalog),
       ],
     };
   }

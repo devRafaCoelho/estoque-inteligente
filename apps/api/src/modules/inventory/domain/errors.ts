@@ -126,3 +126,15 @@ export class InvalidNfKeyError extends InventoryError {
     super(INVALID_NF_KEY[reason]);
   }
 }
+
+export class IntakeNotFoundError extends InventoryError {
+  constructor() {
+    super('Entrada não encontrada');
+  }
+}
+
+export class InvalidDraftStatusError extends InventoryError {
+  constructor() {
+    super('Status inválido');
+  }
+}
