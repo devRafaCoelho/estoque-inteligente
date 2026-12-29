@@ -31,7 +31,7 @@
 | `main` (commit inicial, antes da proteção) | EI-009, EI-010 | |
 | `chore/ei-011-import-legacy-apps` | EI-011 | [#1](https://github.com/devRafaCoelho/estoque-inteligente/pull/1) |
 | `chore/ei-012-shared-config-and-contracts` | EI-012 | [#2](https://github.com/devRafaCoelho/estoque-inteligente/pull/2) |
-| `chore/ei-013-architecture-lint` | EI-013 | |
+| `chore/ei-013-architecture-lint` | EI-013 | [#3](https://github.com/devRafaCoelho/estoque-inteligente/pull/3) |
 | `chore/ei-014-verify-script` | EI-014 | |
 | `chore/ei-015-local-postgres` | EI-015, EI-016 | |
 | `chore/ei-017-ci-workflow` | EI-017 | |
@@ -131,7 +131,7 @@
     - Quem consumir `@estoque/contracts` precisa que `dist/` exista; considerar isso ao montar `pnpm verify` na EI-014.
     - O `nestjs-zod`, citado em `docs/02-arquitetura.md`, declara suporte só até o Nest 11; reavaliar na Etapa 2.
 
-- [ ] **EI-013. Escrever as regras do lint de arquitetura**
+- [x] **EI-013. Escrever as regras do lint de arquitetura**
   - **Atende:** CA-05 (RF-06)
   - **Camada:** infra
   - **Modo:** pair
@@ -148,10 +148,14 @@
     2. Dado `domain/` importando `adapters/` então acusa `domain-pure`.
     3. Dado um módulo importando o repositório de outro então acusa `no-cross-module`.
     4. Dado a árvore válida então não há violações.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** sete regras em `.dependency-cruiser.cjs`, todas com severidade `error`; árvores de exemplo em `tools/arch-fixtures/` e teste em `tools/arch-rules.test.mjs`.
+  - **Resultado:** pass — `node --test tools/arch-rules.test.mjs` (28/28); `depcruise apps packages legacy` sem violações. Gate: `pnpm verify` ainda não existe; typecheck, lint, formatação e testes passaram.
   - **Achados:**
-  - **Aprendizado:**
+    - Arquivos `*.spec.ts` ficam fora de `domain-pure` e `application-isolated`, para poderem importar o Vitest.
+    - `application-isolated` aceita qualquer import de `application/` do próprio módulo, inclusive entre casos de uso. Portas transversais previstas em `shared/` (outbox, rate limit) vão exigir uma exceção ou uma porta no módulo; decidir na Etapa 4.
+    - `no-cross-module` reconhece repositórios pelo sufixo `.repository.ts`.
+    - `no-circular` ignora `legacy/` e vale para `apps/web`, que hoje não tem ciclos.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente escreveu as regras.
 
 - [ ] **EI-014. Reunir as checagens em `pnpm verify`**
   - **Atende:** CA-03, CA-05, CA-06 (RF-07, RN-01, RN-03)
