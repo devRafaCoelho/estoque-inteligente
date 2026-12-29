@@ -42,6 +42,11 @@ const KINDS: Record<number, ProblemKind> = {
     title: 'Conflito',
     detail: 'Conflito com o estado atual do recurso',
   },
+  410: {
+    code: 'gone',
+    title: 'Indisponível',
+    detail: 'Este recurso não está mais disponível',
+  },
   413: {
     code: 'payload-too-large',
     title: 'Conteúdo muito grande',

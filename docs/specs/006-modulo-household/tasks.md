@@ -30,7 +30,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-076-household-foundation` | EI-076, EI-077, EI-078 | [#39](https://github.com/devRafaCoelho/estoque-inteligente/pull/39) |
-| `feat/ei-079-household-routes` | EI-079, EI-080, EI-081 | *(execução)* |
+| `feat/ei-079-household-routes` | EI-079, EI-080, EI-081 | [#40](https://github.com/devRafaCoelho/estoque-inteligente/pull/40) |
 | `feat/ei-082-account-deletion` | EI-082, EI-083, EI-084 | *(execução)* |
 | `docs/ei-085-close-household` | EI-085 | *(execução)* |
 
@@ -97,7 +97,7 @@
 
 ## API
 
-- [ ] **EI-079. Implementar casa, membros e saída**
+- [x] **EI-079. Implementar casa, membros e saída**
   - **Atende:** CA-01, CA-02, CA-03, CA-04, CA-05, CA-10, CA-11 (RF-01, RN-03, RN-02, RNF-03, RF-02, RF-03, RN-04, RF-04, RNF-04, RF-08, RN-06, RN-07, RF-09)
   - **Camada:** api
   - **Depende de:** EI-078
@@ -108,15 +108,15 @@
   - **Conceito:** Camadas — `04-arquitetura.md` §3; Monolito modular — `04-arquitetura.md` §7
   - **Aceite:** As regras passam em testes unitários e a transferência é atômica.
   - **Validação:** unit
-  - **Teste:** `apps/api/src/modules/household/household.service.spec.ts` e `household.service.int.spec.ts` (criar) + cenários:
+  - **Teste:** `apps/api/src/modules/household/household.service.spec.ts` e `apps/api/test/household.service.int.spec.ts` (criar) + cenários:
     1. Dado uma falha na transferência quando crio a casa então nada é gravado.
     2. Dado o dono com membros quando tenta sair então é recusado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `HouseholdService`, `HouseholdDataAttacher` e as implementações transitórias de produtos e listas.
+  - **Resultado:** pass — `household.service.spec.ts` (8/8) e `household.service.int.spec.ts` (1/1). Gate: `pnpm verify` passou.
+  - **Achados:** O teste de integração ficou em `apps/api/test/`, porque usa o repositório de conta e a implementação transitória.
+  - **Aprendizado:** As permissões ficam em `household.access.ts`, usadas pelos dois serviços, e o controller só traduz HTTP. `HouseholdService` lê nomes e e-mails pelo `AccountDirectoryService`, o serviço público de `account`, sem tocar na tabela `users`.
 
-- [ ] **EI-080. Implementar os convites**
+- [x] **EI-080. Implementar os convites**
   - **Atende:** CA-06, CA-07, CA-08, CA-09 (RF-05, RN-05, RNF-01, RF-06, RN-04, RF-07, RN-02, RNF-03)
   - **Camada:** api
   - **Depende de:** EI-079
@@ -130,12 +130,12 @@
   - **Teste:** `apps/api/src/modules/household/invite.service.spec.ts` (criar) + cenários:
     1. Dado um convite vencido quando aceito então o erro é de convite expirado.
     2. Dado outra conta quando aceita então o acesso é negado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `InviteService`, e-mail de convite e título próprio para `410`.
+  - **Resultado:** pass — `invite.service.spec.ts` (8/8). Gate: `pnpm verify` passou.
+  - **Achados:** O ramo do legado para quem já era membro da mesma casa era inalcançável, porque a verificação anterior já recusava quem tem casa; não foi portado.
+  - **Aprendizado:** `requireAcceptable` distingue convite inexistente (404), já usado (409) e cancelado ou vencido (410). Membros e convites são sub-recursos em `/api/households/:id`.
 
-- [ ] **EI-081. Migrar as rotas de casa**
+- [x] **EI-081. Migrar as rotas de casa**
   - **Atende:** CA-01, CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-08, CA-09, CA-10, CA-11, CA-15, CA-16 (RF-01, RN-03, RN-02, RNF-03, RF-02, RF-03, RN-04, RF-04, RNF-04, RF-05, RN-05, RNF-01, RF-06, RF-07, RF-08, RN-06, RN-07, RF-09, RF-12, RN-01, RNF-02)
   - **Camada:** api
   - **Depende de:** EI-080
@@ -150,10 +150,10 @@
     1. Dado duas criações simultâneas então uma recebe `409`.
     2. Dado dois aceites simultâneos da mesma pessoa então ela entra numa só casa.
     3. Dado um convite criado e aceito então os logs não trazem token nem e-mail.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `HouseholdController` com as dez rotas; `householdRoutes.js` removido do legado.
+  - **Resultado:** pass — `household.int.spec.ts` (9/9). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ## Exclusão de conta e limpeza
 
