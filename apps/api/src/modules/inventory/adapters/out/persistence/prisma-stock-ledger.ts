@@ -14,7 +14,10 @@ import type {
   StockLedger,
   StoredMovement,
 } from '../../../application/ports/stock-ledger.js';
-import type { OutMovement } from '../../../domain/consumption-estimate.js';
+import type {
+  ConsumptionSignals,
+  OutMovement,
+} from '../../../domain/consumption-estimate.js';
 import { Quantity, type StockUnit } from '../../../domain/quantity.js';
 import type { InventoryScope } from '../../../domain/scope.js';
 import {
@@ -198,6 +201,35 @@ export class PrismaStockLedger implements StockLedger {
       result.set(productId, list);
     }
     return result;
+  }
+
+  async consumptionSignals(
+    scope: InventoryScope,
+    productIds?: readonly string[],
+  ): Promise<ConsumptionSignals[]> {
+    const ids = productIds?.filter(isUuid);
+    if (ids && !ids.length) return [];
+    const filter = ids
+      ? Prisma.sql`p.id = ANY(${ids}::uuid[])`
+      : Prisma.sql`p.active`;
+    const rows = await this.db.client.$queryRaw<
+      (Omit<ConsumptionSignals, 'quantity'> & {
+        thousandths: number;
+        unit: StockUnit;
+      })[]
+    >`
+      SELECT p.id::text AS "productId", (p.quantity * 1000)::float8 AS thousandths,
+        p.unit::text AS unit, p.last_consumed_at AS "lastConsumedAt",
+        p.avg_weekly_usage::float8 AS "avgWeeklyUsage",
+        p.consumption_cycle_days AS "consumptionCycleDays",
+        p.repurchase_days AS "repurchaseDays"
+      FROM products p
+      WHERE ${filter} AND ${inScope(scope)}
+      ORDER BY p.name, p.id`;
+    return rows.map(({ thousandths, unit, ...signals }) => ({
+      ...signals,
+      quantity: toQuantity(thousandths, unit),
+    }));
   }
 
   async saveConsumptionStats(

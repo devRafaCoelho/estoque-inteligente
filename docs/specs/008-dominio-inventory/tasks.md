@@ -32,7 +32,7 @@
 |--------|-------|----|
 | `feat/ei-096-inventory-domain` | EI-096, EI-097, EI-098, EI-099, EI-100 | [#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49) |
 | `feat/ei-101-stock-ledger` | EI-101, EI-102 | [#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50) |
-| `feat/ei-103-inventory-product-stock` | EI-103, EI-104, EI-105 | *(execução)* |
+| `feat/ei-103-inventory-product-stock` | EI-103, EI-104, EI-105 | [#51](https://github.com/devRafaCoelho/estoque-inteligente/pull/51) |
 | `docs/ei-106-close-inventory-domain` | EI-106 | *(execução)* |
 
 ---
@@ -182,7 +182,7 @@
 
 ## Aplicação
 
-- [ ] **EI-103. Aplicar variações de saldo e atualizar a estimativa**
+- [x] **EI-103. Aplicar variações de saldo e atualizar a estimativa**
   - **Atende:** CA-06, CA-11 (RF-04, RF-06, RN-06)
   - **Camada:** api
   - **Depende de:** EI-100, EI-102
@@ -196,12 +196,12 @@
   - **Teste:** `application/use-cases/*.spec.ts` (criar) + cenários:
     1. Dado duas saídas quando registro a terceira então as médias são gravadas.
     2. Dado uma única saída então nada é gravado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `ApplyStockChanges` e `EstimateConsumption.refresh`, com `InMemoryStockLedger`, `InMemoryUnitOfWork` e `FixedClock` em `test/inventory-fakes.ts`.
+  - **Resultado:** pass — `vitest run inventory/application` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Os casos de uso recebem `StockLedger`, `UnitOfWork` e `Clock` pelo construtor e dependem só dessas interfaces. Por isso os mesmos casos de uso rodam com os adapters em memória nos testes e com o Postgres na aplicação.
 
-- [ ] **EI-104. Expor as estimativas para outros módulos**
+- [x] **EI-104. Expor as estimativas para outros módulos**
   - **Atende:** CA-16, CA-17 (RF-09, RNF-05, RNF-01)
   - **Camada:** api
   - **Depende de:** EI-103
@@ -215,12 +215,12 @@
   - **Teste:** `apps/api/test/inventory-directory.int.spec.ts` (criar) + cenários:
     1. Dado 2 ou 20 produtos então o número de consultas é igual.
     2. Dado saídas de dois membros da casa então ambas entram na estimativa.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `InventoryLedgerModule` montando portas e casos de uso com `useFactory`, `EstimateConsumption.estimate` e `InventoryDirectory`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts inventory-directory` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `adapters/in/inventory-directory.ts` é um adapter de entrada: traduz o resultado do caso de uso em dados simples. `InventoryLedgerModule` é a raiz de composição, o único lugar que escolhe as implementações das portas.
 
-- [ ] **EI-105. Substituir o `ProductStock` transitório**
+- [x] **EI-105. Substituir o `ProductStock` transitório**
   - **Atende:** CA-14, CA-15, CA-18 (RF-08, RN-08, RN-07, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-104
@@ -234,10 +234,10 @@
   - **Teste:** `apps/api/test/catalog-products.int.spec.ts` e `catalog-service.int.spec.ts` (estender) + cenários:
     1. Dado um produto criado com 5 e corrigido para 7 então o comportamento anterior se mantém e há dois registros de auditoria.
     2. Dado movimentações de dois membros então o detalhe mostra as duas.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `ProductStockAdapter` fornecido por `InventoryLedgerModule`, `CatalogModule.withDeps` e remoção de `CompatProductStock`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts catalog-` (27/27) e `pnpm test:e2e` (157 testes de integração e 25 verificações do fluxo). Gate: `pnpm verify` passou.
+  - **Achados:** Criado o caso de uso `ListStockHistory` para o adapter não acessar a porta de saída diretamente. A primeira execução completa do e2e estourou o tempo em dois testes de migration por lentidão da máquina; a repetição passou sem mudanças.
+  - **Aprendizado:** O catálogo continua dependendo só da interface `ProductStock`, que ele mesmo declara. `inventory` a implementa num adapter de entrada, e `AppModule` liga os dois, então nenhum módulo importa o domínio ou o repositório do outro.
 
 ## Fechamento
 

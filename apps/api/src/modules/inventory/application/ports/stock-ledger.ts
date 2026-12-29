@@ -1,4 +1,7 @@
-import type { OutMovement } from '../../domain/consumption-estimate.js';
+import type {
+  ConsumptionSignals,
+  OutMovement,
+} from '../../domain/consumption-estimate.js';
 import type { Quantity } from '../../domain/quantity.js';
 import type { InventoryScope } from '../../domain/scope.js';
 import type {
@@ -60,6 +63,12 @@ export interface StockLedger {
     productIds: readonly string[],
     limit: number,
   ): Promise<Map<string, OutMovement[]>>;
+
+  /** Sem `productIds`, devolve todos os produtos ativos do escopo. */
+  consumptionSignals(
+    scope: InventoryScope,
+    productIds?: readonly string[],
+  ): Promise<ConsumptionSignals[]>;
 
   saveConsumptionStats(
     scope: InventoryScope,

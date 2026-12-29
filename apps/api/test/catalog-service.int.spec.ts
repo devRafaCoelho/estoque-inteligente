@@ -1,12 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CompatProductListCleanup } from '../src/legacy-bridge/compat/product-list-cleanup.js';
-import { CompatProductStock } from '../src/legacy-bridge/compat/product-stock.js';
 import type {
   ProductListCleanup,
   ProductStock,
 } from '../src/modules/catalog/catalog.collaborators.js';
 import { ProductRepository } from '../src/modules/catalog/product.repository.js';
 import { ProductService } from '../src/modules/catalog/product.service.js';
+import { ProductStockAdapter } from '../src/modules/inventory/adapters/in/product-stock.adapter.js';
+import { PrismaStockLedger } from '../src/modules/inventory/adapters/out/persistence/prisma-stock-ledger.js';
+import { TransactionalUnitOfWork } from '../src/modules/inventory/adapters/out/persistence/transactional-unit-of-work.js';
+import { SystemClock } from '../src/modules/inventory/adapters/out/system-clock.js';
+import { ApplyStockChanges } from '../src/modules/inventory/application/use-cases/apply-stock-changes.js';
+import { EstimateConsumption } from '../src/modules/inventory/application/use-cases/estimate-consumption.js';
+import { ListStockHistory } from '../src/modules/inventory/application/use-cases/list-stock-history.js';
 import { householdScope } from '../src/shared/household-scope/household-scope.js';
 import { productInput } from './catalog-fakes.js';
 import { createTestDb, type TestDb } from './test-db.js';
@@ -15,7 +21,15 @@ describe('ProductService transactions', () => {
   let db: TestDb;
   const boom = () => Promise.reject(new Error('boom'));
   const build = (stock?: Partial<ProductStock>, lists?: ProductListCleanup) => {
-    const real = new CompatProductStock(db.tx);
+    const ledger = new PrismaStockLedger(db.tx);
+    const real = new ProductStockAdapter(
+      new ApplyStockChanges(
+        new TransactionalUnitOfWork(db.tx),
+        ledger,
+        new EstimateConsumption(ledger, new SystemClock()),
+      ),
+      new ListStockHistory(ledger),
+    );
     return new ProductService(
       new ProductRepository(db.tx),
       {
@@ -58,6 +72,21 @@ describe('ProductService transactions', () => {
     ).rejects.toThrow('boom');
 
     expect((await build().get(scope, id)).id).toBe(id);
+  });
+
+  it('rolls back the audited correction when the update fails [008 CA-14]', async () => {
+    const scope = await solo();
+    const { id } = await build().create(scope, productInput('Arroz', 5));
+
+    // Um nome maior que a coluna faz o banco recusar a edição.
+    await expect(
+      build().update(scope, id, { name: 'x'.repeat(201), quantity: 7 }),
+    ).rejects.toThrow();
+
+    expect((await build().get(scope, id)).quantity).toBe(5);
+    expect(
+      await db.prisma.stockBalanceAudit.count({ where: { productId: id } }),
+    ).toBe(1);
   });
 
   it('skips the movement when the quantity rounds to zero', async () => {

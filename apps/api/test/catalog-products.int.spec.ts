@@ -8,6 +8,8 @@ import {
 } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Prisma } from '../src/generated/prisma/client.js';
+import { PRODUCT_STOCK } from '../src/modules/catalog/catalog.collaborators.js';
+import { ProductStockAdapter } from '../src/modules/inventory/adapters/in/product-stock.adapter.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import {
   startContractApp,
@@ -274,6 +276,68 @@ describe('product routes', () => {
       ).product.quantity,
     ).toBe(2.5);
     await app.fail(call(me, 'PATCH', `/${id}`, {}), 422);
+  });
+
+  it('audits initial stock and corrections through inventory [008 CA-14]', async () => {
+    const me = await person();
+    const { id } = await create(me, { name: 'Arroz', quantity: 5 });
+
+    const { product } = await app.ok(
+      call(me, 'PATCH', `/${id}`, { quantity: 7 }),
+      ProductDetailResponseSchema,
+    );
+
+    expect(app.get(PRODUCT_STOCK)).toBeInstanceOf(ProductStockAdapter);
+    expect(product.quantity).toBe(7);
+    expect(product.movements).toHaveLength(1);
+    expect(
+      await app.sql(
+        `SELECT quantity_before::float8 AS before, quantity_after::float8 AS after,
+           actor_id::text AS actor, origin
+         FROM stock_balance_audits WHERE product_id = $1 ORDER BY changed_at`,
+        [id],
+      ),
+    ).toEqual([
+      { before: 0, after: 5, actor: me.id, origin: 'initial' },
+      { before: 5, after: 7, actor: me.id, origin: 'correction' },
+    ]);
+  });
+
+  it('shows movements from every household member [008 CA-15]', async () => {
+    const owner = await person();
+    const member = await person();
+    const { household } = await app.ok(
+      app.call('POST', '/api/households', {
+        token: owner.token,
+        body: { name: 'Casa' },
+      }),
+      HouseholdResponseSchema,
+      201,
+    );
+    await prisma.householdMember.create({
+      data: { householdId: household.id, userId: member.id, role: 'member' },
+    });
+    const { id } = await create(owner, { name: 'Arroz', quantity: 5 });
+    await prisma.stockMovement.create({
+      data: {
+        userId: member.id,
+        productId: id,
+        type: 'out',
+        quantity: 2,
+        unit: 'un',
+        quantityBefore: 5,
+        quantityAfter: 3,
+        note: 'Do outro membro',
+        createdAt: new Date(Date.now() + 1000),
+      },
+    });
+
+    for (const who of [owner, member]) {
+      expect((await detail(who, id)).movements.map((m) => m.note)).toEqual([
+        'Do outro membro',
+        'Cadastro inicial',
+      ]);
+    }
   });
 
   it('removes a product and keeps its history [CA-11]', async () => {
