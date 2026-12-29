@@ -35,7 +35,7 @@
 | `chore/ei-014-verify-script` | EI-014 | [#4](https://github.com/devRafaCoelho/estoque-inteligente/pull/4) |
 | `chore/ei-015-local-postgres` | EI-015, EI-016 | [#5](https://github.com/devRafaCoelho/estoque-inteligente/pull/5) |
 | `chore/ei-017-ci-workflow` | EI-017 | [#6](https://github.com/devRafaCoelho/estoque-inteligente/pull/6) |
-| `chore/ei-018-protect-main` | EI-018 | |
+| `chore/ei-018-protect-main` | EI-018 | [#9](https://github.com/devRafaCoelho/estoque-inteligente/pull/9) |
 | `chore/ei-019-switch-deploys` | EI-019, EI-020 | |
 | `docs/ei-021-monorepo-docs` | EI-021 | |
 | `chore/ei-022-archive-legacy-repos` | EI-022 | |
@@ -245,7 +245,7 @@
     - Em push na `main`, o job `commits` é pulado.
   - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-018. Proteger a `main` e validar o fluxo de PR**
+- [x] **EI-018. Proteger a `main` e validar o fluxo de PR**
   - **Atende:** CA-10 (RF-10)
   - **Camada:** infra
   - **Modo:** pair
@@ -260,10 +260,10 @@
   - **Teste:** PR descartável + `gh pr view --json mergeStateStatus`:
     1. Dado um PR com teste quebrado quando tento o merge então o estado é `BLOCKED`.
     2. Dado o PR desta task com CI verde quando faço o merge então ele entra e a branch remota some.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** ruleset `protect-main`: PR obrigatório, 0 aprovações, checks `verify`, `e2e` e `commits` obrigatórios, sem force push, sem exclusão e sem exceções. Exclusão automática de branches ligada e apenas merge commit permitido.
+  - **Resultado:** pass — o PR descartável #8, com um teste quebrado, ficou `BLOCKED` e o merge foi recusado. O merge deste PR sem aprovação e a remoção da branch remota são conferidos logo após o merge. Gate: `pnpm verify` no CI.
+  - **Achados:** configuração feita pela API do GitHub (`gh api`).
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a configuração.
 
 ## Deploy
 
