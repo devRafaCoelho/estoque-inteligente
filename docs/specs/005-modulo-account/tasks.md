@@ -33,7 +33,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-053-account-foundation` | EI-053, EI-054, EI-055, EI-056, EI-057 | [#30](https://github.com/devRafaCoelho/estoque-inteligente/pull/30) |
-| `feat/ei-058-account-persistence` | EI-058, EI-059, EI-060 | *(execução)* |
+| `feat/ei-058-account-persistence` | EI-058, EI-059, EI-060 | [#31](https://github.com/devRafaCoelho/estoque-inteligente/pull/31) |
 | `chore/ei-061-prepare-route-migration` | EI-061, EI-062 | *(execução)* |
 | `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | *(execução)* |
 | `feat/ei-066-password-reset` | EI-066 | *(execução)* |
@@ -144,7 +144,7 @@
 
 ## Persistência
 
-- [ ] **EI-058. Persistir contas e identidades**
+- [x] **EI-058. Persistir contas e identidades**
   - **Atende:** CA-01, CA-05, CA-12 (RF-01, RN-02, RF-03, RNF-02, RF-07, RN-09)
   - **Camada:** api
   - **Depende de:** EI-053, EI-055
@@ -158,12 +158,12 @@
   - **Teste:** `apps/api/src/modules/account/user.repository.int.spec.ts` e `normalize.spec.ts` (criar) + cenários:
     1. Dado uma conta gravada quando mapeada então obedece ao contrato.
     2. Dado "Ana Maria Souza" quando dividido então resulta em "Ana" e "Maria Souza".
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `AccountModule`, `UserRepository`, `AuthIdentityRepository`, `normalize.ts` e `account.mapper.ts`.
+  - **Resultado:** pass — `normalize.spec.ts` (4/4) e `user.repository.int.spec.ts` (3/3), comparando com o `UserDto` real do legado. Gate: `pnpm verify` passou.
+  - **Achados:** O módulo só entra no `AppModule` na EI-064, junto com as primeiras rotas.
+  - **Aprendizado:** —
 
-- [ ] **EI-059. Persistir preferências e tokens de redefinição**
+- [x] **EI-059. Persistir preferências e tokens de redefinição**
   - **Atende:** CA-10, CA-11, CA-13 (RF-06, RN-07, RNF-01, RN-08, RF-08, RN-10)
   - **Camada:** api
   - **Depende de:** EI-058
@@ -177,12 +177,12 @@
   - **Teste:** `apps/api/src/modules/account/preferences.repository.int.spec.ts` e `password-reset.repository.int.spec.ts` (criar) + cenários:
     1. Dado `quietHoursStart: "23:30"` quando gravado e lido então volta `23:30`.
     2. Dado dois consumos simultâneos do mesmo token então só um tem sucesso.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `PreferencesRepository` e `PasswordResetRepository`, com consumo condicionado do token.
+  - **Resultado:** pass — `preferences.repository.int.spec.ts` (2/2) e `password-reset.repository.int.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-060. Expor o diretório de contas para outros módulos**
+- [x] **EI-060. Expor o diretório de contas para outros módulos**
   - **Atende:** CA-16 (RF-11)
   - **Camada:** api
   - **Depende de:** EI-058
@@ -195,10 +195,10 @@
   - **Validação:** integration
   - **Teste:** `apps/api/src/modules/account/account-directory.service.int.spec.ts` (criar) + cenários:
     1. Dado três ids, um de conta excluída, quando consultados então voltam dois resumos.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `AccountDirectoryService`, único provider exportado.
+  - **Resultado:** pass — `account-directory.service.int.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ## Preparação da troca
 
