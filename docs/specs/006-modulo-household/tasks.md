@@ -247,4 +247,4 @@
 ## Follow-ups
 - [>] **Substituir a transferência transitória de listas** — Etapa 5 (origem EI-079).
 - [>] **Substituir a remoção transitória de inscrições de push** — Etapa 6 (origem EI-082).
-- [>] **Oferecer a exclusão de conta no web** — hoje a rota existe, mas nenhuma tela a chama (origem EI-084).
+- [>] **Oferecer a exclusão de conta no web** — hoje a rota existe, mas nenhuma tela a chama (origem EI-084). Adiado para a conversão das telas de conta na Etapa 7, porque o web legado não recebe funcionalidades novas.

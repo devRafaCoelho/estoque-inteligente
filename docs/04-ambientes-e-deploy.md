@@ -31,7 +31,7 @@ Não existe staging: a branch `dev` do Neon e o ambiente local cumprem esse pape
 ### Regras para não acordar recursos à toa
 
 - `GET /health` responde sem consultar o banco (o Neon pode dormir).
-- Se usar ping para manter a API acordada, ele chama só `/health`.
+- Não há ping para manter a API acordada. O uso é esporádico, e mantê-la ligada o mês inteiro consumiria quase todas as 750 horas do workspace. Se um dia houver ping, ele chama só `/health`.
 - O agendador da AWS acorda a API apenas nos horários dos jobs.
 
 ## Custos da AWS

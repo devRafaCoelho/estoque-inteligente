@@ -14,7 +14,7 @@ O projeto também é um **laboratório de aprendizado**: a reestruturação acon
 | [03-banco-de-dados.md](./03-banco-de-dados.md) | Modelo atual, mudanças planejadas, Prisma, migrations e Neon |
 | [04-ambientes-e-deploy.md](./04-ambientes-e-deploy.md) | Local, hospedagem de custo zero, AWS, Android e controle de custo |
 | [05-roadmap.md](./05-roadmap.md) | Etapas da reestruturação, com conceitos e critério de pronto |
-| [06-aprendizado.md](./06-aprendizado.md) | Como o aprendizado funciona (modos pair/agente) e mapa de conceitos |
+| [06-aprendizado.md](./06-aprendizado.md) | Como o aprendizado funciona e mapa de conceitos |
 | [07-futuro.md](./07-futuro.md) | O que só entra se o app for vendido |
 | [adr/](./adr/README.md) | Decisões de arquitetura (ADRs) |
 | [specs/](./specs/README.md) | Specs, designs e tasks de cada feature/etapa |
@@ -29,7 +29,7 @@ flowchart LR
   A -- sim --> ADR[ADR]
   A -- não --> P
   ADR --> P[planejar-feature<br/>tasks.md]
-  P --> E[executar-feature<br/>modo pair ou agente]
+  P --> E[executar-feature]
   E --> D[Status, aprendizado<br/>e docs atualizados]
 ```
 

@@ -40,12 +40,9 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 
 ### Pendências que não bloqueiam
 
-- Entrar com Google em produção depois da migração da conta (EI-075).
-- Oferecer a exclusão de conta no web (EI-084). Hoje a rota existe, mas nenhuma tela a chama.
+- Oferecer a exclusão de conta no web (EI-084) quando as telas de conta forem convertidas na Etapa 7. Hoje a rota existe, mas nenhuma tela a chama.
 - Conferir baixa e lista de compras no celular (EI-007). Conta e entrada por foto já funcionaram em produção.
-- Decidir se vale um ping em `/health` para manter a API acordada.
 - Religar o e-mail quando houver domínio próprio.
-- Remover as pastas locais antigas (`estoque-inteligente-service-api/` e `estoque-inteligente-client/`), se desejar.
 
 ## Histórico de etapas
 
