@@ -1,4 +1,3 @@
-const authRoutes = require("./authRoutes");
 const userRoutes = require("./userRoutes");
 const productRoutes = require("./productRoutes");
 const intakeRoutes = require("./intakeRoutes");
@@ -16,7 +15,6 @@ const householdRoutes = require("./householdRoutes");
 const nfRoutes = require("./nfRoutes");
 
 function setRoutes(app) {
-  app.use("/api/auth", authRoutes);
   app.use("/api/users", userRoutes);
   app.use("/api/products", productRoutes);
   app.use("/api/intakes", intakeRoutes);
