@@ -2,7 +2,7 @@
 
 Cada feature ou parte de etapa do [roadmap](../05-roadmap.md) tem uma pasta `NNN-<slug>/` com:
 
-  Arquivo   Criado por | Conteúdo |
+| Arquivo | Criado por | Conteúdo |
 |---------|-----------|----------|
 | `spec.md` | `especificar-feature` | Problema, requisitos (RF), regras (RN), critérios de aceite (CA) em Dado/Quando/Então, fora de escopo |
 | `design.md` | `especificar-feature` | Estilo arquitetural justificado, domínio, contratos, banco, testes, conceitos aplicados |
@@ -22,4 +22,8 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [004 — Strangler Fig e deploy em container](./004-strangler-fig/spec.md) | 2 | concluída |
 | [005 — Módulo de conta](./005-modulo-account/spec.md) | 3 | concluída |
 | [006 — Módulo de casa e escopo de acesso](./006-modulo-household/spec.md) | 3 | concluída |
-| [007 — Módulo de catálogo](./007-modulo-catalog/spec.md) | 3 | em execução |
+| [007 — Módulo de catálogo](./007-modulo-catalog/spec.md) | 3 | concluída |
+| [008 — Domínio do estoque](./008-dominio-inventory/spec.md) | 4 | aprovada |
+| [009 — Entrada por texto, foto e nota fiscal](./009-entrada-texto-foto-nf/spec.md) | 4 | aprovada |
+| [010 — Baixa de estoque](./010-baixa/spec.md) | 4 | aprovada |
+| [011 — Confirmação idempotente](./011-confirmacao-idempotente/spec.md) | 4 | aprovada |
