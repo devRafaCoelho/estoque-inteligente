@@ -1,0 +1,11 @@
+# Código legado fica fora da formatação (spec 002)
+legacy/
+apps/web/
+
+# Documentação e regras do agente
+docs/
+.cursor/
+AGENTS.md
+
+# Gerado pelo pnpm
+pnpm-lock.yaml

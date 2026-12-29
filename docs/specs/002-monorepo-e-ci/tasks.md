@@ -30,7 +30,7 @@
 |--------|-------|----|
 | `main` (commit inicial, antes da proteção) | EI-009, EI-010 | |
 | `chore/ei-011-import-legacy-apps` | EI-011 | [#1](https://github.com/devRafaCoelho/estoque-inteligente/pull/1) |
-| `chore/ei-012-shared-config-and-contracts` | EI-012 | |
+| `chore/ei-012-shared-config-and-contracts` | EI-012 | [#2](https://github.com/devRafaCoelho/estoque-inteligente/pull/2) |
 | `chore/ei-013-architecture-lint` | EI-013 | |
 | `chore/ei-014-verify-script` | EI-014 | |
 | `chore/ei-015-local-postgres` | EI-015, EI-016 | |
@@ -107,7 +107,7 @@
 
 ## Qualidade e contratos
 
-- [ ] **EI-012. Criar a configuração compartilhada e o pacote de contratos**
+- [x] **EI-012. Criar a configuração compartilhada e o pacote de contratos**
   - **Atende:** CA-03 (RF-04), CA-04 (RF-05)
   - **Camada:** contracts
   - **Modo:** agente
@@ -122,9 +122,14 @@
   - **Teste:** `packages/contracts/src/health.spec.ts` (criar) + cenários:
     1. Dado `{ status: "ok" }` quando valido então o schema aceita.
     2. Dado `{ status: "down" }` ou `{}` quando valido então o schema rejeita.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** `@estoque/config` com `tsconfig.base.json` (`strict`), ESLint e Prettier; `@estoque/contracts` com `HealthResponseSchema` e `HealthResponse`, gerando ESM e declarações em `dist/`; `eslint.config.js`, `prettier.config.js` e `.prettierignore` na raiz, excluindo o legado.
+  - **Resultado:** pass — `pnpm -r typecheck`, `pnpm -r lint`, `pnpm exec eslint .`, `pnpm exec prettier --check .`, `pnpm -r test` (4/4 em `health.spec.ts`) e `pnpm build`. Erros temporários de tipo, lint e formatação fizeram cada checagem falhar. Gate: `pnpm verify` e o lint de arquitetura ainda não existem.
   - **Achados:**
+    - TypeScript ficou na 6.0 porque o typescript-eslint ainda não aceita a 7. O typescript-eslint ficou na 8.77 para respeitar a idade mínima de versões do pnpm.
+    - A saída é ESM: o Nest 12 já é ESM, e o Node 26 também carrega ESM por `require`. O pacote foi consumido com sucesso pelo Node e pelo Vite.
+    - O Prettier também ignora `docs/`, `.cursor/` e `AGENTS.md`, para não reformatar a documentação.
+    - Quem consumir `@estoque/contracts` precisa que `dist/` exista; considerar isso ao montar `pnpm verify` na EI-014.
+    - O `nestjs-zod`, citado em `docs/02-arquitetura.md`, declara suporte só até o Nest 11; reavaliar na Etapa 2.
 
 - [ ] **EI-013. Escrever as regras do lint de arquitetura**
   - **Atende:** CA-05 (RF-06)
