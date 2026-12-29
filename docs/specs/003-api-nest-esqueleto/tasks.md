@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container) e GitHub Actions
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -366,7 +366,7 @@
 
 ## Documentação e fechamento
 
-- [ ] **EI-038. Publicar o OpenAPI em `/api/docs`**
+- [x] **EI-038. Publicar o OpenAPI em `/api/docs`**
   - **Atende:** CA-16 (RF-14)
   - **Camada:** api
   - **Modo:** agente
@@ -381,9 +381,9 @@
   - **Teste:** `apps/api/src/shared/openapi/openapi.spec.ts` (criar):
     1. Dado a API no ar quando busco `/api/docs-json` então `/health` aparece com o schema.
     2. Dado a API no ar quando busco `/api/docs` então recebo a página.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `setupOpenApi()` em `/api/docs` com autenticação Bearer e o decorator `@ContractResponse()`, que valida e documenta a resposta.
+  - **Resultado:** pass — `vitest run src/shared/openapi/openapi.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
 
 - [ ] **EI-039. Documentar e conferir o fechamento**
   - **Atende:** CA-01, CA-17, CA-18 (RF-01, RNF-03, RF-15, RNF-04, RN-02, RNF-05)
