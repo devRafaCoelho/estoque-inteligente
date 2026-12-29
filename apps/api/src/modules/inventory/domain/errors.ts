@@ -152,3 +152,33 @@ export class TextParseError extends InventoryError {
     super(TEXT_PARSE[reason]);
   }
 }
+
+const RECEIPT_FAILURES = {
+  ai_not_configured:
+    'Leitura de nota por foto exige IA configurada (AI_API_KEY).',
+  empty_image: 'Imagem do cupom vazia ou inválida',
+  ai_model_unavailable:
+    'Modelo de IA indisponível para visão. Verifique AI_MODEL (ex.: gemini-flash-latest).',
+  ai_rate_limited: 'Limite da IA atingido. Aguarde um pouco e tente de novo.',
+  ai_auth_failed:
+    'IA rejeitou a autenticação. Verifique AI_API_KEY no servidor hospedado.',
+  ai_payload_too_large:
+    'Imagem grande demais para a IA. Tire a foto mais de perto ou use outra imagem.',
+  ai_timeout:
+    'A leitura demorou demais no servidor. Tente de novo com outra foto ou use texto.',
+  ai_vision_failed:
+    'Não consegui ler a foto agora. Tente outra imagem ou use entrada por texto.',
+  receipt_unreadable:
+    'Não entendi a nota nesta foto. Tire outra (mais nítida e de perto) ou use texto.',
+  receipt_empty:
+    'Não encontrei itens nesta foto. Confira se é uma nota legível ou use entrada por texto.',
+  receipt_invalid:
+    'Não consegui estruturar os itens da nota. Tente outra foto ou use texto.',
+};
+export type ReceiptFailure = keyof typeof RECEIPT_FAILURES;
+
+export class ReceiptParseError extends InventoryError {
+  constructor(readonly code: ReceiptFailure) {
+    super(RECEIPT_FAILURES[code]);
+  }
+}

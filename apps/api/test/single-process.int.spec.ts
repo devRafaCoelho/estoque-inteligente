@@ -179,11 +179,15 @@ describe('single process', () => {
     it('rejects a file above the limit with 413 [CA-05]', async () => {
       const content = new Uint8Array(1024 * 1024 + 1);
 
-      const res = await expectParity('/api/intakes/parse-image', () =>
+      const res = await fetch(
+        `${s.url}/api/intakes/parse-image`,
         upload(content),
       );
 
       expect(res.status).toBe(413);
+      expect(await res.json()).toMatchObject({
+        error: 'Imagem muito grande (máximo 1 MB)',
+      });
     });
   });
 

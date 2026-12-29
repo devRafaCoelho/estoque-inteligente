@@ -23,6 +23,7 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
@@ -33,12 +34,18 @@ import type { HouseholdScope } from '../../../../../shared/household-scope/house
 import { ContractResponse } from '../../../../../shared/openapi/openapi.js';
 import { DailyLimit } from '../../../../../shared/rate-limit/rate-limit.guard.js';
 import { ParseIntakeText } from '../../../application/use-cases/parse-intake-text.js';
+import { ParseReceiptPhoto } from '../../../application/use-cases/parse-receipt-photo.js';
 import { CancelIntake } from '../../../application/use-cases/cancel-intake.js';
 import { ClearIntakeDrafts } from '../../../application/use-cases/clear-intake-drafts.js';
 import { CreateManualIntake } from '../../../application/use-cases/create-manual-intake.js';
 import { GetIntake } from '../../../application/use-cases/get-intake.js';
 import { ListIntakes } from '../../../application/use-cases/list-intakes.js';
 import { UpdateIntake } from '../../../application/use-cases/update-intake.js';
+import {
+  ReceiptUpload,
+  requireReceipt,
+  type UploadedReceipt,
+} from './receipt-upload.js';
 import { toIntakeDto, toItemInput, toSummaryDto } from './intake.mapper.js';
 
 @ApiTags('intakes')
@@ -54,6 +61,7 @@ export class IntakesController {
     private readonly updateIntake: UpdateIntake,
     private readonly cancelIntake: CancelIntake,
     private readonly parseIntakeText: ParseIntakeText,
+    private readonly parseReceiptPhoto: ParseReceiptPhoto,
   ) {}
 
   @Get()
@@ -100,6 +108,21 @@ export class IntakesController {
     body: IntakeParseTextRequest,
   ): Promise<IntakeResponse> {
     const intake = await this.parseIntakeText.execute(scope, body.text);
+    return { intake: toIntakeDto(intake) };
+  }
+
+  @Post('parse-image')
+  @DailyLimit('parse')
+  @ReceiptUpload()
+  @ContractResponse(IntakeResponseSchema, { status: 201 })
+  async parseImage(
+    @CurrentScope() scope: HouseholdScope,
+    @UploadedFile() file: UploadedReceipt | undefined,
+  ): Promise<IntakeResponse> {
+    const intake = await this.parseReceiptPhoto.execute(
+      scope,
+      requireReceipt(file),
+    );
     return { intake: toIntakeDto(intake) };
   }
 

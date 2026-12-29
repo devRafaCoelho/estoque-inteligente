@@ -3,8 +3,6 @@ const IntakeController = require("../controllers/IntakeController");
 const validateSchema = require("../middlewares/validateSchema");
 const validateAuthentication = require("../middlewares/validateAuthentication");
 const asyncHandler = require("../utils/asyncHandler");
-const aiRateLimit = require("../middlewares/aiRateLimit");
-const uploadReceiptImage = require("../middlewares/uploadReceipt");
 const {
   parseNfQrSchema,
   confirmIntakeSchema,
@@ -14,12 +12,6 @@ const router = Router();
 
 router.use(validateAuthentication);
 
-router.post(
-  "/parse-image",
-  aiRateLimit("parse"),
-  uploadReceiptImage,
-  asyncHandler(IntakeController.parseImage),
-);
 router.post(
   "/parse-nf-qr",
   validateSchema(parseNfQrSchema),

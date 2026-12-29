@@ -26,6 +26,14 @@ import {
   type TextParser,
 } from './application/ports/text-parser.js';
 import { ParseIntakeText } from './application/use-cases/parse-intake-text.js';
+import { ReceiptUploadInterceptor } from './adapters/in/http/receipt-upload.js';
+import { GeminiReceiptParser } from './adapters/out/ai/gemini-receipt-parser.js';
+import { UnavailableReceiptParser } from './adapters/out/ai/unavailable-receipt-parser.js';
+import {
+  RECEIPT_PARSER,
+  type ReceiptParser,
+} from './application/ports/receipt-parser.js';
+import { ParseReceiptPhoto } from './application/use-cases/parse-receipt-photo.js';
 import { IntakesController } from './adapters/in/http/intakes.controller.js';
 import { registerInventoryErrors } from './adapters/in/http/inventory-errors.js';
 import { CatalogAdapter } from './adapters/out/catalog/catalog-adapter.js';
@@ -133,6 +141,21 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       );
     }),
     useCase(ParseIntakeText, dep<TextParser>(TEXT_PARSER), catalog, drafter),
+    provide(RECEIPT_PARSER, [config, logger], ({ ai }, log) =>
+      ai.apiKey
+        ? new GeminiReceiptParser(
+            new AiClient({ ...ai, apiKey: ai.apiKey }),
+            log,
+          )
+        : new UnavailableReceiptParser(),
+    ),
+    useCase(
+      ParseReceiptPhoto,
+      dep<ReceiptParser>(RECEIPT_PARSER),
+      catalog,
+      drafter,
+    ),
+    ReceiptUploadInterceptor,
     useCase(
       IntakeDraftsFacade,
       dep<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER),
