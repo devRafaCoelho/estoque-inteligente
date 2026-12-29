@@ -33,7 +33,7 @@
 | `feat/ei-142-confirmation-ports` | EI-142, EI-143, EI-144 | [#72](https://github.com/devRafaCoelho/estoque-inteligente/pull/72) |
 | `feat/ei-145-confirm-stock-out` | EI-145, EI-146 | [#73](https://github.com/devRafaCoelho/estoque-inteligente/pull/73) |
 | `feat/ei-147-confirm-intake` | EI-147, EI-148 | [#74](https://github.com/devRafaCoelho/estoque-inteligente/pull/74) |
-| `chore/ei-149-drop-media-url` | EI-149 | *(execução)* |
+| `chore/ei-149-drop-media-url` | EI-149 | [#75](https://github.com/devRafaCoelho/estoque-inteligente/pull/75) |
 | `docs/ei-150-close-stage-4` | EI-150, EI-151 | *(execução)* |
 
 ---
@@ -221,7 +221,7 @@
 
 ## Remoção de `media_url`
 
-- [ ] **EI-149. Remover a coluna `media_url`**
+- [x] **EI-149. Remover a coluna `media_url`**
   - **Atende:** CA-15 (RF-07, RNF-05)
   - **Camada:** api
   - **Depende de:** EI-148
@@ -234,10 +234,10 @@
   - **Validação:** integration
   - **Teste:** `apps/api/prisma/drop-media-url.int.spec.ts` (criar) + cenários:
     1. Dado uma entrada anterior à migration então ela continua legível depois.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Migration `drop_stock_intakes_media_url`; campo removido de `schema.prisma`.
+  - **Resultado:** pass — `vitest run drop-media-url` (1/1). Gate: `pnpm verify` passou.
+  - **Achados:** Antes do PR, a confirmação de entrada do Nest já estava publicada e nenhuma das 3 entradas em produção tinha `media_url`. A migration aborta se encontrar algum valor, o que dispensa uma branch de segurança. O campo `mediaUrl: null` continua no contrato por compatibilidade.
+  - **Aprendizado:** Em expand/contract, o código deixa de usar a coluna num deploy e ela só sai num deploy seguinte, para que a versão anterior continue funcionando durante a troca.
 
 ## Validação e fechamento
 
