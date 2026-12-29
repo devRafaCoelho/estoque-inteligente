@@ -6,6 +6,7 @@ import { AuthIdentityRepository } from './auth-identity.repository.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { PasswordHasher } from './password-hasher.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { PasswordResetRepository } from './password-reset.repository.js';
 import { PreferencesRepository } from './preferences.repository.js';
 import { UserRepository } from './user.repository.js';
@@ -19,6 +20,7 @@ import { UserRepository } from './user.repository.js';
     PasswordResetRepository,
     PasswordHasher,
     AuthService,
+    PasswordResetService,
     AccountDirectoryService,
   ],
   exports: [AccountDirectoryService],

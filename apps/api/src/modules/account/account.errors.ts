@@ -40,6 +40,11 @@ export const socialOnlyAccount = () =>
 export const userNotFound = () =>
   new AccountError('not-found', 'Usuário não encontrado');
 
+export const invalidResetLink = () =>
+  new AccountError('invalid', 'Link de redefinição inválido ou expirado');
+export const resetAccountNotFound = () =>
+  new AccountError('not-found', 'Conta não encontrada');
+
 export function registerAccountErrors(registry: DomainErrorRegistry): void {
   registry.register(AccountError, (error) => ({
     status: STATUS[error.kind],

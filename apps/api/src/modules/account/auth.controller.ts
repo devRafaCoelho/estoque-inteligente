@@ -1,4 +1,12 @@
 import {
+  ForgotPasswordRequestSchema,
+  ForgotPasswordResponseSchema,
+  ResetPasswordRequestSchema,
+  ResetPasswordResponseSchema,
+  type ForgotPasswordRequest,
+  type ForgotPasswordResponse,
+  type ResetPasswordRequest,
+  type ResetPasswordResponse,
   LoginRequestSchema,
   RegisterRequestSchema,
   SessionResponseSchema,
@@ -17,11 +25,15 @@ import {
 } from '../../shared/auth/auth.decorators.js';
 import { ContractResponse } from '../../shared/openapi/openapi.js';
 import { AuthService } from './auth.service.js';
+import { PasswordResetService } from './password-reset.service.js';
 
 @ApiTags('auth')
 @Controller('api/auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly resets: PasswordResetService,
+  ) {}
 
   @Public()
   @Post('register')
@@ -47,5 +59,25 @@ export class AuthController {
   @ContractResponse(UserResponseSchema)
   async me(@CurrentUser() user: AuthenticatedUser): Promise<UserResponse> {
     return { user: await this.auth.me(user.id) };
+  }
+
+  @Public()
+  @Post('forgot-password')
+  @HttpCode(200)
+  @ContractResponse(ForgotPasswordResponseSchema)
+  forgotPassword(
+    @Body({ schema: ForgotPasswordRequestSchema }) body: ForgotPasswordRequest,
+  ): Promise<ForgotPasswordResponse> {
+    return this.resets.request(body.email);
+  }
+
+  @Public()
+  @Post('reset-password')
+  @HttpCode(200)
+  @ContractResponse(ResetPasswordResponseSchema)
+  resetPassword(
+    @Body({ schema: ResetPasswordRequestSchema }) body: ResetPasswordRequest,
+  ): Promise<ResetPasswordResponse> {
+    return this.resets.reset(body);
   }
 }
