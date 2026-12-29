@@ -138,3 +138,17 @@ export class InvalidDraftStatusError extends InventoryError {
     super('Status inválido');
   }
 }
+
+const TEXT_PARSE = {
+  too_short: 'Informe um texto com pelo menos 3 caracteres',
+  no_items:
+    'Não consegui identificar itens. Tente: "2kg arroz, 1 leite, 500g feijão"',
+  no_consume_items:
+    'Não consegui identificar itens. Tente: "dê baixa em 1 leite, 200g de queijo"',
+};
+
+export class TextParseError extends InventoryError {
+  constructor(readonly reason: keyof typeof TEXT_PARSE) {
+    super(TEXT_PARSE[reason]);
+  }
+}

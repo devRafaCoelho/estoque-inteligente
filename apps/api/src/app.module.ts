@@ -17,6 +17,7 @@ import { HealthModule } from './shared/health/health.module.js';
 import { HouseholdScopeModule } from './shared/household-scope/household-scope.module.js';
 import { createLogger, type AppLogger } from './shared/logging/logger.js';
 import { loggingModule } from './shared/logging/logging.module.js';
+import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
 import { ValidationModule } from './shared/validation/validation.module.js';
 
 @Module({})
@@ -43,6 +44,7 @@ export class AppModule {
         ValidationModule,
         AuthModule,
         EmailModule,
+        RateLimitModule,
         HealthModule,
         account,
         HouseholdScopeModule.forRoot(household),

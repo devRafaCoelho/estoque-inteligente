@@ -1,4 +1,4 @@
-undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -215,7 +215,7 @@ undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)unde
 
 ## Entrada por texto
 
-- [ ] **EI-115. Portar o leitor heurístico de texto**
+- [x] **EI-115. Portar o leitor heurístico de texto**
   - **Atende:** CA-01, CA-02 (RF-01, RN-02, RN-05)
   - **Camada:** api
   - **Depende de:** —
@@ -230,12 +230,12 @@ undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)unde
     1. Dado "2kg arroz, 1 leite" então saem dois itens.
     2. Dado "dê baixa em 1 leite" com intenção `consume` então sai um item.
     3. Dado um texto sem itens então a leitura é recusada.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Porta `TextParser`, `HeuristicTextParser` e heurísticas de texto.
+  - **Resultado:** pass — `vitest run heuristic-text-parser` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** "mililitro" e "mililitros", que o regex aceitava mas viravam `other`, agora viram `ml`.
+  - **Aprendizado:** Os leitores heurístico e de IA implementam a mesma porta `TextParser`, então o caso de uso não sabe qual estratégia está em uso.
 
-- [ ] **EI-116. Ler texto com IA e recorrer ao heurístico**
+- [x] **EI-116. Ler texto com IA e recorrer ao heurístico**
   - **Atende:** CA-02, CA-16 (RF-01, RN-05, RNF-02, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-108, EI-113, EI-115
@@ -250,12 +250,12 @@ undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)unde
     1. Dado uma resposta válida da IA então `parser` é `gemini`.
     2. Dado uma IA que agrupa vários itens ou falha então `parser` é `heuristic`.
     3. Dado uma IA que não responde então a chamada é interrompida no prazo.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `AiClient` sobre `fetch`, validação com Zod, `GeminiTextParser` e `FallbackTextParser`.
+  - **Resultado:** pass — `vitest run gemini-text-parser fallback-text-parser` (10/10). Gate: `pnpm verify` passou.
+  - **Achados:** Não há as novas tentativas automáticas do SDK da OpenAI: uma falha leva direto ao heurístico, dentro do prazo de 20 s.
+  - **Aprendizado:** `FallbackTextParser` decora outro `TextParser` com a mesma interface. O retorno ao heurístico e o log ficam fora dos dois leitores.
 
-- [ ] **EI-117. Criar o limite diário de interpretações**
+- [x] **EI-117. Criar o limite diário de interpretações**
   - **Atende:** CA-05 (RN-07)
   - **Camada:** api
   - **Depende de:** EI-108
@@ -270,10 +270,10 @@ undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)unde
     1. Dado o limite esgotado então recebo `429` com `ai_daily_limit` e `Retry-After`.
     2. Dado a virada do dia então a cota é renovada.
     3. Dado limite 0 então nada é contado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `DailyRateLimiter` e o decorator `@DailyLimit()` em `shared/rate-limit`.
+  - **Resultado:** pass — `vitest run rate-limit` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** No Nest, guards rodam antes dos pipes e interceptors, então a cota é consumida antes da validação do corpo, como no legado.
 
 - [ ] **EI-118. Migrar a entrada por texto**
   - **Atende:** CA-01, CA-02, CA-05, CA-11, CA-16, CA-17, CA-18 (RF-01, RN-02, RN-05, RN-07, RF-06, RN-04, RN-10, RNF-02, RNF-04, RNF-05, RNF-06, RF-11, RN-01)
