@@ -1,6 +1,6 @@
 # 008 — Domínio do estoque
 
-**Status:** aprovada
+**Status:** em execução
 **Contexto (módulo):** estoque
 **Etapa:** [4](../../05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa)
 **ADRs relacionados:** [ADR-0005](../../adr/0005-estilo-arquitetural-por-modulo.md), [ADR-0008](../../adr/0008-postgres-neon-prisma-migrations.md), [ADR-0010](../../adr/0010-eventos-de-dominio-com-outbox.md), [ADR-0022](../../adr/0022-efeitos-entre-contextos-antes-do-outbox.md), [ADR-0023](../../adr/0023-saldo-no-cadastro-de-produto-durante-a-migracao.md), [ADR-0025](../../adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)
