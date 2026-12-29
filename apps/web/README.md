@@ -147,3 +147,18 @@ tests/
 - Em erros HTTP, `ApiError` expõe `status` e `body` (mensagens/`details` da API).
 - Rotas públicas (login, share, aceite de convite) vs rotas autenticadas (Bearer JWT).
 - Preferências (push, quiet hours, digest) espelham `GET/PATCH /api/users/me/preferences`.
+
+## Deploy na Vercel
+
+Configuração do projeto `estoque-inteligente-client` (plano Hobby):
+
+| Campo | Valor |
+|-------|-------|
+| Repositório | `devRafaCoelho/estoque-inteligente`, branch de produção `main` |
+| Root Directory | `apps/web`, incluindo arquivos fora desse diretório |
+| Node.js | `26.x` |
+| Install Command | `npx --yes pnpm@12.31.0 install --frozen-lockfile --filter @estoque/web...` |
+| Build Command | `npx --yes pnpm@12.31.0 run build` |
+| `VITE_API_BASE_URL` | Somente no ambiente Production |
+
+Os previews não recebem `VITE_API_BASE_URL`, então não chamam a API de produção e mostram só as telas públicas. Ao atualizar o `packageManager` da raiz, atualize também a versão do pnpm nos dois comandos.

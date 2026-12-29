@@ -216,3 +216,19 @@ tests/
 - Cadastro/convite **não falham** se o SMTP timeoutar; o erro fica no log.
 - Reset de senha depende de e-mail entregue (SMTP configurado).
 - Em hosting free (ex.: Render), cold start e SMTP externo podem ser lentos.
+
+## Deploy no Render
+
+Configuração do serviço `estoque-inteligente-service-api` (plano Free):
+
+| Campo | Valor |
+|-------|-------|
+| Source | `devRafaCoelho/estoque-inteligente`, branch `main` |
+| Runtime | Node (versão lida do `.nvmrc` da raiz) |
+| Root Directory | vazio (raiz do repositório) |
+| Build Command | `npx --yes pnpm@12.31.0 install --frozen-lockfile --prod --filter @estoque/legacy-api` |
+| Start Command | `cd legacy/api && node src/index.js` |
+| Auto-Deploy | After CI Checks Pass |
+| Build Filters (Included Paths) | `legacy/api/**` e `pnpm-lock.yaml` |
+
+Ao atualizar o `packageManager` da raiz, atualize também a versão do pnpm no Build Command.
