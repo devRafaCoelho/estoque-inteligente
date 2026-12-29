@@ -7,7 +7,7 @@ alwaysApply: false
 # API — convenções HTTP
 
 - **Rotas:** mesmo caminho do legado (`/api/<recurso>`, plural, kebab-case) = v1 implícito. Quebra de contrato só com ADR e `/api/v2`.
-- **Validação:** entrada e saída com os schemas de `packages/contracts` (pipe do `nestjs-zod`). Não criar DTO com class-validator.
+- **Validação:** entrada e saída com os schemas de `packages/contracts` passados direto aos decorators: `@Body({ schema })` na entrada e `@SerializeOptions({ schema })` na saída (ADR-0019). Não criar DTO com class-validator.
 - **Erros:** lançar erro de domínio ou `HttpException`; o filtro global responde RFC 9457 (`type`, `title`, `status`, `detail`, `instance`, `errors[]`). `detail` em português; nunca vazar stack ou SQL.
 - **Idempotência:** `confirm` de entrada e baixa exige header `Idempotency-Key`; repetir a resposta para a mesma chave.
 - **Paginação:** por cursor (`?cursor=&limit=`) em listas que crescem.
