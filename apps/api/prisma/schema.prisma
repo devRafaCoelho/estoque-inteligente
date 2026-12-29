@@ -200,6 +200,7 @@ model Product {
   user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   purchaseItems        PurchaseItem[]
   shoppingListItems    ShoppingListItem[]
+  stockBalanceAudits   StockBalanceAudit[]
   stockIntakeItems     StockIntakeItem[]
   stockMovements       StockMovement[]
   stockOutItems        StockOutItem[]

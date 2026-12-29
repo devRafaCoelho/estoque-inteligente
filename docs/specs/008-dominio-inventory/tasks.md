@@ -1,9 +1,9 @@
-# 008 — Tasks: Domínio do estoque
+undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 008 — Tasks: Domínio do estoque
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -39,7 +39,7 @@
 
 ## Domínio
 
-- [ ] **EI-096. Criar os value objects `Quantity` e `Money`**
+- [x] **EI-096. Criar os value objects `Quantity` e `Money`**
   - **Atende:** CA-01, CA-02, CA-17 (RF-01, RN-01, RN-02, RNF-01)
   - **Camada:** api
   - **Depende de:** —
@@ -54,12 +54,12 @@
     1. Dado 0,1 kg e 0,2 kg quando somo então obtenho 0,3 kg.
     2. Dado kg e litros quando somo então a operação é recusada.
     3. Dado um total de R$ 1,005 quando calculo então obtenho R$ 1,01.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `Quantity` (milésimos) e `Money` (centavos, BRL) imutáveis, `InventoryScope` e a base `InventoryError` dos erros de domínio.
+  - **Resultado:** pass — `vitest run inventory/domain` (13/13). Gate: `pnpm verify` passou.
+  - **Achados:** Os dois value objects recusam valores acima da capacidade das colunas `NUMERIC(12, …)`. `Quantity.relabel` é o ponto único que aplica o número em outra unidade, previsto na decisão 2 do design.
+  - **Aprendizado:** `domain/quantity.ts` e `domain/money.ts` são value objects: construtor privado, instâncias congeladas e operações que devolvem outra instância. Guardar inteiros elimina o erro de ponto flutuante, e a regra de não misturar unidades fica num só lugar.
 
-- [ ] **EI-097. Modelar o saldo e as movimentações**
+- [x] **EI-097. Modelar o saldo e as movimentações**
   - **Atende:** CA-05, CA-06 (RF-03, RN-05, RF-04)
   - **Camada:** api
   - **Depende de:** EI-096
@@ -73,12 +73,12 @@
   - **Teste:** `domain/stock-balance.spec.ts` (criar) + cenários:
     1. Dado saldo 5 quando somo 3 e subtraio 2 então o saldo é 6, com as duas movimentações.
     2. Dado saldo 2 quando subtraio 5 sem autorização então é recusado; com autorização, saem 2.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `StockBalance` imutável com `increase`, `decrease`, `empty` e `correct`, devolvendo o novo saldo e a `StockMovement`.
+  - **Resultado:** pass — `vitest run stock-balance` (6/6). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `domain/stock-balance.ts` concentra as invariantes do saldo. Quem chama não calcula o resultado: recebe juntos o novo saldo e a movimentação, então não há como variar o saldo por entrada ou saída sem registrá-la.
 
-- [ ] **EI-098. Modelar o agregado `Intake`**
+- [x] **EI-098. Modelar o agregado `Intake`**
   - **Atende:** CA-03, CA-04 (RF-02, RF-03, RN-03, RN-04)
   - **Camada:** api
   - **Depende de:** EI-096
@@ -93,12 +93,12 @@
     1. Dado uma entrada confirmada quando edito então é recusado.
     2. Dado todos os itens excluídos quando confirmo então é recusado.
     3. Dado um item incluído quando confirmo então recebo `IntakeConfirmed`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Agregado `Intake` com `draft`, `restore`, `edit`, `confirm` e `cancel`; transições comuns em `draft-status.ts` e evento `IntakeConfirmed`.
+  - **Resultado:** pass — `vitest run intake` (8/8). Gate: `pnpm verify` passou.
+  - **Achados:** `confirm` aceita `resolvedProductIds` opcional, para que o evento leve os produtos resolvidos na spec 011.
+  - **Aprendizado:** `domain/intake.ts` guarda o estado em campo privado e só o altera pelos próprios métodos, que validam tudo antes de mudar. `confirm` devolve o evento em vez de publicá-lo, o que mantém o agregado livre de infraestrutura.
 
-- [ ] **EI-099. Modelar o agregado `StockOut`**
+- [x] **EI-099. Modelar o agregado `StockOut`**
   - **Atende:** CA-03, CA-04, CA-05 (RF-02, RF-03, RN-03, RN-04, RN-05)
   - **Camada:** api
   - **Depende de:** EI-097, EI-098
@@ -113,12 +113,12 @@
     1. Dado saldo 2 e item de 5 quando monto o preview então o aviso é `exceeds_stock`.
     2. Dado um item sem produto quando confirmo então é recusado.
     3. Dado dois itens do mesmo produto quando confirmo então são aplicados em sequência.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Agregado `StockOut` com cálculo de `availableQty` e `warning` e confirmação sequencial sobre os saldos atuais, devolvendo `StockOutConfirmed` e as variações.
+  - **Resultado:** pass — `vitest run stock-out` (9/9). Gate: `pnpm verify` passou.
+  - **Achados:** A movimentação de saída é registrada na unidade do produto; o legado gravava a unidade do item. Um item cujo produto não está entre os saldos recebe `product_not_found` no preview.
+  - **Aprendizado:** `StockOut.confirm` recebe os saldos atuais e decide sobre eles, aplicando itens repetidos em sequência. O estado só muda depois que todos os itens passam, então uma recusa deixa o rascunho intacto.
 
-- [ ] **EI-100. Portar a estimativa de consumo**
+- [x] **EI-100. Portar a estimativa de consumo**
   - **Atende:** CA-10 (RF-05, RN-06)
   - **Camada:** api
   - **Depende de:** EI-096
@@ -132,9 +132,9 @@
   - **Teste:** `domain/consumption-estimate.spec.ts` (criar), a partir de `consumptionEstimate.test.mjs` e `nudgeSuggestedQuantity.test.mjs`, com os cenários:
     1. Dado menos de três saídas então não há médias a gravar.
     2. Dado uma sugestão maior que o saldo então ela é limitada ao saldo.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
+  - **Done:** Funções puras de estimativa e de quantidade sugerida em `domain/consumption-estimate.ts`, com `now` obrigatório.
+  - **Resultado:** pass — `vitest run consumption-estimate` (14/14). Gate: `pnpm verify` passou.
+  - **Achados:** Dos cenários de payload de lembrete, só as verificações de estimativa e de sugestão foram portadas. A estimativa não repete nome e categoria do produto, que pertencem ao catálogo.
   - **Aprendizado:** —
 
 ## Persistência
