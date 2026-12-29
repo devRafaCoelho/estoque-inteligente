@@ -5,6 +5,6 @@ packages:
 
 allowBuilds:
   # Telemetria de instalação trazida pelo swagger-ui-dist
-  "@scarf/scarf": false
+  '@scarf/scarf': false
   # Usado pelo Vite
   esbuild: true
