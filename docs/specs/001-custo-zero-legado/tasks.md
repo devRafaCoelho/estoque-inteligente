@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branch:** `spec/001-custo-zero-legado` no repositório `estoque-inteligente-service-api` (a partir de `main`; já mergeada)
 **Ambiente de validação:** local (API) com Neon `dev`; produção pessoal (Render free + Vercel + Neon `production`); celular
-**Status geral:** concluído em 2026-12-29 (EI-007 adiada)
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -142,7 +142,7 @@
   - **Resultado:** pass — site `200`; preflight `204` com a origem da Vercel; bundle aponta para `https://estoque-inteligente-service-api.onrender.com`.
   - **Achados:** o login real fica para a EI-007 (o banco é novo; é preciso criar a conta).
 
-- [>] **EI-007. Teste no celular**
+- [x] **EI-007. Teste no celular**
   - **Atende:** CA-05 (RF-03, RN-01)
   - **Camada:** web (legado)
   - **Modo:** agente (usuário executa e relata)
@@ -157,9 +157,9 @@
   - **Teste:**
     1. Criar conta (banco novo) → Entrada por foto de um cupom real → confirmar no preview.
     2. Registrar uma baixa → abrir a lista de compras.
-  - **Done:** encerrada sem o roteiro completo. Em 2026-12-29 o usuário pediu para seguir para a Etapa 1; o restante virou follow-up.
-  - **Resultado:** parcial — em 2026-12-29, `/health` respondeu `200` e o Neon `production` tinha 1 conta (criada em 2026-11-12) e 1 entrada por foto confirmada em 2026-11-19. Não havia baixas nem listas de compras. O banco não informa se o uso foi pelo celular.
-  - **Achados:** —
+  - **Done:** roteiro completo em produção. Baixa e lista ficaram como follow-up no fechamento da etapa e foram conferidas depois, no mesmo dia, pelo Chrome do computador, a pedido do usuário.
+  - **Resultado:** pass (aceito pelo usuário no computador) — em 2026-12-29, `/health` respondeu `200` e o Neon `production` tinha 1 conta (criada em 2026-11-12) e 1 entrada por foto confirmada em 2026-11-19. O banco não informa se esse uso foi pelo celular. Depois, no Chrome: a baixa por texto gerou um rascunho sem alterar o saldo; após **Confirmar baixa**, o saldo caiu de 2 para 1 e o movimento foi gravado. **Gerar lista automática** criou 8 itens, incluindo o produto baixado, e a lista continuou lá após recarregar a página.
+  - **Achados:** o preview manteve a unidade lida no texto (`pct`) para um produto em `un`, como prevê a decisão 5 do [design da spec 010](../010-baixa/design.md). A auditoria de saldo saiu como `unattributed`, o esperado enquanto a baixa estiver no legado.
 
 - [x] **EI-008. Remover recursos pagos do Render**
   - **Atende:** CA-06 (RF-05, RNF-01)
@@ -189,6 +189,7 @@
 4. **Branch padrão do Neon mantém o nome `production`** — nome criado pelo Neon; docs ajustados.
 5. **E-mail adiado** — o Render Free bloqueia SMTP. `SMTP_HOST` saiu do Render e o envio real só volta quando houver domínio próprio ([ADR-0018](../../adr/0018-email-adiado-ate-dominio-proprio.md)).
 6. **Etapa encerrada com a EI-007 parcial** — a pedido do usuário, para seguir para a Etapa 1. Conta e entrada por foto já funcionaram em produção; baixa e lista ficam como follow-up.
+7. **Baixa e lista conferidas no Chrome do computador** — o usuário autorizou fazer o restante da EI-007 por ali. O uso em aparelho real volta na Etapa 10 (app Android).
 
 ## Fora de escopo
 - Agendamento de digest/monitor — Etapa 6.
@@ -197,4 +198,4 @@
 ## Follow-ups
 - [x] **Ping no `/health`** — decidir após alguns dias de uso (origem: spec). Decidido em 2026-12-29: sem ping (ver [04-ambientes-e-deploy.md](../../04-ambientes-e-deploy.md)).
 - [>] **E-mail em produção** — adiado até existir domínio próprio; a direção é o Resend pela API HTTP (EI-005, [ADR-0018](../../adr/0018-email-adiado-ate-dominio-proprio.md)). Especificar antes de mudar.
-- [>] **Teste de baixa e lista no celular** — conferir os dois fluxos em produção (EI-007).
+- [x] **Teste de baixa e lista no celular** — conferir os dois fluxos em produção (EI-007). Conferido em 2026-12-29 no Chrome do computador, a pedido do usuário.

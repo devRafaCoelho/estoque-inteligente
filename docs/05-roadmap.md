@@ -44,7 +44,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Conceitos:** ambientes e variáveis de ambiente; regra de produto aplicada no código (ADR-0009).
 **Pronto quando:** login, entrada por foto e baixa funcionam no celular usando Neon + Render free; nenhuma imagem em `uploads/`.
 **Specs sugeridas:** `001-custo-zero-legado`.
-**Situação:** encerrada em 2026-12-29. Conta e entrada por foto funcionaram em produção; por decisão do usuário, a conferência de baixa e lista no celular ficou como follow-up e não bloqueia a Etapa 1.
+**Situação:** encerrada em 2026-12-29. Conta e entrada por foto funcionaram em produção; baixa e lista foram conferidas no mesmo dia em produção, pelo Chrome do computador, a pedido do usuário (EI-007).
 
 ## Etapa 1 — Fundação do monorepo
 

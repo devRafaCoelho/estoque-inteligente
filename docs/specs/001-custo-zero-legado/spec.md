@@ -1,6 +1,6 @@
 # 001 — App legado no ar com custo zero
 
-**Status:** concluída (CA-05 validado em parte; ver EI-007)
+**Status:** concluída (CA-05 validado em parte no computador; ver EI-007)
 **Contexto (módulo):** plataforma (versão legada)
 **Etapa:** [0](../../05-roadmap.md#etapa-0--app-atual-no-ar-com-custo-zero)
 **ADRs relacionados:** [ADR-0008](../../adr/0008-postgres-neon-prisma-migrations.md), [ADR-0009](../../adr/0009-imagem-do-cupom-nao-e-persistida.md), [ADR-0011](../../adr/0011-hospedagem-custo-zero-uso-pessoal.md)
