@@ -21,5 +21,5 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [003 — Esqueleto da API Nest e migrations](./003-api-nest-esqueleto/spec.md) | 2 | concluída |
 | [004 — Strangler Fig e deploy em container](./004-strangler-fig/spec.md) | 2 | concluída |
 | [005 — Módulo de conta](./005-modulo-account/spec.md) | 3 | concluída |
-| [006 — Módulo de casa e escopo de acesso](./006-modulo-household/spec.md) | 3 | em execução |
+| [006 — Módulo de casa e escopo de acesso](./006-modulo-household/spec.md) | 3 | concluída |
 | [007 — Módulo de catálogo](./007-modulo-catalog/spec.md) | 3 | aprovada |
