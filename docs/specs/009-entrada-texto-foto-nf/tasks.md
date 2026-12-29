@@ -1,4 +1,4 @@
-undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -150,7 +150,7 @@ undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)unde
   - **Achados:** O cursor preserva os microssegundos de `updated_at`, que o trigger preenche com `NOW()`. Ele é codificado no adapter, porque `application/` não importa `shared/`.
   - **Aprendizado:** O caso de uso só conhece `IntakeRepository`. Um único `INSERT ... jsonb_to_recordset` grava todos os itens, e a contagem roda só sobre a página, então o número de consultas não cresce com os itens.
 
-- [ ] **EI-112. Ligar o estoque ao catálogo e casar itens em lote**
+- [x] **EI-112. Ligar o estoque ao catálogo e casar itens em lote**
   - **Atende:** CA-11, CA-13, CA-17 (RF-06, RN-04, RN-10, RF-08, RN-11, RNF-05, RNF-06)
   - **Camada:** api
   - **Depende de:** EI-110
@@ -165,10 +165,10 @@ undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)unde
     1. Dado "Sabonete" com apelido "barra de banho" então "barra de banho" e "sabonette" são ligados a ele.
     2. Dado um produto igual em outra casa então ele não é usado.
     3. Dado 2 ou 50 itens sem correspondência direta então o número de consultas é o mesmo.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `listForMatching` e `findSimilarMany` no catálogo; `CatalogAdapter` e `CatalogProductMatcher` no estoque.
+  - **Resultado:** pass — `vitest run inventory-matching` (3/3) e `catalog-directory` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** A busca em lote compara o texto inteiro (`similarity`), sem acentos. `word_similarity`, usada na busca do catálogo, daria nota 1 a qualquer trecho contido, e contenção já é tratada na etapa anterior.
+  - **Aprendizado:** `CatalogAdapter` traduz o serviço público do catálogo para a porta `ProductCatalog`. O casamento faz no máximo duas consultas: uma carrega os candidatos e outra resolve por trigramas todos os itens restantes.
 
 ## Manutenção de rascunhos
 

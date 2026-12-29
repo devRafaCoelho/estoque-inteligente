@@ -41,6 +41,14 @@ export interface NewProduct {
 
 export type ProductChanges = Partial<NewProduct & { active: boolean }>;
 
+export interface MatchingProductRow {
+  id: string;
+  name: string;
+  unit: StockUnit;
+  category: ProductCategory;
+  aliases: string[];
+}
+
 export type SimilarProductRow = ProductRow & { score: number };
 
 const COLUMNS = Prisma.sql`
@@ -82,6 +90,11 @@ function matches(column: Prisma.Sql, text: string): Prisma.Sql {
 
 const NAME = Prisma.sql`p.name`;
 const ALIAS = Prisma.sql`a.alias`;
+
+const ACCENTED = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
+const PLAIN = 'aaaaaeeeeiiiiooooouuuucn';
+const fold = (column: Prisma.Sql) =>
+  Prisma.sql`translate(LOWER(${column}), ${ACCENTED}, ${PLAIN})`;
 
 @Injectable()
 export class ProductRepository {
@@ -143,6 +156,47 @@ export class ProductRepository {
         WHERE a.product_id = p.id AND ${matches(ALIAS, text)}))
       ORDER BY score DESC, p.name ASC, p.id ASC
       LIMIT ${limit}`;
+  }
+
+  /** Produtos ativos com seus apelidos, numa única consulta. */
+  listForMatching(scope: HouseholdScope): Promise<MatchingProductRow[]> {
+    return this.db.client.$queryRaw<MatchingProductRow[]>`
+      SELECT p.id::text AS id, p.name, p.unit::text AS unit,
+        p.category::text AS category,
+        ARRAY(SELECT a.alias::text FROM product_aliases a
+              WHERE a.product_id = p.id ORDER BY a.created_at, a.id) AS aliases
+      FROM products p
+      WHERE ${inScope(scope)} AND p.active
+      ORDER BY p.name ASC, p.id ASC`;
+  }
+
+  /**
+   * Melhor candidato de cada texto pela semelhança do texto inteiro,
+   * adequada para ligar itens automaticamente.
+   */
+  findSimilarMany(
+    scope: HouseholdScope,
+    texts: string[],
+    minScore: number,
+  ): Promise<{ position: number; id: string }[]> {
+    return this.db.client.$queryRaw<{ position: number; id: string }[]>`
+      WITH terms AS (
+        SELECT p.id, p.name, ${fold(NAME)} AS term FROM products p
+        WHERE ${inScope(scope)} AND p.active
+        UNION ALL
+        SELECT p.id, p.name, ${fold(ALIAS)} FROM product_aliases a
+        JOIN products p ON p.id = a.product_id
+        WHERE ${inScope(scope)} AND p.active
+      )
+      SELECT (q.position - 1)::int AS position, best.id::text AS id
+      FROM unnest(${texts}::text[]) WITH ORDINALITY AS q(text, position)
+      CROSS JOIN LATERAL (
+        SELECT t.id FROM terms t
+        WHERE similarity(${fold(Prisma.sql`q.text`)}, t.term) >= ${minScore}::real
+        ORDER BY similarity(${fold(Prisma.sql`q.text`)}, t.term) DESC,
+          t.name ASC, t.id ASC
+        LIMIT 1
+      ) best`;
   }
 
   async findById(
