@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres e imagem em container), GitHub Actions e produção pessoal
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -36,7 +36,7 @@
 | `feat/ei-046-container-lifecycle` | EI-046, EI-047 | [#25](https://github.com/devRafaCoelho/estoque-inteligente/pull/25) |
 | `feat/ei-048-docker-image` | EI-048, EI-049 | [#26](https://github.com/devRafaCoelho/estoque-inteligente/pull/26) |
 | `docs/ei-050-production-cutover` | EI-050, EI-052 | [#27](https://github.com/devRafaCoelho/estoque-inteligente/pull/27) |
-| `docs/ei-051-close-stage-2` | EI-051 | |
+| `docs/ei-051-close-stage-2` | EI-051 | [#28](https://github.com/devRafaCoelho/estoque-inteligente/pull/28) |
 
 ---
 
@@ -269,7 +269,7 @@
   - **Achados:** A imagem também subiu contra a branch de ensaio. As branches temporárias expiram sozinhas em 1 e 7 dias.
   - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-051. Publicar a imagem no Render**
+- [x] **EI-051. Publicar a imagem no Render**
   - **Atende:** CA-16, CA-17 (RF-13, RN-01, RN-02, RNF-01)
   - **Camada:** infra
   - **Modo:** agente
@@ -284,9 +284,12 @@
   - **Teste:** App em produção e painel do Render:
     1. Dado uma sessão aberta antes da troca quando recarrego o app depois então continuo logado e o painel carrega.
     2. Dado um merge que altera `apps/api` quando o CI passa então o Render inicia o deploy.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** Mesmo serviço do Render no runtime Docker, com Dockerfile Path, health check `/health` e os novos Build Filters.
+  - **Resultado:** pass — A sessão aberta antes da troca continuou ativa e o painel carregou com todas as chamadas em `200`. O serviço segue no plano Free. Após o CI do PR #27, o Render fez o auto-deploy em 34 segundos. Gate: `pnpm verify` passou.
   - **Achados:**
+    - Sem as credenciais da conta real, a sessão foi validada com uma conta temporária, removida em seguida; o banco voltou às 220 linhas.
+    - A troca de runtime apagou os Build Filters, que foram cadastrados de novo.
+    - No primeiro deploy, a API abriu a porta cerca de 22 segundos depois do início da implantação.
 
 - [x] **EI-052. Documentar o deploy e a reversão**
   - **Atende:** CA-19 (RF-14, RNF-07)
