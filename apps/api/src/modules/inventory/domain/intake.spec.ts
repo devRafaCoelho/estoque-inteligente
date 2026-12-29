@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EmptyConfirmationError,
   IntakeNotDraftError,
+  InvalidItemCountError,
   InvalidQuantityError,
 } from './errors.js';
 import { Intake, type IntakeItemInput } from './intake.js';
@@ -26,6 +27,16 @@ const draft = (items = [item()]) =>
 const confirmation = { now: later, householdId: 'h1' };
 
 describe('Intake', () => {
+  it('accepts from 1 to 200 items in a draft [CA-17]', () => {
+    const many = (n: number) => Array.from({ length: n }, () => item());
+    expect(draft(many(200)).items).toHaveLength(200);
+    expect(() => draft(many(201))).toThrow(InvalidItemCountError);
+    expect(() => draft([])).toThrow(InvalidItemCountError);
+    expect(() => draft().edit({ items: many(201) }, later)).toThrow(
+      InvalidItemCountError,
+    );
+  });
+
   it('starts as a draft with generated ids', () => {
     const intake = draft();
 

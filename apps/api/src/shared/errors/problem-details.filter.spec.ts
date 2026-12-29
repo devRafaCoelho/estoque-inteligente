@@ -6,6 +6,7 @@ import {
 } from '../../../test/probe.controller.js';
 import { createTestApp, type TestApp } from '../../../test/test-app.js';
 import { DomainErrorRegistry } from './domain-error.registry.js';
+import { toProblemDetails } from './problem.js';
 
 describe('ProblemDetailsFilter', () => {
   let t: TestApp;
@@ -19,6 +20,12 @@ describe('ProblemDetailsFilter', () => {
     }));
   });
   afterAll(() => t.close());
+
+  it('has its own type for gateway timeouts [CA-04]', () => {
+    expect(toProblemDetails({ status: 504 }, '/x').type).toBe(
+      'urn:estoque-inteligente:problem:gateway-timeout',
+    );
+  });
 
   it('maps an HttpException to problem details [CA-11]', async () => {
     const body = await readProblem(await get('/probe/conflict?x=1'));

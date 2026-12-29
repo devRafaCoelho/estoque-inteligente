@@ -9,7 +9,7 @@ import {
   type DraftStatus,
   type RawPayload,
 } from './draft-status.js';
-import { IntakeNotDraftError } from './errors.js';
+import { IntakeNotDraftError, InvalidItemCountError } from './errors.js';
 import type { IntakeConfirmed } from './events.js';
 import type { Money } from './money.js';
 import type { ProductCategory, Quantity } from './quantity.js';
@@ -72,13 +72,19 @@ export interface IntakeConfirmation extends Partial<IntakeRevision> {
   resolvedProductIds?: readonly string[];
 }
 
-const buildIntakeItems = (inputs: readonly IntakeItemInput[]) =>
-  buildItems<IntakeItemInput, IntakeItem>(inputs, (input, base) => ({
+export const MAX_INTAKE_ITEMS = 200;
+
+function buildIntakeItems(inputs: readonly IntakeItemInput[]) {
+  if (!inputs.length || inputs.length > MAX_INTAKE_ITEMS) {
+    throw new InvalidItemCountError(MAX_INTAKE_ITEMS);
+  }
+  return buildItems<IntakeItemInput, IntakeItem>(inputs, (input, base) => ({
     ...base,
     quantity: input.quantity.requirePositive(),
     category: input.category || 'other',
     unitPrice: input.unitPrice ?? null,
   }));
+}
 
 /** Agregado de uma entrada de estoque. */
 export class Intake {
@@ -195,7 +201,8 @@ export class Intake {
     };
   }
 
-  private assertDraft(action: DraftAction): void {
+  /** Recusa cedo uma alteração em entrada que não é rascunho. */
+  assertDraft(action: DraftAction): void {
     assertDraft(
       this.state.status,
       () => new IntakeNotDraftError(this.state.id, action),
