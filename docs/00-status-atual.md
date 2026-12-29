@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 3](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo) — ainda não iniciada.
+**Etapa atual:** [Etapa 3](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo) — specs [005](./specs/005-modulo-account/spec.md), [006](./specs/006-modulo-household/spec.md) e [007](./specs/007-modulo-catalog/spec.md) aprovadas.
 
 ## O que existe hoje
 
@@ -35,7 +35,8 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 3 do [roadmap](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo).
-2. Especificar `005-modulo-account` com `especificar-feature`. Antes de remover a primeira rota do legado, lembrar que a [reversão para o legado avulso](../apps/api/README.md#reverter-o-deploy) deixa de valer.
+2. Seguir com a EI-053 em [`tasks.md`](./specs/005-modulo-account/tasks.md), com `executar-feature`.
+3. Depois da 005, planejar a 006 e então a 007 com `planejar-feature`. Antes de remover a primeira rota do legado, lembrar que a [reversão para o legado avulso](../apps/api/README.md#reverter-o-deploy) deixa de valer.
 
 ### Pendências que não bloqueiam
 

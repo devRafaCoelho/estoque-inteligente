@@ -1,6 +1,6 @@
 # ADR-0016 — Fluxo spec → plano → execução com modos pair e agente
 
-**Status:** aceita
+**Status:** substituída por ADR-0024
 **Data:** 2026-11-06
 **Origem:** conversa de reestruturação
 
