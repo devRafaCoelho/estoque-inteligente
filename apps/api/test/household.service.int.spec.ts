@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CompatProductsAttacher } from '../src/legacy-bridge/compat/products.attacher.js';
+import { CatalogDirectoryService } from '../src/modules/catalog/catalog-directory.service.js';
+import { ProductRepository } from '../src/modules/catalog/product.repository.js';
 import { AccountDirectoryService } from '../src/modules/account/account-directory.service.js';
 import { UserRepository } from '../src/modules/account/user.repository.js';
 import type { HouseholdDataAttacher } from '../src/modules/household/household-data.attacher.js';
@@ -15,7 +16,7 @@ describe('HouseholdService transaction', () => {
       new HouseholdRepository(db.tx),
       new MemberRepository(db.tx),
       new AccountDirectoryService(new UserRepository(db.tx)),
-      [new CompatProductsAttacher(db.tx), ...attachers],
+      [new CatalogDirectoryService(new ProductRepository(db.tx)), ...attachers],
       db.tx,
       { info: () => {}, warn: () => {} },
     );

@@ -1,8 +1,9 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { CompatModule } from './legacy-bridge/compat/compat.module.js';
-import { CompatProductsAttacher } from './legacy-bridge/compat/products.attacher.js';
 import { CompatShoppingListsAttacher } from './legacy-bridge/compat/shopping-lists.attacher.js';
 import { AccountModule } from './modules/account/account.module.js';
+import { CatalogDirectoryService } from './modules/catalog/catalog-directory.service.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { HouseholdModule } from './modules/household/household.module.js';
 import { AuthModule } from './shared/auth/auth.module.js';
 import type { AppConfig } from './shared/config/config.js';
@@ -24,8 +25,8 @@ export class AppModule {
   ): DynamicModule {
     const account = AccountModule.withCompat(CompatModule);
     const household = HouseholdModule.withDeps({
-      imports: [account, CompatModule],
-      attachers: [CompatProductsAttacher, CompatShoppingListsAttacher],
+      imports: [account, CatalogModule, CompatModule],
+      attachers: [CatalogDirectoryService, CompatShoppingListsAttacher],
     });
     return {
       module: AppModule,
@@ -40,6 +41,7 @@ export class AppModule {
         HealthModule,
         account,
         HouseholdScopeModule.forRoot(household),
+        CatalogModule,
       ],
     };
   }
