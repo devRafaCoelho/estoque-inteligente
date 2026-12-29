@@ -1,6 +1,6 @@
 # 011 — Confirmação idempotente
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** estoque
 **Etapa:** [4](../../05-roadmap.md#etapa-4--núcleo-do-estoque-entrada-e-baixa)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0008](../../adr/0008-postgres-neon-prisma-migrations.md), [ADR-0009](../../adr/0009-imagem-do-cupom-nao-e-persistida.md), [ADR-0010](../../adr/0010-eventos-de-dominio-com-outbox.md), [ADR-0020](../../adr/0020-erros-rfc-9457-compativeis-com-web-legado.md), [ADR-0021](../../adr/0021-migrations-na-subida-do-container.md), [ADR-0025](../../adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md), [ADR-0027](../../adr/0027-idempotency-key-opcional-durante-a-migracao.md)

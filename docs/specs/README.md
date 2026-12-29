@@ -26,4 +26,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [008 — Domínio do estoque](./008-dominio-inventory/spec.md) | 4 | concluída |
 | [009 — Entrada por texto, foto e nota fiscal](./009-entrada-texto-foto-nf/spec.md) | 4 | concluída |
 | [010 — Baixa de estoque](./010-baixa/spec.md) | 4 | concluída |
-| [011 — Confirmação idempotente](./011-confirmacao-idempotente/spec.md) | 4 | aprovada |
+| [011 — Confirmação idempotente](./011-confirmacao-idempotente/spec.md) | 4 | concluída |
