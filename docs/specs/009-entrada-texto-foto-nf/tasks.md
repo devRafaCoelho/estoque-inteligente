@@ -1,4 +1,4 @@
-undefined[#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63)undefined[#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62)undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)undefined[#60](https://github.com/devRafaCoelho/estoque-inteligente/pull/60)undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -31,16 +31,16 @@ undefined[#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63)unde
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-107-intake-foundation` | EI-107, EI-108, EI-109, EI-110 | *(execução)* |
-| `feat/ei-111-intake-repository` | EI-111 | *(execução)* |
-| `feat/ei-112-product-matching` | EI-112 | *(execução)* |
-| `feat/ei-113-intake-draft-routes` | EI-113, EI-114 | *(execução)* |
-| `feat/ei-115-text-parsers` | EI-115, EI-116, EI-117 | *(execução)* |
-| `feat/ei-118-intake-text-route` | EI-118, EI-119 | *(execução)* |
-| `feat/ei-120-intake-photo-route` | EI-120, EI-121 | *(execução)* |
-| `feat/ei-122-nf-collectors` | EI-122, EI-123, EI-124 | *(execução)* |
-| `feat/ei-125-intake-nf-routes` | EI-125, EI-126 | *(execução)* |
-| `test/ei-127-intake-validation` | EI-127, EI-128 | *(execução)* |
+| `feat/ei-107-intake-foundation` | EI-107, EI-108, EI-109, EI-110 | [#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55) |
+| `feat/ei-111-intake-repository` | EI-111 | [#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56) |
+| `feat/ei-112-product-matching` | EI-112 | [#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57) |
+| `feat/ei-113-intake-draft-routes` | EI-113, EI-114 | [#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58) |
+| `feat/ei-115-text-parsers` | EI-115, EI-116, EI-117 | [#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59) |
+| `feat/ei-118-intake-text-route` | EI-118, EI-119 | [#60](https://github.com/devRafaCoelho/estoque-inteligente/pull/60) |
+| `feat/ei-120-intake-photo-route` | EI-120, EI-121 | [#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61) |
+| `feat/ei-122-nf-collectors` | EI-122, EI-123, EI-124 | [#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62) |
+| `feat/ei-125-intake-nf-routes` | EI-125, EI-126 | [#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63) |
+| `test/ei-127-intake-validation` | EI-127, EI-128 | [#64](https://github.com/devRafaCoelho/estoque-inteligente/pull/64) |
 | `docs/ei-129-close-intake-drafts` | EI-129 | *(execução)* |
 
 ---
@@ -458,7 +458,7 @@ undefined[#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63)unde
 
 ## Validação e fechamento
 
-- [ ] **EI-127. Comprovar que os logs não expõem o conteúdo**
+- [x] **EI-127. Comprovar que os logs não expõem o conteúdo**
   - **Atende:** CA-16 (RNF-02, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-126
@@ -471,12 +471,12 @@ undefined[#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63)unde
   - **Validação:** integration
   - **Teste:** `apps/api/test/intake-logs.int.spec.ts` (criar) + cenários:
     1. Dado leituras com sucesso e com falha então os logs não contêm imagem, texto, itens, chave nem URL.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `apps/api/test/intake-logs.int.spec.ts`, cobrindo sucesso e falha de texto, foto e nota no processo único.
+  - **Resultado:** pass — `vitest run intake-logs` (1/1) e `pnpm test:e2e`. Gate: `pnpm verify` passou.
+  - **Achados:** A mensagem do portal da Bahia e os `details` de `NfCollectionError` ficam em campos privados, porque o filtro global serializa os erros `5xx`.
+  - **Aprendizado:** Qualquer campo público de um erro `5xx` pode ir para o log. Campos privados mantêm os dados disponíveis para a resposta sem expô-los na serialização.
 
-- [ ] **EI-128. Validar o fluxo de entrada no web local**
+- [x] **EI-128. Validar o fluxo de entrada no web local**
   - **Atende:** CA-19 (RN-01)
   - **Camada:** api
   - **Depende de:** EI-127
@@ -491,10 +491,10 @@ undefined[#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63)unde
     1. Dado o web local quando crio entradas por texto, foto e nota então o preview abre em cada caso.
     2. Dado um rascunho quando edito, salvo, cancelo e limpo os demais então cada ação funciona.
     3. Dado um rascunho revisado quando confirmo então o estoque é atualizado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Fluxo de entrada percorrido no web local, sem alterações em `apps/web`.
+  - **Resultado:** pass — No navegador: o preview abriu para texto, foto e nota; editar, salvar, cancelar e limpar rascunhos funcionaram; a confirmação atualizou o estoque. Gate: `pnpm verify` passou.
+  - **Achados:** A leitura de QR só aceita câmera, então a decodificação foi simulada na página e o restante do fluxo passou pelo web real. Os logs mostram as rotas migradas em `nest` e `confirm` em `legacy`.
+  - **Aprendizado:** —
 
 - [ ] **EI-129. Documentar a migração dos rascunhos de entrada**
   - **Atende:** CA-18, CA-19 (RF-11, RN-01)
