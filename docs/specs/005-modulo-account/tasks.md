@@ -34,7 +34,7 @@
 |--------|-------|----|
 | `feat/ei-053-account-foundation` | EI-053, EI-054, EI-055, EI-056, EI-057 | [#30](https://github.com/devRafaCoelho/estoque-inteligente/pull/30) |
 | `feat/ei-058-account-persistence` | EI-058, EI-059, EI-060 | [#31](https://github.com/devRafaCoelho/estoque-inteligente/pull/31) |
-| `chore/ei-061-prepare-route-migration` | EI-061, EI-062 | *(execução)* |
+| `chore/ei-061-prepare-route-migration` | EI-061, EI-062 | [#32](https://github.com/devRafaCoelho/estoque-inteligente/pull/32) |
 | `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | *(execução)* |
 | `feat/ei-066-password-reset` | EI-066 | *(execução)* |
 | `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | *(execução)* |
@@ -202,7 +202,7 @@
 
 ## Preparação da troca
 
-- [ ] **EI-061. Desvincular os testes do processo único das rotas de conta**
+- [x] **EI-061. Desvincular os testes do processo único das rotas de conta**
   - **Atende:** CA-18 (RF-13)
   - **Camada:** api
   - **Depende de:** —
@@ -215,12 +215,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/single-process.int.spec.ts` (alterar) + cenários:
     1. Dado JSON válido, grande e inválido numa rota de `/api/notifications` quando passa pelo processo único então a resposta é igual à do legado avulso.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Cenários de paridade movidos para `/api/notifications`, `/api/chat` e `/api/nf/coverage`; `startSingleProcess` aceita substituição de providers.
+  - **Resultado:** pass — `single-process.int.spec.ts` (19/19). Gate: `pnpm verify` passou.
+  - **Achados:** O usuário de teste passou a ser criado direto no banco, com token assinado pelo legado.
+  - **Aprendizado:** —
 
-- [ ] **EI-062. Conferir os dados de produção contra os contratos**
+- [x] **EI-062. Conferir os dados de produção contra os contratos**
   - **Atende:** CA-05, CA-13 (RF-03, RNF-02, RF-08, RN-10)
   - **Camada:** api
   - **Depende de:** EI-058, EI-059
@@ -233,10 +233,10 @@
   - **Validação:** manual
   - **Teste:** Script descartável fora do repositório:
     1. Dado os registros de produção quando mapeados e validados então há zero falhas.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Conferência somente leitura no Neon de produção com os mapeadores compilados.
+  - **Resultado:** pass — 1 conta e 1 registro de preferências conferidos, com zero falhas. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ## Cadastro, login e sessão
 

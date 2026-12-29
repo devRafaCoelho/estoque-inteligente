@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { Controller, Get, Param } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Public } from '../src/shared/auth/auth.decorators.js';
-import { createMigratedDatabase, prismaCli } from './database.js';
+import { createMigratedDatabase, prismaCli, query } from './database.js';
 import {
   startSingleProcess,
   type SingleProcess,
@@ -11,7 +11,7 @@ import {
 } from './single-process.js';
 
 @Public()
-@Controller('api/products')
+@Controller('api/notifications')
 class MigratedController {
   @Get('migrated/:id')
   read(@Param('id') id: string) {
@@ -37,16 +37,20 @@ async function snapshot(base: string, path: string, init?: RequestInit) {
   };
 }
 
-const postJson = (body: string): RequestInit => ({
+const JSON_ROUTE = '/api/notifications/push/unsubscribe';
+
+const postJson = (
+  body: string,
+  headers: Record<string, string> = {},
+): RequestInit => ({
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', ...headers },
   body,
 });
 
 describe('single process', () => {
   let s: SingleProcess;
   let auth: Record<string, string>;
-  const credentials = { email: 'ana@example.com', password: 'Senha@1234' };
 
   async function expectParity(path: string, init?: () => RequestInit) {
     const expected = await snapshot(s.legacyUrl, path, init?.());
@@ -62,14 +66,13 @@ describe('single process', () => {
     const db = await createMigratedDatabase();
     await prismaCli(db, 'db', 'seed');
     s = await startSingleProcess(db, [MigratedController]);
-    const res = await fetch(
-      `${s.url}/api/auth/register`,
-      postJson(
-        JSON.stringify({ ...credentials, name: 'Ana', defaultState: 'SP' }),
-      ),
+    // Usuário criado direto no banco, sem depender das rotas de conta.
+    const [user] = await query<{ id: string; email: string }>(
+      db,
+      `INSERT INTO users (first_name, email) VALUES ('Ana', 'ana@example.com') RETURNING id, email`,
     );
-    const { token } = (await res.json()) as { token: string };
-    auth = { Authorization: `Bearer ${token}` };
+    if (!user) throw new Error('Usuário de teste não criado.');
+    auth = { Authorization: `Bearer ${s.legacyToken(user)}` };
   });
   afterAll(() => s.close());
 
@@ -93,7 +96,7 @@ describe('single process', () => {
     expect(await res.json()).toEqual({ status: 'ok' });
   });
 
-  it.each(['/api/products', '/api-docs/'])(
+  it.each(['/api/notifications', '/api-docs/'])(
     'serves %s from legacy [CA-02]',
     async (path) => {
       await expectParity(path, () => ({ headers: auth }));
@@ -103,8 +106,9 @@ describe('single process', () => {
   );
 
   it('splits routes under the same prefix [CA-03]', async () => {
-    const migrated = await fetch(`${s.url}/api/products/migrated/7`);
-    const legacy = await expectParity('/api/products/abc', () => ({
+    const migrated = await fetch(`${s.url}/api/notifications/migrated/7`);
+    const legacy = await expectParity('/api/notifications/abc/read', () => ({
+      method: 'POST',
       headers: auth,
     }));
 
@@ -114,14 +118,13 @@ describe('single process', () => {
   });
 
   it('keeps valid JSON handling [CA-04]', async () => {
-    const res = await expectParity('/api/auth/login', () =>
-      postJson(JSON.stringify({ ...credentials, password: 'Errada@123' })),
+    const res = await expectParity(JSON_ROUTE, () =>
+      postJson(JSON.stringify({ endpoint: 'invalid' }), auth),
     );
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(422);
 
-    const ok = await fetch(
-      `${s.url}/api/auth/login`,
-      postJson(JSON.stringify(credentials)),
+    const ok = await expectParity(JSON_ROUTE, () =>
+      postJson(JSON.stringify({ endpoint: 'https://push.test/1' }), auth),
     );
     expect(ok.status).toBe(200);
   });
@@ -134,7 +137,7 @@ describe('single process', () => {
     ['above the legacy limit', JSON.stringify({ x: 'a'.repeat(2_200_000) })],
     ['invalid', '{"email":'],
   ])('keeps handling of JSON %s [CA-04]', async (_name, body) => {
-    await expectParity('/api/auth/login', () => postJson(body));
+    await expectParity(JSON_ROUTE, () => postJson(body, auth));
   });
 
   describe('multipart upload', () => {
@@ -187,7 +190,7 @@ describe('single process', () => {
   it.each<[string, string, RequestInit]>([
     [
       'preflight',
-      '/api/products',
+      JSON_ROUTE,
       {
         method: 'OPTIONS',
         headers: {
@@ -197,13 +200,13 @@ describe('single process', () => {
         },
       },
     ],
-    ['public route', '/api/product-categories', { headers: ORIGIN }],
+    ['public route', '/api/nf/coverage', { headers: ORIGIN }],
     [
       'blocked origin',
-      '/api/product-categories',
+      '/api/nf/coverage',
       { headers: { Origin: 'https://unknown.test' } },
     ],
-    ['missing token', '/api/products', { headers: ORIGIN }],
+    ['missing token', '/api/chat/session', { headers: ORIGIN }],
     ['unknown route', '/does-not-exist', {}],
     ['shared link', '/api/shopping-lists/shares/public/unknown-link', {}],
   ])('keeps the legacy response for %s [CA-06]', async (_n, path, init) => {
