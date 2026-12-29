@@ -16,6 +16,8 @@ export class PrismaService
     super({
       adapter: new PrismaPg({
         connectionString: config.databaseUrl,
+        // Pool pequeno: o do legado convive no mesmo processo.
+        max: 3,
         idleTimeoutMillis: 30_000,
         connectionTimeoutMillis: 10_000,
       }),

@@ -1,11 +1,17 @@
 import { Controller, Get, Post } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import { PinoLogger } from 'nestjs-pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createTestApp,
   TEST_USER,
+  testLogger,
+  testLogs,
   type TestApp,
 } from '../../../test/test-app.js';
+import { testConfig } from '../../../test/test-config.js';
+import { AppModule } from '../../app.module.js';
+import { createApiServer, type ApiServer } from '../../server.js';
 
 @Controller('probe')
 class ProbeController {
@@ -89,5 +95,70 @@ describe('request logging', () => {
 
     expect(requestLogs()).toHaveLength(1);
     expect(t.rawLogs.join('')).not.toMatch(/(query|token|body)-secret/);
+  });
+});
+
+describe('request logging in the single process', () => {
+  let server: ApiServer;
+  let url: string;
+  const requestLogs = () =>
+    testLogs
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .filter((log) => 'method' in log);
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule.forRoot(testConfig(), testLogger)],
+      controllers: [ProbeController],
+    }).compile();
+    server = await createApiServer(
+      moduleRef.createNestApplication(),
+      {
+        handle: (req, res) => {
+          Object.assign(req, { user: { id: 'legacy-user' } });
+          res.end('legacy');
+        },
+        warmUp: async () => {},
+        close: async () => {},
+      },
+      testLogger,
+    );
+    url = `http://127.0.0.1:${await server.listen(0, '127.0.0.1')}`;
+  });
+  afterAll(async () => {
+    server.http.closeAllConnections();
+    await new Promise((r) => server.http.close(r));
+    await server.closeApps();
+  });
+
+  it.each([
+    '/api/shopping-lists/shares/public/link-secret',
+    '/api/shopping-lists/shares/public/link-secret/items/7',
+    '/API/Shopping-Lists/Shares/Public/link-secret',
+  ])('logs legacy request %s without the link token [CA-07]', async (path) => {
+    testLogs.length = 0;
+
+    const res = await fetch(`${url}${path}`);
+
+    expect(requestLogs()).toHaveLength(1);
+    expect(requestLogs()[0]).toMatchObject({
+      requestId: res.headers.get('x-request-id'),
+      route: path.replace('link-secret', ':token'),
+      upstream: 'legacy',
+      userId: 'legacy-user',
+    });
+    expect(testLogs.join('')).not.toContain('link-secret');
+  });
+
+  it('logs a Nest request once with its upstream [CA-07]', async () => {
+    testLogs.length = 0;
+
+    const res = await fetch(`${url}/probe`);
+
+    expect(requestLogs()).toHaveLength(1);
+    expect(requestLogs()[0]).toMatchObject({
+      requestId: res.headers.get('x-request-id'),
+      upstream: 'nest',
+    });
   });
 });

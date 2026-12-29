@@ -5,7 +5,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch-path=./src src/index.js",
+    "dev:legacy": "node --watch-path=./src src/index.js",
     "test": "node ../../tools/run-legacy-tests.mjs --exclude apiFlow.test.mjs",
     "test:e2e": "node tests/apiFlow.test.mjs",
     "test:rate-limit": "node tests/aiRateLimit.test.mjs",

@@ -37,7 +37,6 @@ pnpm install
 Crie os arquivos de ambiente. Os valores de exemplo já servem para rodar localmente:
 
 ```bash
-cp legacy/api/.env.example legacy/api/.env
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 ```
@@ -51,10 +50,12 @@ pnpm dev
 ```
 
 - Web: http://localhost:5173 (crie uma conta em "Cadastre-se").
-- API: http://localhost:3001/health e documentação em http://localhost:3001/api-docs.
-- API nova (NestJS, ainda sem uso pelo web): http://localhost:3002/health e documentação em http://localhost:3002/api/docs.
+- API: http://localhost:3001/health. Um único processo atende tudo: o Nest responde às rotas já migradas e entrega o restante ao legado.
+- Documentação da API: http://localhost:3001/api-docs (legado) e http://localhost:3001/api/docs (Nest).
 
 Nas próximas vezes, basta `docker compose up -d --wait` e `pnpm dev`.
+
+Se você já usava `legacy/api/.env`, copie esse arquivo para `apps/api/.env`. Agora ele é o único arquivo de ambiente da API.
 
 ## Banco local
 
@@ -64,7 +65,7 @@ O PostgreSQL 17 roda no Docker em `127.0.0.1:5433`, com usuário e senha `postgr
 
 Para criar uma migration, veja [apps/api/README.md](./apps/api/README.md#migrations).
 
-Para usar outra porta, defina `POSTGRES_PORT` num arquivo `.env` na raiz e ajuste a porta em `DATABASE_URL`, dentro de `legacy/api/.env` e `apps/api/.env`.
+Para usar outra porta, defina `POSTGRES_PORT` num arquivo `.env` na raiz e ajuste a porta em `DATABASE_URL`, dentro de `apps/api/.env`.
 
 Para apagar os dados locais e recomeçar: `docker compose down -v`, `docker compose up -d --wait` e `pnpm db:setup`.
 
@@ -72,7 +73,7 @@ Para apagar os dados locais e recomeçar: `docker compose down -v`, `docker comp
 
 | Comando             | O que faz                                                              |
 | ------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`          | Sobe as APIs e o web                                                   |
+| `pnpm dev`          | Sobe a API e o web                                                     |
 | `pnpm build`        | Gera o build dos pacotes                                               |
 | `pnpm db:setup`     | Aplica migrations e seed no banco local                                |
 | `pnpm verify`       | Roda typecheck, lint, formatação, lint de arquitetura e testes         |
