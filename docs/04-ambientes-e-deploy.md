@@ -7,7 +7,7 @@ Objetivo: **custo zero** para uso pessoal ([ADR-0011](./adr/0011-hospedagem-cust
 | Ambiente | API | Web | Banco | Para quê |
 |----------|-----|-----|-------|----------|
 | Local | `pnpm dev` (porta 3001) | `pnpm dev` (porta 5173) | Postgres no `docker compose` | Desenvolvimento e testes |
-| CI | `pnpm test:e2e` | build | Postgres em container (service do GitHub Actions) | `pnpm verify`, build e e2e a cada PR e push na `main` |
+| CI | `pnpm test:e2e` e `pnpm test:image` | build | Postgres em container | `pnpm verify`, build, e2e e imagem Docker a cada PR e push na `main` |
 | Dev remoto | local apontando para Neon | local | Neon branch `dev` | Testar com dados parecidos com os reais |
 | Produção pessoal | Render free (Docker) | Vercel Hobby | Neon branch `production` | Uso diário em casa |
 | Android | APK instalado direto no celular | bundle local no app | — (usa a API de produção) | Uso diário no celular |
@@ -74,6 +74,7 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | Variável | Onde | Observação |
 |----------|------|------------|
 | `DATABASE_URL` | API | URL com pooler do Neon, `sslmode=verify-full` |
+| `DIRECT_DATABASE_URL` | API | Opcional. Conexão das migrations; sem ela, é derivada removendo `-pooler` do host do Neon |
 | `JWT_SECRET`, `JWT_EXPIRATION` | API | Segredo forte e único por ambiente |
 | `CORS_ORIGIN` | API | Origem do web + `capacitor://localhost`, `https://localhost` |
 | `APP_URL` | API | URL pública do web (links de convite e reset) |
@@ -94,7 +95,7 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 
 1. Criar uma branch curta a partir da `main` para uma task ou um pequeno grupo de tasks.
 2. Testar localmente e abrir um pull request para a `main`. O nome da branch segue `<tipo>/ei-<NNN>-<slug>`.
-3. O GitHub Actions roda `pnpm verify`, o build, `pnpm test:e2e` e a checagem dos commits. O merge só é liberado com o CI verde, sem exigir aprovação de outra pessoa.
+3. O GitHub Actions roda `pnpm verify`, o build, `pnpm test:e2e`, o teste da imagem Docker e a checagem dos commits. O merge só é liberado com o CI verde, sem exigir aprovação de outra pessoa.
 4. O merge (merge commit) dispara o deploy, e a branch é apagada.
 
 A `main` é a única branch permanente. As branches `production` e `dev` do Neon são do banco e não têm relação com as branches do git.
@@ -103,7 +104,7 @@ A `main` é a única branch permanente. As branches `production` e `dev` do Neon
 
 | Peça | Como |
 |------|------|
-| API | Merge na `main` → Render espera o CI passar → build do `Dockerfile` → `prisma migrate deploy` → sobe. Hoje o Render usa o runtime Node e só publica quando `legacy/api/` ou `pnpm-lock.yaml` mudam ([configuração](../legacy/api/README.md#deploy-no-render)). Desligamento gracioso ao receber `SIGTERM` |
+| API | Merge na `main` → Render espera o CI passar → build de `apps/api/Dockerfile` → o container aplica migrations pendentes → sobe ([configuração](../apps/api/README.md#deploy-no-render), [reversão](../apps/api/README.md#reverter-o-deploy)). Desligamento gracioso ao receber `SIGTERM` |
 | Web | Merge na `main` → Vercel build de `apps/web` ([configuração](../apps/web/README.md#deploy-na-vercel)). O preview de PR não recebe `VITE_API_BASE_URL` e mostra só as telas públicas |
 | Infra AWS | Manual e consciente: `pnpm --filter infra cdk diff` e depois `cdk deploy` |
 | Android | `pnpm --filter @estoque/web build` → `npx cap sync android` → build no Android Studio → instalar o APK |

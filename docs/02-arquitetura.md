@@ -182,6 +182,8 @@ sequenceDiagram
 
 Durante as Etapas 2 a 6, a API Nest é a **única porta de entrada**. Rotas já migradas são atendidas pelo Nest; as demais caem no Express legado montado como fallback **no mesmo processo** (um deploy só, cabe no Render free). Os dois usam o mesmo banco. Detalhes e riscos no [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md).
 
+Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
+
 ## Contratos (`packages/contracts`)
 
 - Um arquivo por contexto (`intake.ts`, `product.ts`…), exportando schemas Zod e tipos inferidos (`z.infer`).
@@ -222,8 +224,8 @@ O código das features **nunca** chama API do navegador ou plugin do Capacitor d
 |------|------|
 | Container | Dockerfile multi-stage da API (imagem mínima, usuário não root, desligamento gracioso) |
 | Local | `docker compose up` sobe o Postgres; API e web rodam com `pnpm dev` |
-| CI | GitHub Actions: `pnpm verify` (typecheck, lint, formatação, lint de arquitetura, testes) + build + `pnpm test:e2e` com Postgres em container; obrigatório para o merge na `main` |
-| Deploy | API via Docker no Render free, depois que o CI passa; web na Vercel; migrations aplicadas no deploy (`prisma migrate deploy`) |
+| CI | GitHub Actions: `pnpm verify` (typecheck, lint, formatação, lint de arquitetura, testes) + build + `pnpm test:e2e` com Postgres em container + teste da imagem Docker; obrigatório para o merge na `main` |
+| Deploy | API via Docker no Render free, depois que o CI passa; web na Vercel; migrations pendentes aplicadas na subida do container ([ADR-0021](./adr/0021-migrations-na-subida-do-container.md)) |
 | Agendamento | EventBridge Scheduler → Lambda → `/internal/jobs/*` (acorda a API) |
 | Filas | SQS + DLQ para fan-out do digest e, opcionalmente, parse assíncrono da foto |
 | Segredos | SSM Parameter Store (padrão, gratuito); `.env` só local |

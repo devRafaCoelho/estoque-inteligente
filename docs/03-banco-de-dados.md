@@ -4,7 +4,7 @@
 
 **Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e a seguinte cria a trigger `set_updated_at`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
 
-No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` aplica migrations e seed. O banco de produção ainda não tem histórico de migrations; a adoção acontece na [spec 004](./specs/004-strangler-fig/spec.md).
+No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` aplica migrations e seed. O banco de produção adotou a baseline em 2026-12-29 ([spec 004](./specs/004-strangler-fig/spec.md)). Desde então, o container da API aplica as migrations pendentes e o seed ao iniciar, pela conexão direta do Neon ([ADR-0021](./adr/0021-migrations-na-subida-do-container.md)). O legado embutido não altera o schema.
 
 | Convenção | Valor |
 |-----------|-------|
