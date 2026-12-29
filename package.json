@@ -12,6 +12,7 @@
     "lint:arch": "depcruise apps packages legacy --config .dependency-cruiser.cjs",
     "test": "pnpm -r test && node --test \"tools/*.test.mjs\"",
     "test:e2e": "node tools/run-e2e.mjs",
+    "test:image": "node tools/smoke-image.mjs",
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm lint:arch && pnpm test"
   },
   "packageManager": "pnpm@12.31.0",

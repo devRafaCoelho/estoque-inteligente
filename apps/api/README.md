@@ -45,6 +45,17 @@ Toda rota exige token (documente com `@ApiBearerAuth()`), a menos que tenha `@Pu
 
 Uma rota registrada num controller do Nest passa a ser atendida por ele automaticamente. Antes de criar uma rota com parâmetro, confira se ela não captura um caminho fixo do legado. O despachante aceita segmentos fixos e parâmetros simples (`:id`).
 
+## Imagem Docker
+
+Na raiz do repositório:
+
+```bash
+docker build -f apps/api/Dockerfile -t estoque-api .
+pnpm test:image
+```
+
+Ao iniciar, o container aplica as migrations pendentes e o seed. Ao receber `SIGTERM`, espera as requisições em andamento por até 20 segundos.
+
 ## Migrations
 
 1. Altere `prisma/schema.prisma`.

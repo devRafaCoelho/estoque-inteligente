@@ -82,6 +82,7 @@ Para apagar os dados locais e recomeçar: `docker compose down -v`, `docker comp
 | `pnpm format:check` | Confere a formatação (`pnpm exec prettier --write .` corrige)          |
 | `pnpm lint:arch`    | Checa as regras de dependência                                         |
 | `pnpm test`         | Roda os testes, sem precisar de banco                                  |
+| `pnpm test:image`   | Testa a imagem Docker da API; veja `apps/api/README.md`                |
 | `pnpm test:e2e`     | Testes de integração e de fluxo em bancos descartáveis; exige o Docker |
 
 Para atuar num pacote só, use `pnpm --filter @estoque/web <script>`.
@@ -91,7 +92,7 @@ Para atuar num pacote só, use `pnpm --filter @estoque/web <script>`.
 1. Crie uma branch curta a partir da `main`: `git switch -c feat/ei-123-descricao`.
 2. Faça commits no padrão Conventional Commits, em inglês, com o ID da task: `feat(web): add example [EI-123]`.
 3. Rode `pnpm verify` e abra um pull request para a `main`.
-4. O CI roda `verify`, `e2e` e `commits`. O merge só é liberado com os três verdes.
+4. O CI roda `verify`, `e2e` (que também testa a imagem Docker) e `commits`. O merge só é liberado com os três verdes.
 5. Faça o merge com merge commit. A branch é apagada automaticamente.
 
 As regras para agentes estão em [AGENTS.md](./AGENTS.md).
