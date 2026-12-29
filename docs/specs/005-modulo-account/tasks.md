@@ -38,7 +38,7 @@
 | `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | [#33](https://github.com/devRafaCoelho/estoque-inteligente/pull/33) |
 | `feat/ei-066-password-reset` | EI-066 | [#34](https://github.com/devRafaCoelho/estoque-inteligente/pull/34) |
 | `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | [#35](https://github.com/devRafaCoelho/estoque-inteligente/pull/35) |
-| `feat/ei-070-profile-routes` | EI-070, EI-071 | *(execução)* |
+| `feat/ei-070-profile-routes` | EI-070, EI-071 | [#36](https://github.com/devRafaCoelho/estoque-inteligente/pull/36) |
 | `chore/ei-072-account-cleanup` | EI-072, EI-073, EI-074 | *(execução)* |
 | `docs/ei-075-close-account` | EI-075 | *(execução)* |
 
@@ -383,7 +383,7 @@
 
 ## Perfil e preferências
 
-- [ ] **EI-070. Migrar perfil e troca de senha**
+- [x] **EI-070. Migrar perfil e troca de senha**
   - **Atende:** CA-12, CA-14, CA-17 (RF-07, RN-09, RF-09, RN-08, RF-12, RN-01)
   - **Camada:** api
   - **Depende de:** EI-064
@@ -398,12 +398,12 @@
     1. Dado CPF repetido quando salvo então recebo `409`.
     2. Dado senha atual errada então recebo `400`.
     3. Dado `DELETE /api/users/me` então `upstream` é `legacy`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `ProfileService` e `UsersController` com edição de perfil e troca de senha.
+  - **Resultado:** pass — `profile.service.spec.ts` (3/3) e `account-profile.int.spec.ts` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** A troca de senha também recusa conta excluída com `404`.
+  - **Aprendizado:** —
 
-- [ ] **EI-071. Migrar as preferências**
+- [x] **EI-071. Migrar as preferências**
   - **Atende:** CA-13, CA-17 (RF-08, RN-10, RF-12, RN-01)
   - **Camada:** api
   - **Depende de:** EI-070
@@ -417,10 +417,10 @@
   - **Teste:** `apps/api/test/account-profile.int.spec.ts` (estender) + cenários:
     1. Dado uma inscrição de push e nenhuma preferência quando consulto então recebo os padrões com `pushEnabled: true`.
     2. Dado uma alteração quando consulto de novo então ela persiste.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `PushSubscriptionsReader` e `CompatModule` em `legacy-bridge/compat/`, ligados no `AppModule`.
+  - **Resultado:** pass — `account-profile.int.spec.ts` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** Para uma conta inexistente, as preferências respondem `404` em vez do `500` que o legado dava por violação de chave estrangeira.
+  - **Aprendizado:** —
 
 ## Limpeza e validação
 
