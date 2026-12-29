@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e as seguintes criam a trigger `set_updated_at`, um índice de trigramas nos apelidos e a auditoria de saldo. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
+**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e as seguintes criam a trigger `set_updated_at`, um índice de trigramas nos apelidos, a auditoria de saldo e `idempotency_keys`, e removem `stock_intakes.media_url`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
 
 No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` aplica migrations e seed. O banco de produção adotou a baseline em 2026-12-29 ([spec 004](./specs/004-strangler-fig/spec.md)). Desde então, o container da API aplica as migrations pendentes e o seed ao iniciar, pela conexão direta do Neon ([ADR-0021](./adr/0021-migrations-na-subida-do-container.md)). O legado embutido não altera o schema.
 
@@ -45,6 +45,7 @@ erDiagram
   STOCK_OUTS ||--o{ STOCK_OUT_ITEMS : itens
   PRODUCTS ||--o{ STOCK_MOVEMENTS : movimenta
   PRODUCTS ||--o{ STOCK_BALANCE_AUDITS : audita
+  USERS ||--o{ IDEMPOTENCY_KEYS : repete
   USERS ||--o{ PURCHASES : gasta
   PURCHASES ||--o{ PURCHASE_ITEMS : linhas
   USERS ||--o{ SHOPPING_LISTS : monta
@@ -61,21 +62,25 @@ Enums principais: `product_category`, `stock_unit`, `intake_source` (natural_lan
 
 ### Saldo e auditoria
 
-A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). O módulo `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days`; `catalog` grava as demais colunas. As rotas legadas ainda alteram o saldo até serem migradas.
+A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). O módulo `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days`; `catalog` grava as demais colunas. Nenhuma rota legada altera o saldo.
 
 - **Concorrência:** `PrismaStockLedger` trava os produtos em ordem de id (`FOR NO KEY UPDATE`) e grava com `quantity = quantity + delta`, na mesma transação das movimentações.
-- **Auditoria:** a trigger `trg_products_audit_balance` grava em `stock_balance_audits` toda variação de `products.quantity`, inclusive as do legado. Autor e origem vêm dos parâmetros de transação `estoque.actor_id` e `estoque.audit_origin`; sem eles, `actor_id` fica nulo e `origin` vale `unattributed`.
+- **Auditoria:** a trigger `trg_products_audit_balance` grava em `stock_balance_audits` toda variação de `products.quantity`. Autor e origem vêm dos parâmetros de transação `estoque.actor_id` e `estoque.audit_origin`; sem eles, `actor_id` fica nulo e `origin` vale `unattributed`.
 - **Imutabilidade:** `trg_stock_balance_audits_immutable` recusa `UPDATE` e `DELETE`, exceto a cascata de um produto apagado fisicamente. A consulta é feita direto no banco.
+
+### Idempotência
+
+`idempotency_keys` guarda a resposta de cada confirmação bem-sucedida feita com `Idempotency-Key`. A chave primária é `(user_id, key)`. A reserva usa `INSERT … ON CONFLICT DO NOTHING` na mesma transação da confirmação, então uma requisição concorrente espera e uma falha desfaz a reserva. Cada chave vale 24 h; até 100 vencidas são apagadas a cada nova reserva, pelo índice `idx_idempotency_keys_expires_at`. Como a exclusão de conta só anonimiza o usuário, `AccountDeletionService` apaga as chaves explicitamente.
 
 ### Problemas encontrados no modelo atual
 
 | Problema | Onde | Tratamento planejado |
 |----------|------|----------------------|
-| **Lost update no saldo:** a aplicação calcula a nova quantidade e grava o valor absoluto (`SET quantity = $1`). Duas confirmações simultâneas (dois membros da casa) podem sobrescrever uma à outra | `ProductRepository.setQuantity` e `applyIntake` | Atualização atômica relativa (`quantity = GREATEST(quantity - $1, 0)`) ou `SELECT … FOR UPDATE` no agregado; teste de integração com duas transações concorrentes (Etapa 4). O mecanismo existe em `inventory` desde a [spec 008](./specs/008-dominio-inventory/spec.md) e passa a valer nas confirmações com a spec 011 |
+| **Lost update no saldo:** a aplicação calcula a nova quantidade e grava o valor absoluto (`SET quantity = $1`). Duas confirmações simultâneas (dois membros da casa) podem sobrescrever uma à outra | `ProductRepository.setQuantity` e `applyIntake` | Resolvido na Etapa 4: `PrismaStockLedger` trava os produtos e grava a variação relativa, inclusive nas confirmações ([spec 011](./specs/011-confirmacao-idempotente/spec.md)) |
 | `updated_at` mantido à mão em cada `UPDATE` | Repositórios | Trigger `set_updated_at` criada na spec 003 |
-| `media_url` guardava o caminho da foto do cupom | `stock_intakes.media_url` | Não é mais preenchido desde a Etapa 0; remover coluna (Etapa 4) |
+| `media_url` guardava o caminho da foto do cupom | `stock_intakes.media_url` | Coluna removida na spec 011, num deploy posterior ao que parou de usá-la |
 | Sem histórico de schema | `database.sql` | Prisma Migrate com `0_baseline` criado na spec 003 |
-| Efeitos da confirmação acoplados (estoque + financeiro + lista no mesmo serviço) | `IntakeConfirmService` | Outbox (Etapa 5) |
+| Efeitos da confirmação acoplados (estoque + financeiro + lista no mesmo serviço) | `IntakeConfirmService` (removido) | O gasto passa pela porta transitória `PurchaseRecorder` desde a spec 011; outbox na Etapa 5 |
 
 ## Estado alvo
 
@@ -94,7 +99,7 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 | Estrutura | Para quê | Etapa |
 |-----------|----------|-------|
 | Trigger `set_updated_at()` | `updated_at` automático em todas as tabelas que têm a coluna (criada) | 2 |
-| `idempotency_keys` (`key`, `user_id`, `request_hash`, `response`, `created_at`) | Repetir a resposta de `confirm` para a mesma `Idempotency-Key`; expira em 24 h | 4 |
+| `idempotency_keys` (`user_id`, `key`, `request_hash`, `status_code`, `response`, `created_at`, `expires_at`) | Repetir a resposta de `confirm` para a mesma `Idempotency-Key`; expira em 24 h (criada) | 4 |
 | `stock_balance_audits` e trigger de auditoria em `products.quantity` | Registro imutável de quem alterou o saldo e quando (criada) | 4 |
 | `outbox_events` (`id`, `type`, `payload`, `occurred_at`, `processed_at`, `attempts`) | Eventos gravados na mesma transação da escrita | 5 |
 | `processed_events` (`event_id`, `consumer`) | Consumidor idempotente: não processa o mesmo evento duas vezes | 5 |
@@ -104,8 +109,8 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 
 | Operação | Estratégia |
 |----------|------------|
-| Confirmar entrada/baixa | Uma transação: itens → movimentações → saldo → outbox. Saldo com atualização atômica relativa |
-| Confirmar duas vezes o mesmo rascunho | `Idempotency-Key` + transição de estado `draft → confirmed` condicionada (`WHERE status = 'draft'`) |
+| Confirmar entrada/baixa | Uma transação, com locks na ordem chave → rascunho → nomes do catálogo → produtos por id. Saldo com atualização atômica relativa; outbox a partir da Etapa 5 |
+| Confirmar duas vezes o mesmo rascunho | Lock do rascunho + `Idempotency-Key` + transição de estado `draft → confirmed` condicionada (`WHERE status = 'draft'`) |
 | Editar o mesmo produto em dois aparelhos | Versão otimista (`version` incrementada; `409 Conflict` em divergência) se o problema aparecer |
 | Nível de isolamento | `READ COMMITTED` (padrão); exceções documentadas no design da spec |
 
