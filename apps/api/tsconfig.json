@@ -7,5 +7,5 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
   },
-  "include": ["src", "test", "*.ts"]
+  "include": ["src", "prisma", "test", "*.ts"]
 }

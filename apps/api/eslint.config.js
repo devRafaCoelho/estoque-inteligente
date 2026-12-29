@@ -1,7 +1,7 @@
 import config from '@estoque/config/eslint';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 
-export default defineConfig(config, {
+export default defineConfig(globalIgnores(['src/generated/']), config, {
   files: ['src/**/*.ts'],
   ignores: ['src/shared/config/**'],
   rules: {

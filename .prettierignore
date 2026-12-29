@@ -9,3 +9,6 @@ AGENTS.md
 
 # Gerado pelo pnpm
 pnpm-lock.yaml
+
+# Cliente gerado pelo Prisma
+apps/api/src/generated/

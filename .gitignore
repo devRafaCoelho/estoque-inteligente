@@ -23,3 +23,6 @@ uploads/
 /estoque-inteligente-client/
 /estoque-inteligente-service-api/
 /estoque-inteligente-lading-page/
+
+# Cliente gerado pelo Prisma
+apps/api/src/generated/
