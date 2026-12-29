@@ -1,9 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { TokenIssuer } from './token-issuer.js';
 
+@Global()
 @Module({
   imports: [
     JwtModule.registerAsync({
@@ -15,6 +17,7 @@ import { JwtAuthGuard } from './jwt-auth.guard.js';
       }),
     }),
   ],
-  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }, TokenIssuer],
+  exports: [TokenIssuer],
 })
 export class AuthModule {}

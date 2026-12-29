@@ -1,6 +1,6 @@
 # 005 — Módulo de conta
 
-**Status:** aprovada
+**Status:** em execução
 **Contexto (módulo):** conta
 **Etapa:** [3](../../05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0003](../../adr/0003-monorepo-com-contratos-compartilhados.md), [ADR-0005](../../adr/0005-estilo-arquitetural-por-modulo.md), [ADR-0018](../../adr/0018-email-adiado-ate-dominio-proprio.md), [ADR-0019](../../adr/0019-validacao-zod-nativa-do-nest.md), [ADR-0020](../../adr/0020-erros-rfc-9457-compativeis-com-web-legado.md), [ADR-0022](../../adr/0022-efeitos-entre-contextos-antes-do-outbox.md)

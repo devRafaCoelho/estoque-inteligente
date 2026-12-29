@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e `pnpm dev`) e produção pessoal
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -32,7 +32,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-053-account-foundation` | EI-053, EI-054, EI-055, EI-056, EI-057 | *(execução)* |
+| `feat/ei-053-account-foundation` | EI-053, EI-054, EI-055, EI-056, EI-057 | [#30](https://github.com/devRafaCoelho/estoque-inteligente/pull/30) |
 | `feat/ei-058-account-persistence` | EI-058, EI-059, EI-060 | *(execução)* |
 | `chore/ei-061-prepare-route-migration` | EI-061, EI-062 | *(execução)* |
 | `feat/ei-063-auth-routes` | EI-063, EI-064, EI-065 | *(execução)* |
@@ -46,7 +46,7 @@
 
 ## Fundação
 
-- [ ] **EI-053. Definir os contratos do módulo de conta**
+- [x] **EI-053. Definir os contratos do módulo de conta**
   - **Atende:** CA-02, CA-05, CA-12, CA-13, CA-17 (RF-01, RN-01, RN-02, RF-03, RNF-02, RF-07, RN-09, RF-08, RN-10, RF-12)
   - **Camada:** contracts
   - **Depende de:** —
@@ -61,12 +61,12 @@
     1. Dado os corpos montados por `authForm.js` e `accountForm.js` quando validados então passam.
     2. Dado senha curta, cadastro sem nome ou `PATCH` vazio quando validados então falham.
     3. Dado uma conta com `passwordHash` quando a resposta é serializada então o campo some.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `packages/contracts/src/account.ts` com os 13 contratos e `common.ts` com auxiliares reutilizáveis.
+  - **Resultado:** pass — `vitest run src/account.spec.ts` (20/20). Gate: `pnpm verify` passou.
+  - **Achados:** O e-mail usa uma expressão mais permissiva que `z.email()`, para não recusar endereços aceitos pelo Joi.
+  - **Aprendizado:** —
 
-- [ ] **EI-054. Ler a configuração de conta e proteger os logs**
+- [x] **EI-054. Ler a configuração de conta e proteger os logs**
   - **Atende:** CA-03, CA-08, CA-15, CA-19 (RF-02, RN-03, RF-04, RNF-04, RF-10, RN-11, RNF-03, RNF-02)
   - **Camada:** api
   - **Depende de:** —
@@ -80,12 +80,12 @@
   - **Teste:** `apps/api/src/shared/config/config.spec.ts` e `logging/logging.spec.ts` (estender) + cenários:
     1. Dado nenhuma variável nova quando a configuração é lida então valem os padrões.
     2. Dado um log com `idToken` quando gravado então o valor não aparece.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Cinco variáveis opcionais em `config.ts` e quatro campos a mais removidos pelo logger.
+  - **Resultado:** pass — `vitest run src/shared/config src/shared/logging` passou. Gate: `pnpm verify` passou.
+  - **Achados:** `APPLE_TEAM_ID` e `APPLE_KEY_ID` saíram do `.env.example`, porque não eram usados.
+  - **Aprendizado:** —
 
-- [ ] **EI-055. Criar o contexto de transação compartilhado**
+- [x] **EI-055. Criar o contexto de transação compartilhado**
   - **Atende:** CA-01, CA-11 (RF-01, RN-02, RF-06, RN-07, RN-08)
   - **Camada:** api
   - **Depende de:** —
@@ -99,12 +99,12 @@
   - **Teste:** `apps/api/src/shared/database/transaction-runner.int.spec.ts` (criar) + cenários:
     1. Dado duas escritas quando a segunda falha então a primeira é desfeita.
     2. Dado duas transações em paralelo quando rodam então uma não enxerga o contexto da outra.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `TransactionRunner` com `AsyncLocalStorage` e `isUniqueViolation`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts transaction-runner` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** Os prazos da transação subiram para 10 s de espera e 15 s de duração, por causa do Neon acordando e da CPU do Render Free.
+  - **Aprendizado:** —
 
-- [ ] **EI-056. Emitir JWT compatível com o legado**
+- [x] **EI-056. Emitir JWT compatível com o legado**
   - **Atende:** CA-03 (RF-02, RN-03)
   - **Camada:** api
   - **Depende de:** EI-054
@@ -117,12 +117,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/shared/auth/token-issuer.spec.ts` (criar) + cenários:
     1. Dado um token emitido quando verificado pelo código do legado então traz o mesmo `sub` e expira no prazo configurado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `TokenIssuer` exportado globalmente pelo `AuthModule`.
+  - **Resultado:** pass — `vitest run src/shared/auth/token-issuer.spec.ts` (2/2), com o `verifyToken` real do legado. Gate: `pnpm verify` passou.
+  - **Achados:** Uma validade inválida em `JWT_EXPIRATION` interrompe a subida.
+  - **Aprendizado:** —
 
-- [ ] **EI-057. Criar a interface de e-mail com prévia**
+- [x] **EI-057. Criar a interface de e-mail com prévia**
   - **Atende:** CA-15, CA-19 (RF-10, RN-11, RNF-03, RNF-02)
   - **Camada:** api
   - **Depende de:** EI-054
@@ -137,10 +137,10 @@
     1. Dado `development` quando envio então um arquivo de prévia é criado.
     2. Dado `production` quando envio então o log tem só o tipo da mensagem.
     3. Dado um remetente que falha quando uso o envio seguro então não há exceção.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `EmailSender`, `PreviewEmailSender`, `SafeEmail` e `InMemoryEmailSender` em `apps/api/test/`.
+  - **Resultado:** pass — `vitest run src/shared/email/email.spec.ts` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** Em `test`, como em produção, a prévia não grava arquivo. Onde havia SMTP configurado localmente, os e-mails migrados passam a virar prévia, como prevê o ADR-0018.
+  - **Aprendizado:** Só `EmailSender` é uma interface, porque é o único ponto que vai mudar quando houver envio real. `SafeEmail` e os serviços que o usam são classes concretas, sem portas e adapters para cada camada.
 
 ## Persistência
 

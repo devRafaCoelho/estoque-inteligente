@@ -7,6 +7,13 @@ export interface AppConfig {
   port: number;
   databaseUrl: string;
   jwtSecret: string;
+  /** Validade da sessão no formato do jsonwebtoken (ex.: `7d`). */
+  jwtExpiration: string;
+  /** URL pública do web, sem barra final. */
+  appUrl: string;
+  googleClientId: string | null;
+  appleClientId: string | null;
+  emailPreviewDir: string;
   corsOrigins: string[];
   logLevel: LogLevel;
 }
@@ -35,6 +42,15 @@ const EnvSchema = z.object({
     .default(3001),
   DATABASE_URL: z.string().refine(isPostgresUrl),
   JWT_SECRET: z.string().min(1),
+  JWT_EXPIRATION: z.string().min(1).default('7d'),
+  APP_URL: z
+    .string()
+    .refine((value) => URL.canParse(value))
+    .default('http://localhost:5173')
+    .transform((value) => value.replace(/\/+$/, '')),
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  APPLE_CLIENT_ID: z.string().default(''),
+  EMAIL_PREVIEW_DIR: z.string().min(1).default('tmp/email-previews'),
   CORS_ORIGIN: z
     .string()
     .default('http://localhost:5173')
@@ -72,6 +88,11 @@ export function parseConfig(
     port: env.PORT,
     databaseUrl: env.DATABASE_URL,
     jwtSecret: env.JWT_SECRET,
+    jwtExpiration: env.JWT_EXPIRATION,
+    appUrl: env.APP_URL,
+    googleClientId: env.GOOGLE_CLIENT_ID || null,
+    appleClientId: env.APPLE_CLIENT_ID || null,
+    emailPreviewDir: env.EMAIL_PREVIEW_DIR,
     corsOrigins: env.CORS_ORIGIN,
     logLevel: env.LOG_LEVEL,
   });

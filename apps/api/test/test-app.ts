@@ -52,6 +52,30 @@ export function legacyToken(secret = 'test-secret'): string {
   );
 }
 
+/** Verifica um token com o código real da API legada. */
+export function legacyVerify(token: string): Record<string, unknown> {
+  const output = execFileSync(
+    process.execPath,
+    [
+      '-e',
+      'process.stdout.write(JSON.stringify(require(process.argv[1]).verifyToken(process.argv[2])))',
+      LEGACY_SIGNER,
+      token,
+    ],
+    {
+      cwd: path.dirname(LEGACY_SIGNER),
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        NODE_ENV: 'test',
+        DATABASE_URL: 'postgresql://localhost/test',
+        JWT_SECRET: 'test-secret',
+      },
+    },
+  );
+  return JSON.parse(output) as Record<string, unknown>;
+}
+
 export interface TestApp {
   app: INestApplication;
   url: string;
