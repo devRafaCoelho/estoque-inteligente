@@ -1,4 +1,4 @@
-undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -129,7 +129,7 @@ undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 00
 
 ## Persistência e catálogo
 
-- [ ] **EI-111. Persistir entradas no Postgres**
+- [x] **EI-111. Persistir entradas no Postgres**
   - **Atende:** CA-09, CA-12, CA-13, CA-14, CA-17 (RF-04, RN-02, RF-07, RN-03, RF-08, RN-04, RN-11, RF-09, RNF-05, RNF-06)
   - **Camada:** api
   - **Depende de:** EI-109
@@ -145,10 +145,10 @@ undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 00
     2. Dado uma edição e um cancelamento simultâneos então o lock os serializa.
     3. Dado 2 ou 50 itens então gravar e listar usam o mesmo número de consultas.
     4. Dado um rascunho no formato legado então ele é lido e suas chaves de `raw_payload` sobrevivem à edição.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `IntakeRepository` e `PrismaIntakeRepository`, com gravação em lote, lock e paginação por cursor.
+  - **Resultado:** pass — `vitest run prisma-intake-repository` (6/6). Gate: `pnpm verify` passou.
+  - **Achados:** O cursor preserva os microssegundos de `updated_at`, que o trigger preenche com `NOW()`. Ele é codificado no adapter, porque `application/` não importa `shared/`.
+  - **Aprendizado:** O caso de uso só conhece `IntakeRepository`. Um único `INSERT ... jsonb_to_recordset` grava todos os itens, e a contagem roda só sobre a página, então o número de consultas não cresce com os itens.
 
 - [ ] **EI-112. Ligar o estoque ao catálogo e casar itens em lote**
   - **Atende:** CA-11, CA-13, CA-17 (RF-06, RN-04, RN-10, RF-08, RN-11, RNF-05, RNF-06)

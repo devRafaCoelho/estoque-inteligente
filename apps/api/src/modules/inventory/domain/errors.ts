@@ -99,6 +99,12 @@ export class UnlinkedItemError extends InventoryError {
   }
 }
 
+export class InvalidCursorError extends InventoryError {
+  constructor() {
+    super('Cursor inválido');
+  }
+}
+
 export class InvalidItemCountError extends InventoryError {
   constructor(readonly max: number) {
     super(`Um rascunho deve ter de 1 a ${max} itens`);
