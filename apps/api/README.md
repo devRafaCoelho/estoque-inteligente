@@ -2,7 +2,7 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** em produção, com a base transversal pronta e sem módulos de negócio. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, com a base transversal e o módulo `account`. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
@@ -23,21 +23,24 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 
 ## Organização
 
-| Pasta                   | Responsabilidade                                        |
-| ----------------------- | ------------------------------------------------------- |
-| `src/startup`           | Migrations na subida do container e desligamento        |
-| `src/server.ts`         | Servidor HTTP único, com log e despachante              |
-| `src/legacy-bridge`     | Único acesso ao legado e escolha de quem atende         |
-| `src/shared/config`     | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
-| `src/shared/database`   | `PrismaService` e seed dos catálogos                    |
-| `src/shared/logging`    | Logs pino e `X-Request-Id`                              |
-| `src/shared/errors`     | Filtro RFC 9457 e `DomainErrorRegistry`                 |
-| `src/shared/validation` | Validação global com os contratos                       |
-| `src/shared/auth`       | Guard JWT global, `@Public()` e `@CurrentUser()`        |
-| `src/shared/health`     | `GET /health`                                           |
-| `src/shared/openapi`    | Swagger e `@ContractResponse()`                         |
-| `prisma`                | Schema, migrations e entrada do seed                    |
-| `test`                  | Apoio e rotas usadas só nos testes                      |
+| Pasta                      | Responsabilidade                                        |
+| -------------------------- | ------------------------------------------------------- |
+| `src/startup`              | Migrations na subida do container e desligamento        |
+| `src/server.ts`            | Servidor HTTP único, com log e despachante              |
+| `src/legacy-bridge`        | Único acesso ao legado e escolha de quem atende         |
+| `src/legacy-bridge/compat` | Implementações transitórias de contextos legados        |
+| `src/modules`              | Módulos de negócio em camadas                           |
+| `src/shared/config`        | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
+| `src/shared/database`      | `PrismaService`, `TransactionRunner` e seed             |
+| `src/shared/logging`       | Logs pino e `X-Request-Id`                              |
+| `src/shared/errors`        | Filtro RFC 9457 e `DomainErrorRegistry`                 |
+| `src/shared/validation`    | Validação global com os contratos                       |
+| `src/shared/auth`          | Guard JWT, `@Public()`, `@CurrentUser()`, `TokenIssuer` |
+| `src/shared/email`         | Envio de e-mail (`SafeEmail`), hoje só prévia           |
+| `src/shared/health`        | `GET /health`                                           |
+| `src/shared/openapi`       | Swagger e `@ContractResponse()`                         |
+| `prisma`                   | Schema, migrations e entrada do seed                    |
+| `test`                     | Apoio e rotas usadas só nos testes                      |
 
 Toda rota exige token (documente com `@ApiBearerAuth()`), a menos que tenha `@Public()`. Use `@Body({ schema })` na entrada e `@ContractResponse(schema)` na saída. Para respostas em lista, passe o schema do item.
 

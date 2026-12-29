@@ -93,7 +93,7 @@ Monolito modular: um deploy, fronteiras fortes entre módulos. O estilo de cada 
 | `notifications` | Notificações | **Hexagonal (saída)** | Vários canais: in-app, Web Push, FCM, e-mail |
 | `assistant` | Assistente | Hexagonal (porta de LLM) | Provedor de IA trocável; ferramentas chamam casos de uso de outros módulos |
 
-Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md).
+Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md). A [spec 005](./specs/005-modulo-account/spec.md) trouxe o primeiro módulo de negócio (`account`), a emissão de token, o contexto de transação (`TransactionRunner`) e o envio de e-mail em modo de prévia.
 
 ### Estrutura de pastas
 
@@ -161,6 +161,7 @@ sequenceDiagram
 - O evento é gravado **na mesma transação** da escrita (outbox), então não se perde.
 - Consumidores são **idempotentes** (tabela de eventos processados por consumidor).
 - O worker roda dentro da API (polling curto + disparo após commit). Fila externa só se o volume exigir.
+- Enquanto o outbox não existe, e nos efeitos que precisam ser atômicos, o módulo chamador declara uma interface estreita e participa da mesma transação ([ADR-0022](./adr/0022-efeitos-entre-contextos-antes-do-outbox.md)).
 
 ### Convenções da API
 
@@ -182,7 +183,7 @@ sequenceDiagram
 
 Durante as Etapas 2 a 6, a API Nest é a **única porta de entrada**. Rotas já migradas são atendidas pelo Nest; as demais caem no Express legado montado como fallback **no mesmo processo** (um deploy só, cabe no Render free). Os dois usam o mesmo banco. Detalhes e riscos no [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md).
 
-Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
+Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Em `legacy-bridge/compat/` ficam as implementações transitórias de contextos ainda não migrados. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
 
 ## Contratos (`packages/contracts`)
 
