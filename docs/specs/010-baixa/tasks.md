@@ -28,7 +28,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-130-stock-out-foundation` | EI-130, EI-131, EI-132 | [#67](https://github.com/devRafaCoelho/estoque-inteligente/pull/67) |
-| `feat/ei-133-stock-out-draft-routes` | EI-133, EI-134, EI-135 | *(execução)* |
+| `feat/ei-133-stock-out-draft-routes` | EI-133, EI-134, EI-135 | [#68](https://github.com/devRafaCoelho/estoque-inteligente/pull/68) |
 | `feat/ei-136-quick-stock-out` | EI-136, EI-137 | *(execução)* |
 | `docs/ei-138-close-stock-out` | EI-138, EI-139 | *(execução)* |
 
@@ -98,7 +98,7 @@
 
 ## Rascunhos
 
-- [ ] **EI-133. Implementar os casos de uso de rascunho de baixa**
+- [x] **EI-133. Implementar os casos de uso de rascunho de baixa**
   - **Atende:** CA-01, CA-02, CA-04, CA-06, CA-07, CA-08, CA-13 (RF-01, RF-02, RF-04, RF-05, RF-06, RN-02, RN-03, RN-04, RN-05, RN-06)
   - **Camada:** api
   - **Depende de:** EI-132
@@ -113,12 +113,12 @@
     1. Dado saldo 2 e texto pedindo 3 então o item traz `exceeds_stock`.
     2. Dado nenhum produto encontrado então o caso de uso falha sem criar rascunho.
     3. Dado quantidade omitida então vale a sugestão ou 1.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Sete casos de uso de rascunho de baixa, `StockOutDrafter` e o log `inventory.stock_out_drafted`.
+  - **Resultado:** pass — `vitest run stock-out-drafts` (4/4). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Os casos de uso dependem só da porta `TextParser`. O mesmo contrato atende entrada e baixa, e o leitor de reserva pode substituir o da IA sem que o caso de uso perceba.
 
-- [ ] **EI-134. Ligar o assistente aos rascunhos de baixa**
+- [x] **EI-134. Ligar o assistente aos rascunhos de baixa**
   - **Atende:** CA-05 (RF-03)
   - **Camada:** api
   - **Depende de:** EI-130, EI-133
@@ -132,12 +132,12 @@
   - **Teste:** `apps/api/test/stock-out-chat.int.spec.ts` (criar) + cenários:
     1. Dado uma mensagem de baixa no chat então o rascunho nasce com origem `chat`.
     2. Dado um produto desconhecido então o assistente recebe a mensagem de negócio.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Ponte ampliada com `proposeStockOutFromChat`; o assistente cria rascunhos com origem `chat`.
+  - **Resultado:** pass — `vitest run stock-out-chat` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-135. Migrar as rotas de rascunho de baixa**
+- [x] **EI-135. Migrar as rotas de rascunho de baixa**
   - **Atende:** CA-01, CA-02, CA-03, CA-04, CA-06, CA-07, CA-08, CA-13, CA-14 (RF-09, RN-01, RN-07)
   - **Camada:** api
   - **Depende de:** EI-134
@@ -152,10 +152,10 @@
     1. Dado a cota gasta em entradas então a leitura de baixa recebe `429`.
     2. Dado `availableQty` 100 enviado pelo cliente então vale o saldo real.
     3. Dado 2 e 50 produtos então montar o rascunho faz o mesmo número de consultas e os logs não trazem nomes.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Sete rotas de rascunho em `StockOutsController`; `StockOutService` e `ProductMatcherService` removidos do legado.
+  - **Resultado:** pass — `vitest run stock-outs` (7/7). Gate: `pnpm verify` passou.
+  - **Achados:** A única baixa em produção passou pelo repositório, pelo mapper e pelo contrato antes da troca.
+  - **Aprendizado:** —
 
 ## Atalhos
 

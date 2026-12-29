@@ -1,3 +1,22 @@
+import { CancelStockOut } from '../src/modules/inventory/application/use-cases/cancel-stock-out.js';
+import { ClearStockOutDrafts } from '../src/modules/inventory/application/use-cases/clear-stock-out-drafts.js';
+import { CreateStockOutDraft } from '../src/modules/inventory/application/use-cases/create-stock-out-draft.js';
+import { GetStockOut } from '../src/modules/inventory/application/use-cases/get-stock-out.js';
+import { ListStockOuts } from '../src/modules/inventory/application/use-cases/list-stock-outs.js';
+import { UpdateStockOut } from '../src/modules/inventory/application/use-cases/update-stock-out.js';
+import { StockOutDrafter } from '../src/modules/inventory/application/stock-out-drafts.js';
+import {
+  StockOut,
+  type StockOutState,
+} from '../src/modules/inventory/domain/stock-out.js';
+import type {
+  StockOutPage,
+  StockOutRepository,
+} from '../src/modules/inventory/application/ports/stock-out-repository.js';
+import type {
+  ParseIntent,
+  TextParser,
+} from '../src/modules/inventory/application/ports/text-parser.js';
 import { randomUUID } from 'node:crypto';
 import type { DraftStatus } from '../src/modules/inventory/domain/draft-status.js';
 import {
@@ -106,8 +125,12 @@ export class InMemoryStockLedger implements StockLedger {
 
   constructor(private readonly clock: Clock) {}
 
-  add(owner: InventoryScope, quantity: number, unit: StockUnit = 'un'): string {
-    const id = randomUUID();
+  add(
+    owner: InventoryScope,
+    quantity: number,
+    unit: StockUnit = 'un',
+    id: string = randomUUID(),
+  ): string {
     this.state.products.set(id, {
       owner,
       balance: StockBalance.of(id, Quantity.of(quantity, unit)),
@@ -360,6 +383,9 @@ export class RecordingLogger implements InventoryLogger {
   nfCollected(f: object) {
     this.record('nfCollected', f);
   }
+  stockOutDrafted(f: object) {
+    this.record('stockOutDrafted', f);
+  }
   nfLogFailed(f: object) {
     this.record('nfLogFailed', f);
   }
@@ -463,4 +489,108 @@ export function nfFakes() {
   };
   const parseNf = new ParseNfQr(registry, attempts, f.drafter, f.logger);
   return { ...f, attempts, behavior, seen, parseNf };
+}
+
+export class InMemoryStockOutRepository implements StockOutRepository {
+  readonly rows = new Map<string, StockOutState>();
+
+  async create(stockOut: StockOut) {
+    this.rows.set(stockOut.id, stockOut.snapshot());
+  }
+
+  async find(userId: string, id: string) {
+    const row = this.rows.get(id);
+    return row?.userId === userId ? StockOut.restore(row) : null;
+  }
+
+  lock(userId: string, id: string) {
+    return this.find(userId, id);
+  }
+
+  async save(stockOut: StockOut) {
+    this.rows.set(stockOut.id, stockOut.snapshot());
+    return stockOut;
+  }
+
+  async cancelDrafts(userId: string) {
+    const drafts = [...this.rows.values()].filter(
+      (r) => r.userId === userId && r.status === 'draft',
+    );
+    for (const r of drafts) this.rows.set(r.id, { ...r, status: 'cancelled' });
+    return drafts.length;
+  }
+
+  async list(
+    userId: string,
+    query: { status: DraftStatus; limit: number },
+  ): Promise<StockOutPage> {
+    return {
+      stockOuts: [...this.rows.values()]
+        .filter((r) => r.userId === userId && r.status === query.status)
+        .slice(0, query.limit)
+        .map((r) => ({ ...r, itemCount: r.items.length })),
+      nextCursor: null,
+    };
+  }
+}
+
+export function textParserOf(items: [string, number][]) {
+  const intents: ParseIntent[] = [];
+  const parser: TextParser & { intents: ParseIntent[] } = {
+    intents,
+    aiConfigured: true,
+    parse: async (_text, action) => {
+      intents.push(action);
+      return {
+        action,
+        parser: 'gemini',
+        items: items.map(([name, quantity]) => ({
+          name,
+          quantity,
+          unit: 'un',
+          category: 'other',
+          unitPrice: null,
+          confidence: 0.9,
+        })),
+      };
+    },
+  };
+  return parser;
+}
+
+export function stockOutFakes() {
+  const f = inventoryFakes();
+  const { uow, ledger, clock, estimates } = f;
+  const stockOuts = new InMemoryStockOutRepository();
+  const catalog = new InMemoryCatalog();
+  const logger = new RecordingLogger();
+  const stockOutDrafter = new StockOutDrafter(uow, stockOuts, clock, logger);
+  return {
+    ...f,
+    stockOuts,
+    catalog,
+    logger,
+    stockOutDrafter,
+    product: (
+      name: string,
+      quantity: number,
+      unit: StockUnit = 'un',
+      owner: InventoryScope = f.scope,
+    ) => ledger.add(owner, quantity, unit, catalog.add(owner, name, unit).id),
+    usual: (productId: string, quantity: number) =>
+      void ledger.saveConsumptionStats(f.scope, [
+        { productId, avgWeeklyUsage: quantity, consumptionCycleDays: 7 },
+      ]),
+    createDraft: new CreateStockOutDraft(
+      catalog,
+      ledger,
+      estimates,
+      stockOutDrafter,
+    ),
+    listOuts: new ListStockOuts(stockOuts),
+    getOut: new GetStockOut(stockOuts),
+    updateOut: new UpdateStockOut(uow, stockOuts, ledger, clock),
+    cancelOut: new CancelStockOut(uow, stockOuts, clock),
+    clearOuts: new ClearStockOutDrafts(stockOuts, clock),
+  };
 }

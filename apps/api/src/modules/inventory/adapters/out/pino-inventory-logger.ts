@@ -33,6 +33,13 @@ export class PinoInventoryLogger implements InventoryLogger {
     else this.logger.warn(entry, entry.event);
   }
 
+  stockOutDrafted(fields: Event<'stockOutDrafted'>) {
+    this.logger.info(
+      { event: 'inventory.stock_out_drafted', ...fields },
+      'inventory.stock_out_drafted',
+    );
+  }
+
   nfLogFailed(fields: Event<'nfLogFailed'>) {
     this.logger.warn(
       { event: 'inventory.nf_log_failed', ...fields },

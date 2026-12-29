@@ -1,5 +1,8 @@
 import type { RequestListener } from 'node:http';
-import type { LegacyIntakeDrafts } from './intake-drafts.js';
+import type {
+  LegacyIntakeDrafts,
+  LegacyStockOutDrafts,
+} from './intake-drafts.js';
 import type { AppLogger } from '../shared/logging/logger.js';
 
 export interface LegacyApp {
@@ -9,6 +12,7 @@ export interface LegacyApp {
   close(): Promise<void>;
   /** Liga o assistente legado aos rascunhos de `inventory` (ADR-0025). */
   useIntakeDrafts?(drafts: LegacyIntakeDrafts): void;
+  useStockOutDrafts?(drafts: LegacyStockOutDrafts): void;
 }
 
 let stockAlerts: ((userId: string) => Promise<void>) | undefined;
@@ -31,9 +35,11 @@ export async function loadLegacyApp(): Promise<LegacyApp> {
     handle: legacy.app,
     warmUp: () => legacy.warmUp(),
     useIntakeDrafts: (drafts) => legacy.useIntakeDrafts(drafts),
+    useStockOutDrafts: (drafts) => legacy.useStockOutDrafts(drafts),
     close: () => {
       stockAlerts = undefined;
       legacy.useIntakeDrafts(null);
+      legacy.useStockOutDrafts(null);
       return (closing ??= legacy.close());
     },
   };
