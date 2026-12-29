@@ -1,0 +1,27 @@
+---
+description: Pacote de contratos compartilhados (schemas Zod entre API e web)
+globs: packages/contracts/**
+alwaysApply: false
+---
+
+# Contratos (`packages/contracts`)
+
+Referência: ADR-0003.
+
+- Um arquivo por contexto (`intake.ts`, `product.ts`, `shopping-list.ts`…); exportar o schema e o tipo inferido juntos.
+- Sem dependência de Nest, React ou Prisma: só Zod.
+- Nomes: `<Recurso><Uso>Schema` e tipo `<Recurso><Uso>`.
+
+```typescript
+export const IntakeItemSchema = z.object({
+  productId: z.uuid().nullable(),
+  name: z.string().min(1),
+  quantity: z.number().positive(),
+  unit: StockUnitSchema,
+});
+export type IntakeItem = z.infer<typeof IntakeItemSchema>;
+```
+
+- Campos JSON em `camelCase`, como o legado já responde.
+- Mudança que quebra contrato (remover campo, mudar tipo, tornar obrigatório) exige ADR e nova versão de rota; adicionar campo opcional não quebra.
+- Todo schema usado em resposta tem teste de contrato na API.

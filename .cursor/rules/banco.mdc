@@ -1,0 +1,28 @@
+---
+description: Banco de dados — Prisma, migrations, nomes, transações, concorrência e índices
+globs: apps/api/prisma/**,apps/api/src/**/*.repository.ts,apps/api/src/**/persistence/**,**/*.sql
+alwaysApply: false
+---
+
+# Banco de dados
+
+Referência: `docs/03-banco-de-dados.md` e ADR-0008.
+
+- **Schema só por migration** (`prisma migrate dev --name <acao_em_ingles>`); nunca alterar o banco à mão nem editar migration já aplicada.
+- **Expand/contract** enquanto o legado usar o banco: adicionar antes de remover; remoção em migration separada, depois que nada mais usa.
+- **Nomes:** `snake_case` no banco, tabelas no plural; modelos Prisma com `@@map`/`@map`.
+- **Transação** em toda escrita que toca mais de uma tabela; outbox na mesma transação da escrita (ADR-0010).
+- **Saldo de estoque:** atualização atômica relativa, nunca ler → calcular → gravar valor absoluto.
+
+```sql
+-- ❌ lost update: valor calculado na aplicação
+UPDATE products SET quantity = $1 WHERE id = $2;
+
+-- ✅ atômico no banco
+UPDATE products SET quantity = GREATEST(quantity - $1, 0) WHERE id = $2;
+```
+
+- **SQL direto** (`$queryRaw` com template tipado, nunca concatenação) só para `pg_trgm`, agregações e atualizações atômicas.
+- **N+1:** ao listar com relações, usar `include`/`select` ou uma consulta agregada; não consultar dentro de loop.
+- **Índice novo** justificado no `design.md` pela consulta que atende.
+- Testes de integração rodam contra Postgres em container, nunca contra o Neon.

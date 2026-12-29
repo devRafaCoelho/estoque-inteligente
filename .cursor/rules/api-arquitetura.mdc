@@ -1,0 +1,39 @@
+---
+description: Estrutura de módulos e regras de dependência da API NestJS (monolito modular, camadas, hexagonal)
+globs: apps/api/**
+alwaysApply: false
+---
+
+# API — arquitetura
+
+Referência: `docs/02-arquitetura.md` e ADR-0004, ADR-0005, ADR-0010.
+
+## Estilo por módulo
+
+| Módulo | Estilo |
+|--------|--------|
+| `account`, `household`, `catalog`, `shopping` | Camadas: controller → service → repository |
+| `inventory`, `notifications`, `assistant` | Hexagonal: `domain/`, `application/{ports,use-cases}/`, `adapters/{in,out}/` |
+| `dashboard`, leitura de `finance` | Consultas dedicadas (CQRS), sem domínio |
+
+## Dependências (verificadas pelo dependency-cruiser)
+
+- `domain/` não importa Nest, Prisma, Zod nem nada fora de `domain/`.
+- `application/` importa só `domain/` e `ports/`; casos de uso recebem portas por injeção.
+- Só `adapters/` (e repositórios dos módulos em camadas) importam Prisma, SDKs e HTTP.
+- Módulo não importa repositório nem domínio de outro módulo: usar o serviço exportado pelo `*.module.ts` dele ou um evento de domínio.
+- `shared/` não importa nenhum módulo.
+
+```typescript
+// ❌ inventory importando o repositório do finance
+import { PurchaseRepository } from '../finance/purchase.repository';
+
+// ✅ inventory publica evento; finance consome
+await this.outbox.add(tx, new IntakeConfirmed({ intakeId, householdId }));
+```
+
+## Regras de domínio
+
+- Invariantes vivem no agregado, não no controller nem no service (ex.: `intake.confirm()` lança erro se não estiver em `draft`).
+- Value objects imutáveis (`Quantity`, `Money`); nada de `number` solto para quantidade com unidade.
+- Erros de domínio são classes próprias (`IntakeAlreadyConfirmedError`), traduzidas para HTTP no filtro global.

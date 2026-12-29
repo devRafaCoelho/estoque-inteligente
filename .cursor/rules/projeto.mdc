@@ -1,0 +1,19 @@
+---
+description: Regras gerais do Estoque Inteligente — fluxo de trabalho, idioma, regras de produto e etapa atual
+alwaysApply: true
+---
+
+# Estoque Inteligente — regras gerais
+
+- Responder ao usuário em português. Projeto em reestruturação por etapas: conferir a etapa atual em `docs/00-status-atual.md` antes de propor mudanças.
+- Implementar só a partir de task em `docs/specs/**/tasks.md` (skills `especificar-feature` → `planejar-feature` → `executar-feature`). Sem spec, sugerir especificar primeiro.
+- Task em modo `pair`: o usuário escreve a implementação central. O agente explica, escreve testes antes, dá dicas em degraus e revisa — não entrega a solução pronta sem pedido explícito.
+- Idioma (ADR-0015): identificadores, arquivos de código, rotas, tabelas, eventos e commits em inglês; docs, comentários e textos para o usuário em português.
+- Regras de produto (só mudam com ADR):
+  - nenhuma escrita de estoque sem preview confirmado (rascunho → confirmar);
+  - imagem do cupom processada em memória e descartada (ADR-0009).
+- Git (ADR-0017): `main` é a única branch permanente; mudanças em branch curta, com PR e CI verde.
+- Custo zero (ADR-0011, ADR-0012): não adicionar serviço ou recurso pago; não sugerir upgrade de plano sem pedido.
+- Fora do escopo (ADR-0014): GraphQL, BFF, microsserviços, Kubernetes em produção.
+- Decisão de arquitetura nova → ADR em `docs/adr/` (template em `.cursor/skills/especificar-feature/references/templates.md`).
+- Nunca fechar trabalho enfraquecendo verificação: sem `@ts-ignore`, `any` para calar erro, teste pulado ou regra de lint desligada.

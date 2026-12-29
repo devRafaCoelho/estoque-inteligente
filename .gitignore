@@ -1,0 +1,25 @@
+# Variáveis de ambiente
+.env*
+!.env.example
+
+# Dependências e build
+node_modules/
+dist/
+
+# Arquivos gerados em execução
+tmp/
+logs/
+uploads/
+*.log
+
+# Anotações locais
+*.local
+
+# Editor e sistema
+.vscode/
+.DS_Store
+
+# Repositórios separados que ficam dentro da pasta do workspace
+/estoque-inteligente-client/
+/estoque-inteligente-service-api/
+/estoque-inteligente-lading-page/

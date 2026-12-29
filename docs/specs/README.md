@@ -1,0 +1,20 @@
+# Specs
+
+Cada feature ou parte de etapa do [roadmap](../05-roadmap.md) tem uma pasta `NNN-<slug>/` com:
+
+| Arquivo | Criado por | Conteúdo |
+|---------|-----------|----------|
+| `spec.md` | `especificar-feature` | Problema, requisitos (RF), regras (RN), critérios de aceite (CA) em Dado/Quando/Então, fora de escopo |
+| `design.md` | `especificar-feature` | Estilo arquitetural justificado, domínio, contratos, banco, testes, conceitos aplicados |
+| `tasks.md` | `planejar-feature` | Cards `EI-NNN` com modo, validação, conceito, resultado e aprendizado |
+
+Status da spec: `rascunho` → `aprovada` → `em execução` → `concluída`.
+
+Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.cursor/skills/planejar-feature/references/card.md`.
+
+## Índice
+
+| Spec | Etapa | Status |
+|------|-------|--------|
+| [001 — App legado no ar com custo zero](./001-custo-zero-legado/spec.md) | 0 | concluída |
+| [002 — Fundação do monorepo e CI](./002-monorepo-e-ci/spec.md) | 1 | em execução |

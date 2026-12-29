@@ -1,0 +1,22 @@
+---
+description: Infra AWS com CDK — somente Always Free, proteções de custo e recursos proibidos
+globs: infra/**
+alwaysApply: false
+---
+
+# Infra AWS (CDK)
+
+Referência: ADR-0012 e `docs/04-ambientes-e-deploy.md` (Custos da AWS).
+
+- Todo recurso é criado pelo CDK em `infra/`; nada pelo console.
+- Permitidos: EventBridge Scheduler, Lambda (fora de VPC), SQS com DLQ, SNS, SSM Parameter Store (padrão), CloudWatch Logs com retenção de 7 dias, S3 transitório com expiração de 1 dia (opcional).
+- **Proibidos** (custo fixo): NAT Gateway, ALB/NLB, EC2, ECS/Fargate, RDS, ElastiCache, IPv4 público, Secrets Manager, KMS gerenciada pelo cliente, Lambda em VPC.
+- IAM com menor privilégio: cada Lambda com role própria e só as ações e recursos que usa; sem `*` em `Action` ou `Resource`.
+- Toda fila tem DLQ e `maxReceiveCount`; consumidores idempotentes.
+- Antes de propor `cdk deploy`, mostrar o `cdk diff` e confirmar que nenhum recurso proibido aparece.
+- Segredos nunca no código nem em variáveis do CDK em texto puro: ler do SSM em tempo de execução.
+
+```typescript
+// ✅ log com retenção curta
+new logs.LogGroup(this, 'DigestLogs', { retention: logs.RetentionDays.ONE_WEEK });
+```

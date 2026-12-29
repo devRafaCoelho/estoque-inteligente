@@ -1,0 +1,26 @@
+# ADRs — Registros de decisão de arquitetura
+
+Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequências. Template em `.cursor/skills/especificar-feature/references/templates.md`.
+
+**Regras:** ADR aceito não é editado (exceto correção de texto); mudar de ideia = novo ADR que **substitui** o anterior, atualizando o status do antigo para "substituída por ADR-XXXX".
+
+| ADR | Decisão | Status |
+|-----|---------|--------|
+| [0001](./0001-registrar-decisoes-em-adr.md) | Registrar decisões de arquitetura em ADRs | aceita |
+| [0002](./0002-reestruturacao-incremental-strangler-fig.md) | Reestruturar de forma incremental com Strangler Fig | aceita |
+| [0003](./0003-monorepo-com-contratos-compartilhados.md) | Monorepo pnpm com contratos compartilhados em Zod | aceita |
+| [0004](./0004-api-nestjs-monolito-modular.md) | API em NestJS + TypeScript como monolito modular | aceita |
+| [0005](./0005-estilo-arquitetural-por-modulo.md) | Estilo arquitetural escolhido por módulo | aceita |
+| [0006](./0006-web-react-vite-typescript-sem-next.md) | Web em React + Vite + TypeScript, sem Next.js | aceita |
+| [0007](./0007-app-nativo-com-capacitor.md) | App nativo com Capacitor e bundle local, sem React Native | aceita |
+| [0008](./0008-postgres-neon-prisma-migrations.md) | PostgreSQL no Neon com Prisma e migrations versionadas | aceita |
+| [0009](./0009-imagem-do-cupom-nao-e-persistida.md) | A imagem do cupom não é persistida | aceita |
+| [0010](./0010-eventos-de-dominio-com-outbox.md) | Efeitos entre módulos por eventos de domínio com outbox | aceita |
+| [0011](./0011-hospedagem-custo-zero-uso-pessoal.md) | Hospedagem de custo zero enquanto o uso for pessoal | aceita |
+| [0012](./0012-aws-serverless-always-free.md) | AWS serverless dentro do Always Free, com CDK e alarme de custo | aceita |
+| [0013](./0013-observabilidade.md) | Observabilidade com pino, OpenTelemetry, Grafana Cloud e Sentry | aceita |
+| [0014](./0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md) | Sem GraphQL, BFF, microsserviços e Kubernetes em produção | aceita |
+| [0015](./0015-idioma-codigo-ingles-docs-portugues.md) | Código em inglês, documentação em português | aceita |
+| [0016](./0016-fluxo-spec-plano-execucao.md) | Fluxo spec → plano → execução com modos pair e agente | aceita |
+| [0017](./0017-branches-curtas-pr-ci-obrigatorio.md) | Branches curtas com pull request e CI obrigatório | aceita |
+| [0018](./0018-email-adiado-ate-dominio-proprio.md) | E-mail em produção adiado até existir domínio próprio (complementa o 0011) | aceita |

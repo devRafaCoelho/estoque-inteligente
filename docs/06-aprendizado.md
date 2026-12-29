@@ -1,0 +1,76 @@
+# 06 — Aprendizado
+
+O projeto serve para praticar arquitetura, banco, API, cloud e observabilidade num sistema real e usado. Este documento define **como** o aprendizado acontece e **onde** cada conceito aparece.
+
+Material de estudo: pasta local indicada em `.study-material.local`, na raiz do workspace (fora do git).
+
+## Como funciona
+
+1. Cada etapa do [roadmap](./05-roadmap.md) vira specs (`especificar-feature`). O `design.md` lista os **conceitos aplicados** e justifica a escolha de estilo — inclusive por que não usar a opção mais complexa.
+2. O plano (`planejar-feature`) define o **modo** de cada task:
+
+| Modo | Quando | Quem escreve o código central | Papel do agente |
+|------|--------|-------------------------------|-----------------|
+| `pair` | A task pratica um conceito novo | Você | Explica o conceito aplicado ao caso, escreve os testes antes (que falham), dá dicas em degraus (pergunta → pista → trecho), revisa e aponta o que corrigir |
+| `agente` | Trabalho mecânico ou padrão já praticado | O agente | Implementa e roda a verificação (até 3 tentativas), sem enfraquecer testes ou lint; você revisa o resultado |
+
+3. A execução (`executar-feature`) registra no card um **Aprendizado**: o que foi praticado e onde houve dificuldade.
+4. Decisões viram **ADRs** — o melhor material para explicar escolhas numa entrevista.
+
+**Verificação automática** (typecheck, lint, lint de arquitetura e testes via `pnpm verify`) vale nos dois modos. Não é um loop autônomo: é a forma objetiva de saber se a task está pronta.
+
+## Como estudar cada etapa
+
+1. Antes de começar, ler as seções do material citadas na etapa.
+2. Durante as tasks `pair`, escrever o código sem copiar exemplo pronto; pedir dica só quando travar.
+3. Ao final, responder em voz alta as "perguntas prováveis" do material usando o **próprio projeto** como exemplo.
+4. Ler os ADRs da etapa e conseguir explicar cada um em 30 segundos (contexto → decisão → custo aceito).
+
+## Mapa de conceitos
+
+| Conceito | Material | Onde se aplica | Etapa |
+|----------|----------|----------------|-------|
+| Clean Code, SOLID | `04-arquitetura.md` §1–2 | Todo o código; DI do Nest | 2+ |
+| Camadas / Clean Architecture | `04-arquitetura.md` §3 | `account`, `household`, `catalog` | 3 |
+| Hexagonal (portas e adapters) | `04-arquitetura.md` §4 | `inventory`, `notifications`, `assistant` | 4, 6 |
+| Strategy, Factory, Adapter | `04-arquitetura.md` §2, §7 | Provedores OAuth, leitores de NF por UF, regras da lista, canais de notificação, `platform/` no web | 3–7, 10 |
+| DDD (agregado, VO, linguagem ubíqua) | `04-arquitetura.md` §7 | Agregado `Intake`; VOs `Quantity`, `Money`; glossário em [01-produto.md](./01-produto.md) | 4 |
+| Monolito modular | `04-arquitetura.md` §7 | Organização da API; lint de fronteiras | 1–2 |
+| Eventos de domínio + Outbox | `04-arquitetura.md` §7; `07-banco-de-dados.md` §3 | `IntakeConfirmed` → financeiro e lista | 5 |
+| CQRS | `04-arquitetura.md` §5 | `dashboard`, leitura do `finance` | 5 |
+| BFF | `04-arquitetura.md` §6 | Não usado (um cliente) — [ADR-0014](./adr/0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md) | — |
+| Strangler Fig | Martin Fowler, "StranglerFigApplication" | Migração do Express para o Nest | 2–6 |
+| REST: recursos, status, métodos | `06-api-rest.md` §1–4 | Todas as rotas | 3+ |
+| Idempotência / `Idempotency-Key` | `06-api-rest.md` §3 | `confirm` de entrada e baixa; sync offline | 4, 11 |
+| Erros RFC 9457 | `06-api-rest.md` §5 | Filtro global do Nest; tratamento no web | 2, 7 |
+| Paginação, versionamento | `06-api-rest.md` §6–7 | Listagens por cursor; `/api/v2` só em quebra de contrato | 3 |
+| Segurança, cache HTTP | `06-api-rest.md` §8–9 | JWT, escopo da casa, rate limit, endpoints internos; cache no offline | 3, 6, 11 |
+| Views, triggers | `07-banco-de-dados.md` §1, §3 | Views do financeiro; `updated_at`; auditoria do saldo | 2, 4, 5 |
+| ORM (Prisma), N+1, migrations | `07-banco-de-dados.md` §4 | Repositórios; baseline e expand/contract | 2+ |
+| Transações, concorrência, índices | `07-banco-de-dados.md` §5 | Lost update no saldo; confirmação; `pg_trgm` | 3, 4 |
+| Qualidade automatizada (lint, CI, revisão) | `04-arquitetura.md` §8 | `pnpm verify` e GitHub Actions | 1 |
+| Branches curtas e integração contínua | trunkbaseddevelopment.com; Martin Fowler, "Continuous Integration" | Fluxo de PR — [ADR-0017](./adr/0017-branches-curtas-pr-ci-obrigatorio.md) | 1 |
+| Docker multi-stage, Compose, graceful shutdown | `05-docker-kubernetes.md` §2, §4 | Imagem da API; ambiente local | 1, 2 |
+| Kubernetes | `05-docker-kubernetes.md` §5 | Só laboratório local | Lab |
+| IAM, S3 | `01-aws.md` §1, §3, §9.5 | Menor privilégio; bucket transitório (opcional) | 9 |
+| SQS, SNS, EventBridge | `01-aws.md` §4, §9.8–9.11 | Agendamento; fila do digest com DLQ | 9 |
+| Lambda | `01-aws.md` §9.4 | Disparo de jobs; consumidor da fila | 9 |
+| SSM, IaC (CDK) | `01-aws.md` §6, §9.7 | Segredos; `infra/` | 9 |
+| CloudWatch | `01-aws.md` §9.12 | Logs das Lambdas (retenção de 7 dias) | 9 |
+| Logs estruturados, correlation id | `08-observabilidade.md` §2 | pino na API | 2 |
+| Métricas (técnicas e de negócio) | `08-observabilidade.md` §3 | Taxa de correção no preview | 8 |
+| Traces, OpenTelemetry | `08-observabilidade.md` §4–5 | API → banco → IA no Grafana Cloud | 8 |
+| SLI, SLO, alertas | `08-observabilidade.md` §10 | p95 do `confirm`; sucesso do parse | 8 |
+| Observabilidade no front | `08-observabilidade.md` §12 | Sentry no web | 7 |
+| GraphQL | `03-graphql.md` | Não usado — [ADR-0014](./adr/0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md) | — |
+| Shopify | `02-shopify.md` | Sem relação com o projeto | — |
+
+Ao citar um conceito num design ou card, usar o formato `<Conceito> — <arquivo> §<seção>`.
+
+## Registro de aprendizado
+
+Ao concluir uma etapa, adicionar uma linha (detalhes ficam nos cards `pair`).
+
+| Etapa | Conceitos praticados | O que ficou difícil | Revisar |
+|-------|----------------------|---------------------|---------|
+| 0 | Ambientes e variáveis de ambiente; Neon com branches; regra de produto no código. Todas as tasks foram em modo `agente` | O Render Free bloqueia SMTP; o `psql` no Windows falhou com `sslmode=verify-full`; preencher segredo em painel por automação expôs uma senha, que foi trocada | Limites dos planos gratuitos antes de depender deles |

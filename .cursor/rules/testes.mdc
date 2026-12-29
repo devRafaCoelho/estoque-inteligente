@@ -1,0 +1,26 @@
+---
+description: Testes com Vitest — níveis (unit, integration, contract), nomes e relação com critérios de aceite
+globs: **/*.spec.ts,**/*.spec.tsx,**/*.test.ts,**/*.test.tsx
+alwaysApply: false
+---
+
+# Testes
+
+- **Ferramenta:** Vitest em API e web.
+- **Níveis:**
+  - `unit` — domínio e casos de uso com adapters em memória; sem banco, rede ou Nest.
+  - `integration` — repositórios e módulos contra Postgres em container.
+  - `contract` — resposta da API validada com o schema de `packages/contracts`.
+- **Arquivos:** `<arquivo>.spec.ts` ao lado do código (unit); `*.int.spec.ts` para integração.
+- **Nomes em inglês**, descrevendo comportamento, com referência ao critério de aceite quando houver:
+
+```typescript
+describe('Intake.confirm', () => {
+  it('rejects confirming an intake that is not a draft [CA-03]', () => { /* ... */ });
+});
+```
+
+- Estrutura Arrange / Act / Assert (Dado / Quando / Então); um comportamento por teste.
+- Adapter em memória para cada porta usada nos testes de caso de uso (ex.: `InMemoryIntakeRepository`).
+- Concorrência testada de verdade (duas transações em paralelo), não com mock.
+- Proibido: `it.skip`/`it.only` commitados, apagar teste para passar, mock do próprio código sob teste.

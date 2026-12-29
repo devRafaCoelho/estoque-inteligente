@@ -1,0 +1,16 @@
+---
+description: Convenções da pasta docs — specs, ADRs, status e índices
+globs: docs/**
+alwaysApply: false
+---
+
+# Documentação
+
+- Escrita em português, frases completas, sem jargão inventado. Termos de código em inglês entre crases, conforme o glossário de `docs/01-produto.md`.
+- Cada documento diz se descreve **estado atual** ou **estado alvo**.
+- `docs/historico/` é somente leitura.
+- **ADR:** novo arquivo `docs/adr/NNNN-<slug>.md` com o template; ADR aceito não é reescrito — criar outro que o substitui e mudar o status do antigo. Atualizar a tabela de `docs/adr/README.md`.
+- **Spec:** pasta `docs/specs/NNN-<slug>/` com `spec.md`, `design.md`, `tasks.md`; atualizar o índice de `docs/specs/README.md` e o status da spec.
+- Ao concluir etapa: atualizar `docs/00-status-atual.md` (etapa atual e histórico) e o registro de aprendizado em `docs/06-aprendizado.md`.
+- Conceito citado no formato `<Conceito> — <arquivo do material> §<seção>`.
+- Diagramas em Mermaid dentro do próprio markdown.
