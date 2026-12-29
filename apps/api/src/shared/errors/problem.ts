@@ -82,6 +82,11 @@ const KINDS: Record<number, ProblemKind> = {
     title: 'Serviço indisponível',
     detail: 'Serviço indisponível no momento',
   },
+  504: {
+    code: 'gateway-timeout',
+    title: 'Tempo esgotado',
+    detail: 'Um serviço externo demorou demais para responder',
+  },
 };
 
 function kindOf(status: number): ProblemKind {

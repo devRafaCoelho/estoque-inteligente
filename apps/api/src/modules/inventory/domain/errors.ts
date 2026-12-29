@@ -98,3 +98,25 @@ export class UnlinkedItemError extends InventoryError {
     super(`Vincule um produto existente para "${itemName}" antes de confirmar`);
   }
 }
+
+export class InvalidItemCountError extends InventoryError {
+  constructor(readonly max: number) {
+    super(`Um rascunho deve ter de 1 a ${max} itens`);
+  }
+}
+
+const INVALID_NF_KEY = {
+  empty: 'Envie a URL do QR ou a chave de acesso',
+  notFound: 'Não encontrei a chave de 44 dígitos',
+  length: 'A chave de acesso precisa ter 44 dígitos',
+  checkDigit: 'Chave inválida (dígito verificador não confere)',
+  state: 'UF da chave não é reconhecida',
+  model: 'Só aceitamos NF-e (55) ou NFC-e (65)',
+};
+export type InvalidNfKeyReason = keyof typeof INVALID_NF_KEY;
+
+export class InvalidNfKeyError extends InventoryError {
+  constructor(readonly reason: InvalidNfKeyReason) {
+    super(INVALID_NF_KEY[reason]);
+  }
+}

@@ -16,6 +16,15 @@ export interface AppConfig {
   emailPreviewDir: string;
   corsOrigins: string[];
   logLevel: LogLevel;
+  ai: {
+    apiKey: string | null;
+    baseUrl: string;
+    model: string;
+    /** Interpretações por pessoa e dia; 0 desliga o limite. */
+    parseDailyLimit: number;
+  };
+  uploadMaxMb: number;
+  nf: { priorityStates: string[]; mockCollector: boolean };
 }
 
 /** Token de injeção da configuração validada. */
@@ -29,6 +38,17 @@ const isPostgresUrl = (value: string) => {
   );
 };
 
+const AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
+const AI_MODEL = 'gemini-flash-latest';
+
+const integer = (min: number, max: number, fallback: number) =>
+  z
+    .string()
+    .regex(/^[0-9]+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(min).max(max))
+    .default(fallback);
+
 // `z.object` descarta variáveis desconhecidas, usadas só pelo legado.
 const EnvSchema = z.object({
   NODE_ENV: z
@@ -36,7 +56,7 @@ const EnvSchema = z.object({
     .default('development'),
   PORT: z
     .string()
-    .regex(/^\d+$/)
+    .regex(/^[0-9]+$/)
     .transform(Number)
     .pipe(z.number().int().min(1).max(65535))
     .default(3001),
@@ -60,6 +80,31 @@ const EnvSchema = z.object({
         .map((origin) => origin.trim())
         .filter(Boolean),
     ),
+  AI_API_KEY: z.string().default(''),
+  AI_BASE_URL: z
+    .string()
+    .default('')
+    .transform((value) => value || AI_BASE_URL)
+    .pipe(z.string().refine((value) => URL.canParse(value))),
+  AI_MODEL: z
+    .string()
+    .default('')
+    .transform((value) => value || AI_MODEL),
+  AI_PARSE_DAILY_LIMIT: integer(0, Number.MAX_SAFE_INTEGER, 50),
+  UPLOAD_MAX_MB: integer(1, 20, 8),
+  NF_PRIORITY_STATES: z
+    .string()
+    .min(1)
+    .default('SP,MG,BA,RJ,PR')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((state) => state.trim().toUpperCase())
+        .filter(Boolean),
+    ),
+  NF_MOCK_COLLECTOR: z
+    .stringbool({ truthy: ['true'], falsy: ['false'] })
+    .default(false),
   LOG_LEVEL: z
     .enum(['error', 'warn', 'info', 'http', 'debug'])
     .default('info')
@@ -95,6 +140,17 @@ export function parseConfig(
     emailPreviewDir: env.EMAIL_PREVIEW_DIR,
     corsOrigins: env.CORS_ORIGIN,
     logLevel: env.LOG_LEVEL,
+    ai: {
+      apiKey: env.AI_API_KEY || null,
+      baseUrl: env.AI_BASE_URL,
+      model: env.AI_MODEL,
+      parseDailyLimit: env.AI_PARSE_DAILY_LIMIT,
+    },
+    uploadMaxMb: env.UPLOAD_MAX_MB,
+    nf: {
+      priorityStates: env.NF_PRIORITY_STATES,
+      mockCollector: env.NF_MOCK_COLLECTOR,
+    },
   });
 }
 

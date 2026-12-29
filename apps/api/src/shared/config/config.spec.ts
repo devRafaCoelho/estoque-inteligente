@@ -32,7 +32,45 @@ describe('parseConfig', () => {
       emailPreviewDir: 'tmp/email-previews',
       corsOrigins: ['http://localhost:5173'],
       logLevel: 'info',
+      ai: {
+        apiKey: null,
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+        model: 'gemini-flash-latest',
+        parseDailyLimit: 50,
+      },
+      uploadMaxMb: 8,
+      nf: {
+        priorityStates: ['SP', 'MG', 'BA', 'RJ', 'PR'],
+        mockCollector: false,
+      },
     });
+  });
+
+  it('reads AI, upload and invoice settings [CA-05]', () => {
+    const config = parseConfig({
+      ...required,
+      AI_API_KEY: 'key',
+      AI_BASE_URL: '',
+      AI_MODEL: 'm',
+      AI_PARSE_DAILY_LIMIT: '0',
+      UPLOAD_MAX_MB: '2',
+      NF_PRIORITY_STATES: 'sp, mg',
+      NF_MOCK_COLLECTOR: 'true',
+    });
+    expect(config.ai).toMatchObject({
+      apiKey: 'key',
+      model: 'm',
+      parseDailyLimit: 0,
+    });
+    expect(config.ai.baseUrl).toContain('googleapis.com');
+    expect(config.uploadMaxMb).toBe(2);
+    expect(config.nf).toEqual({
+      priorityStates: ['SP', 'MG'],
+      mockCollector: true,
+    });
+    expect(
+      captureError({ ...required, UPLOAD_MAX_MB: '21' }).variables,
+    ).toEqual(['UPLOAD_MAX_MB']);
   });
 
   it('reads session, OAuth and email settings [CA-08]', () => {
