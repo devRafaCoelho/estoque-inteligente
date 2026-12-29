@@ -79,15 +79,16 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | `CORS_ORIGIN` | API | Origem do web + `capacitor://localhost`, `https://localhost` |
 | `APP_URL` | API | URL pública do web (links de convite e reset) |
 | `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` | API / web | Mesmo Client ID; o app nativo tem IDs próprios por plataforma |
-| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | API | Gemini; sem chave usa o parser heurístico |
-| `AI_PARSE_DAILY_LIMIT`, `AI_CHAT_DAILY_LIMIT` | API | Limite diário por usuário |
+| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | API | Gemini, lidas por `inventory` e pelo legado. Sem chave, o texto usa o parser heurístico e a leitura de foto fica indisponível |
+| `AI_PARSE_DAILY_LIMIT`, `AI_CHAT_DAILY_LIMIT` | API | Limite diário por usuário, em memória. `AI_PARSE_DAILY_LIMIT` (padrão 50; `0` desliga) vale para texto e foto de entrada em `inventory`; a baixa e o chat ainda usam o limite do legado |
+| `UPLOAD_MAX_MB` | API | Tamanho máximo da foto do cupom, de 1 a 20 MB (padrão 8). A imagem fica só em memória |
 | `SMTP_*`, `EMAIL_FROM` | API | Legado. `SMTP_HOST` fica ausente no Render; a chave do futuro provedor entra na spec de e-mail |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | API (pública também no web) | Web Push |
 | `INTERNAL_JOBS_SECRET` | API e Lambda | Protege `/internal/*` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | API | Grafana Cloud |
 | `SENTRY_DSN` / `VITE_SENTRY_DSN` | API / web | Erros |
 | `VITE_API_BASE_URL` | Web | URL da API, sem barra final. Vazia no desenvolvimento local (proxy do Vite). Na Vercel, definida só em Production |
-| `NF_PRIORITY_STATES`, `NF_MOCK_COLLECTOR` | API | UFs habilitadas; mock para dev |
+| `NF_PRIORITY_STATES`, `NF_MOCK_COLLECTOR` | API | Lidas por `inventory`. UFs habilitadas (padrão `SP,MG,BA,RJ,PR`); `NF_MOCK_COLLECTOR=true` devolve uma nota fictícia e é só para dev |
 
 ## Branches e pull requests
 

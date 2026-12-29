@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -41,7 +41,7 @@
 | `feat/ei-122-nf-collectors` | EI-122, EI-123, EI-124 | [#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62) |
 | `feat/ei-125-intake-nf-routes` | EI-125, EI-126 | [#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63) |
 | `test/ei-127-intake-validation` | EI-127, EI-128 | [#64](https://github.com/devRafaCoelho/estoque-inteligente/pull/64) |
-| `docs/ei-129-close-intake-drafts` | EI-129 | *(execução)* |
+| `docs/ei-129-close-intake-drafts` | EI-129 | [#65](https://github.com/devRafaCoelho/estoque-inteligente/pull/65) |
 
 ---
 
@@ -496,7 +496,7 @@
   - **Achados:** A leitura de QR só aceita câmera, então a decodificação foi simulada na página e o restante do fluxo passou pelo web real. Os logs mostram as rotas migradas em `nest` e `confirm` em `legacy`.
   - **Aprendizado:** —
 
-- [ ] **EI-129. Documentar a migração dos rascunhos de entrada**
+- [x] **EI-129. Documentar a migração dos rascunhos de entrada**
   - **Atende:** CA-18, CA-19 (RF-11, RN-01)
   - **Camada:** api
   - **Depende de:** EI-128
@@ -509,10 +509,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então citam as rotas de entrada em `inventory` e a confirmação ainda no legado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Documentação atualizada e spec 009 concluída.
+  - **Resultado:** pass — `docs/00-status-atual.md`, `docs/02-arquitetura.md` e `apps/api/README.md` citam as rotas de entrada em `inventory` e a confirmação no legado; `docs/04-ambientes-e-deploy.md` descreve as variáveis lidas pela API. Gate: `pnpm verify` passou.
+  - **Achados:** A conferência com uma nota fiscal real ficou registrada como pendência que não bloqueia.
+  - **Aprendizado:** —
 
 ---
 
