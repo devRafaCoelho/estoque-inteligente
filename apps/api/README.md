@@ -2,7 +2,7 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory` (deste, os rascunhos de entrada). O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory` (deste, os rascunhos e os atalhos de consumo). O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
@@ -52,7 +52,7 @@ Rotas que acessam dados da casa usam `@Scoped()` e `@CurrentScope()`. Os reposit
 
 ## Estoque
 
-O módulo `inventory` segue a arquitetura hexagonal. `domain/` e `application/` não conhecem Nest nem Prisma; `inventory-ledger.module.ts` e `inventory.module.ts` ligam as portas aos adapters com `useFactory`. Outros módulos consultam estimativas por `InventoryDirectory` e criam rascunhos de entrada por `IntakeDraftsFacade`.
+O módulo `inventory` segue a arquitetura hexagonal. `domain/` e `application/` não conhecem Nest nem Prisma; `inventory-ledger.module.ts` e `inventory.module.ts` ligam as portas aos adapters com `useFactory`. Outros módulos consultam estimativas por `InventoryDirectory` e criam rascunhos de entrada e de baixa por `IntakeDraftsFacade`.
 
 Em `products`, `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days` ([ADR-0025](../../docs/adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). Altere o saldo só por `ApplyStockChanges`, dentro de uma transação. Uma trigger registra cada alteração em `stock_balance_audits`.
 
@@ -67,11 +67,19 @@ Em `products`, `inventory` grava `quantity`, `last_purchased_at`, `last_consumed
 
 Os eventos `inventory.intake_drafted`, `inventory.parse_fallback`, `inventory.receipt_failed` e `inventory.nf_collected` não registram o conteúdo enviado. Erros `5xx` vão para o log, então guarde em campos privados qualquer dado vindo de fora.
 
+### Rascunhos de baixa e atalhos
+
+`inventory` atende `/api/stock-outs`. Só `POST /api/stock-outs/:id/confirm` continua no legado. O saldo disponível e os avisos dos itens são sempre calculados no servidor.
+
+`POST /api/products/:id/consume` e `/mark-out` alteram o saldo direto e ficam até a Etapa 7 ([ADR-0026](../../docs/adr/0026-atalhos-de-baixa-durante-a-migracao.md)). A porta `StockAlerts` vem de `legacy-bridge/compat/` e é chamada depois do commit.
+
+Eventos: `inventory.stock_out_drafted`, `inventory.quick_stock_out` e `inventory.alerts_failed`.
+
 ## Convivência com o legado
 
 Uma rota registrada num controller do Nest passa a ser atendida por ele automaticamente. Antes de criar uma rota com parâmetro, confira se ela não captura um caminho fixo do legado. O despachante aceita segmentos fixos e parâmetros simples (`:id`).
 
-O assistente legado cria rascunhos de entrada pela ponte `src/legacy-bridge/intake-drafts.ts`, que chama `IntakeDraftsFacade`.
+O assistente legado cria rascunhos de entrada e de baixa pela ponte `src/legacy-bridge/intake-drafts.ts`, que chama `IntakeDraftsFacade`.
 
 ## Imagem Docker
 

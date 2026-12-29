@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -30,7 +30,7 @@
 | `feat/ei-130-stock-out-foundation` | EI-130, EI-131, EI-132 | [#67](https://github.com/devRafaCoelho/estoque-inteligente/pull/67) |
 | `feat/ei-133-stock-out-draft-routes` | EI-133, EI-134, EI-135 | [#68](https://github.com/devRafaCoelho/estoque-inteligente/pull/68) |
 | `feat/ei-136-quick-stock-out` | EI-136, EI-137 | [#69](https://github.com/devRafaCoelho/estoque-inteligente/pull/69) |
-| `docs/ei-138-close-stock-out` | EI-138, EI-139 | *(execução)* |
+| `docs/ei-138-close-stock-out` | EI-138, EI-139 | [#70](https://github.com/devRafaCoelho/estoque-inteligente/pull/70) |
 
 ---
 
@@ -200,7 +200,7 @@
 
 ## Validação e fechamento
 
-- [ ] **EI-138. Validar a baixa no web local**
+- [x] **EI-138. Validar a baixa no web local**
   - **Atende:** CA-15 (RN-01)
   - **Camada:** api
   - **Depende de:** EI-135, EI-137
@@ -214,12 +214,12 @@
   - **Teste:** Roteiro no navegador:
     1. Dado o web local quando crio, edito, salvo e cancelo uma baixa então cada ação funciona.
     2. Dado a tela do produto quando consumo e marco como acabou então o saldo muda.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Roteiro percorrido no web local sem alterar `apps/web`.
+  - **Resultado:** pass — Criação por texto, edição com aviso de excesso, listagem e cancelamento em `/baixa`; em `/produtos/:id`, consumo de 3 (10 → 7) e "Marcar acabou" (7 → 0). Gate: `pnpm verify` passou.
+  - **Achados:** O web legado não chama `PATCH /api/stock-outs/:id` por nenhuma tela; a gravação foi feita no navegador pelo próprio serviço e montador de payload do web, e a tela releu o rascunho salvo.
+  - **Aprendizado:** —
 
-- [ ] **EI-139. Documentar a migração da baixa**
+- [x] **EI-139. Documentar a migração da baixa**
   - **Atende:** CA-14, CA-15 (RF-09, RN-01)
   - **Camada:** api
   - **Depende de:** EI-138
@@ -232,10 +232,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então citam a baixa e os atalhos em `inventory`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Status, arquitetura, ambientes, índice de specs e README da API atualizados; spec 010 concluída.
+  - **Resultado:** pass — Leitura dos documentos alterados. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

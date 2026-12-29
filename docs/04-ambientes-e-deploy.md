@@ -80,7 +80,7 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | `APP_URL` | API | URL pública do web (links de convite e reset) |
 | `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` | API / web | Mesmo Client ID; o app nativo tem IDs próprios por plataforma |
 | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | API | Gemini, lidas por `inventory` e pelo legado. Sem chave, o texto usa o parser heurístico e a leitura de foto fica indisponível |
-| `AI_PARSE_DAILY_LIMIT`, `AI_CHAT_DAILY_LIMIT` | API | Limite diário por usuário, em memória. `AI_PARSE_DAILY_LIMIT` (padrão 50; `0` desliga) vale para texto e foto de entrada em `inventory`; a baixa e o chat ainda usam o limite do legado |
+| `AI_PARSE_DAILY_LIMIT`, `AI_CHAT_DAILY_LIMIT` | API | Limite diário por usuário, em memória. `AI_PARSE_DAILY_LIMIT` (padrão 50; `0` desliga) é compartilhado por texto e foto de entrada e texto de baixa em `inventory`; o chat ainda usa o limite do legado |
 | `UPLOAD_MAX_MB` | API | Tamanho máximo da foto do cupom, de 1 a 20 MB (padrão 8). A imagem fica só em memória |
 | `SMTP_*`, `EMAIL_FROM` | API | Legado. `SMTP_HOST` fica ausente no Render; a chave do futuro provedor entra na spec de e-mail |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | API (pública também no web) | Web Push |
