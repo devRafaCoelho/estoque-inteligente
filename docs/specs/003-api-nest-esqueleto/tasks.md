@@ -34,7 +34,7 @@
 | `feat/ei-025-api-config` | EI-025 | [#15](https://github.com/devRafaCoelho/estoque-inteligente/pull/15) |
 | `feat/ei-026-prisma-baseline` | EI-026, EI-027 | [#16](https://github.com/devRafaCoelho/estoque-inteligente/pull/16) |
 | `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | [#17](https://github.com/devRafaCoelho/estoque-inteligente/pull/17) |
-| `feat/ei-032-api-logging` | EI-032 | |
+| `feat/ei-032-api-logging` | EI-032 | [#18](https://github.com/devRafaCoelho/estoque-inteligente/pull/18) |
 | `feat/ei-033-api-errors` | EI-033, EI-034 | |
 | `feat/ei-035-api-health-auth` | EI-035, EI-036, EI-037 | |
 | `feat/ei-038-api-openapi` | EI-038, EI-039 | |
@@ -237,7 +237,7 @@
 
 ## Logs
 
-- [ ] **EI-032. Adicionar logs com id de correlação**
+- [x] **EI-032. Adicionar logs com id de correlação**
   - **Atende:** CA-12 (RF-11, RNF-01)
   - **Camada:** api
   - **Modo:** pair
@@ -253,10 +253,10 @@
     1. Dado uma requisição sem id quando responde então recebe um UUID igual ao do log.
     2. Dado um id inválido ou longo demais quando chega então é substituído.
     3. Dado token, corpo e query string quando o log é escrito então nenhum deles aparece.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `src/shared/logging/` com pino, `nestjs-pino` e `X-Request-Id`; `test/test-app.ts` para subir a API nos testes.
+  - **Resultado:** pass — `vitest run src/shared/logging/logging.spec.ts` (5/5); saída legível conferida em desenvolvimento. Gate: `pnpm verify` passou.
+  - **Achados:** O middleware do `pino-http` é montado em `app.setup.ts`, antes dos demais, e o `nestjs-pino` usa `useExisting`. Assim rotas inexistentes e falhas de leitura do corpo também recebem id e log.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 
 ## Erros e validação

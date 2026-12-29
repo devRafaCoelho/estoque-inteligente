@@ -1,0 +1,17 @@
+import { randomUUID } from 'node:crypto';
+
+export const REQUEST_ID_HEADER = 'X-Request-Id';
+
+const SAFE_ID = /^[A-Za-z0-9._:-]{1,128}$/;
+
+/** Reaproveita o id recebido quando é seguro; senão gera um novo. */
+export function resolveRequestId(received: unknown): string {
+  return typeof received === 'string' && SAFE_ID.test(received)
+    ? received
+    : randomUUID();
+}
+
+/** Caminho da URL sem a query string, que pode conter dados sensíveis. */
+export function pathOf(url: string | undefined): string {
+  return (url ?? '/').split('?')[0] || '/';
+}
