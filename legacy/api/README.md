@@ -196,8 +196,6 @@ pnpm test:shopping-share
 pnpm test:shopping-share-privacy
 pnpm test:household
 pnpm test:household-scope
-pnpm test:nf-url
-pnpm test:nf-collectors
 ```
 
 Digest de e-mail (opt-in nas preferências):

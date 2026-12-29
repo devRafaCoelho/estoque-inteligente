@@ -5,6 +5,9 @@ import {
   IntakeNotFoundError,
   InventoryError,
   InvalidCursorError,
+  InvalidNfKeyError,
+  NfCollectionError,
+  type NfFailure,
   InvalidDraftStatusError,
   ReceiptParseError,
   StockProductNotFoundError,
@@ -23,8 +26,36 @@ const RECEIPT: Partial<Record<ReceiptFailure, [number, boolean]>> = {
   ai_vision_failed: [422, true],
 };
 
+const NF_GATEWAY = new Set<NfFailure>([
+  'nf_fetch_failed',
+  'nf_captcha',
+  'nf_collector_failed',
+]);
+
 export function toProblem(error: InventoryError): Problem {
   const detail = error.message;
+  if (error instanceof InvalidNfKeyError) {
+    return {
+      status: 400,
+      detail,
+      details: { code: 'nf_invalid_payload', reason: error.reason },
+    };
+  }
+  if (error instanceof NfCollectionError) {
+    const { stateCode, supported, consultaUrl, portalMessage } = error.info;
+    return {
+      status: NF_GATEWAY.has(error.code) ? 502 : 422,
+      detail: error.detail,
+      details: {
+        code: error.code,
+        ...(stateCode && { stateCode }),
+        ...(supported && { supported }),
+        ...(consultaUrl && { consultaUrl }),
+        ...(portalMessage && { portalMessage }),
+        fallback: 'photo',
+      },
+    };
+  }
   if (error instanceof ReceiptParseError) {
     const [status, exposed] = RECEIPT[error.code] ?? [422, false];
     return exposed

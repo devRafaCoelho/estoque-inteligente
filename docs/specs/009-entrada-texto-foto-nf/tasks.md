@@ -1,4 +1,4 @@
-undefined[#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62)undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)undefined[#60](https://github.com/devRafaCoelho/estoque-inteligente/pull/60)undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+undefined[#63](https://github.com/devRafaCoelho/estoque-inteligente/pull/63)undefined[#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62)undefined[#61](https://github.com/devRafaCoelho/estoque-inteligente/pull/61)undefined[#60](https://github.com/devRafaCoelho/estoque-inteligente/pull/60)undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -416,7 +416,7 @@ undefined[#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62)unde
   - **Achados:** Os dados de cobertura vêm do próprio leitor, então não há uma segunda lista para manter.
   - **Aprendizado:** A factory recebe os leitores prontos. Uma UF nova é um adapter registrado, sem alterar a factory nem o caso de uso.
 
-- [ ] **EI-125. Implementar a entrada por nota fiscal**
+- [x] **EI-125. Implementar a entrada por nota fiscal**
   - **Atende:** CA-06, CA-07, CA-16, CA-17 (RF-03, RN-08, RN-09, RNF-02, RNF-04, RNF-05, RNF-06)
   - **Camada:** api
   - **Depende de:** EI-109, EI-118, EI-124
@@ -430,12 +430,12 @@ undefined[#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62)unde
   - **Teste:** `application/use-cases/parse-nf-qr.spec.ts` (criar) + cenários:
     1. Dado uma chave válida então surge um rascunho `nf_qr` com a UF da chave.
     2. Dado UF sem suporte, portal fora do ar ou nota sem itens então o erro traz `code` e `fallback` e a tentativa é registrada.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `ParseNfQr`, com registro de tentativas e evento `inventory.nf_collected`.
+  - **Resultado:** pass — `vitest run parse-nf-qr` (7/7). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** A orquestração que vivia na factory legada passou para o caso de uso. A factory só escolhe o leitor, e o registro de tentativas é outra porta.
 
-- [ ] **EI-126. Migrar as rotas de nota fiscal e remover o `IntakeService`**
+- [x] **EI-126. Migrar as rotas de nota fiscal e remover o `IntakeService`**
   - **Atende:** CA-05, CA-06, CA-07, CA-08, CA-15, CA-18 (RN-07, RF-03, RN-08, RN-09, RNF-03, RF-10, RF-11, RN-01)
   - **Camada:** api
   - **Depende de:** EI-119, EI-121, EI-125
@@ -451,10 +451,10 @@ undefined[#62](https://github.com/devRafaCoelho/estoque-inteligente/pull/62)unde
     2. Dado o limite de IA esgotado então a leitura de nota continua permitida.
     3. Dado uma chamada sem login então a cobertura responde `200`.
     4. Dado cada rota da spec então `upstream` é `nest` e a resposta obedece ao contrato.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Rotas de nota fiscal no Nest e remoção de `IntakeService` e `services/nf/`; o legado mantém só `confirm`.
+  - **Resultado:** pass — `vitest run intake-nf` (10/10) e `pnpm test:e2e`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Com a última rota migrada e o assistente já usando a ponte, o código legado pôde ser apagado de uma vez.
 
 ## Validação e fechamento
 
