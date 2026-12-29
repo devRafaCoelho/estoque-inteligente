@@ -37,4 +37,15 @@ function useIntakeDrafts(drafts) {
   IntakeDraftsBridge.use(drafts);
 }
 
-module.exports = { app, warmUp, close, evaluateStockAlerts, useIntakeDrafts };
+function useStockOutDrafts(drafts) {
+  IntakeDraftsBridge.useStockOuts(drafts);
+}
+
+module.exports = {
+  app,
+  warmUp,
+  close,
+  evaluateStockAlerts,
+  useIntakeDrafts,
+  useStockOutDrafts,
+};

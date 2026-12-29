@@ -1,4 +1,5 @@
 import type { IntakeSource } from '../../domain/intake.js';
+import type { StockOutSource } from '../../domain/stock-out.js';
 
 /** Eventos do estoque. Só códigos e contagens: nunca o conteúdo enviado. */
 export interface InventoryLogger {
@@ -14,6 +15,12 @@ export interface InventoryLogger {
     stateCode: string;
     success: boolean;
     code: string | null;
+  }): void;
+  stockOutDrafted(event: {
+    source: StockOutSource;
+    parser: string;
+    itemCount: number;
+    discardedCount: number;
   }): void;
   nfLogFailed(event: { stateCode: string }): void;
 }

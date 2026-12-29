@@ -1,10 +1,6 @@
 const Joi = require("joi");
 const { UNITS } = require("./productSchemas");
 
-const parseConsumeTextSchema = Joi.object({
-  text: Joi.string().min(3).max(4000).required(),
-});
-
 const stockOutItemSchema = Joi.object({
   id: Joi.string().uuid().allow(null),
   productId: Joi.string().uuid().allow(null),
@@ -22,16 +18,10 @@ const stockOutItemSchema = Joi.object({
   sortOrder: Joi.number().integer().min(0),
 });
 
-const updateStockOutSchema = Joi.object({
-  items: Joi.array().items(stockOutItemSchema).min(1).required(),
-});
-
 const confirmStockOutSchema = Joi.object({
   items: Joi.array().items(stockOutItemSchema).min(1).required(),
 });
 
 module.exports = {
-  parseConsumeTextSchema,
-  updateStockOutSchema,
   confirmStockOutSchema,
 };

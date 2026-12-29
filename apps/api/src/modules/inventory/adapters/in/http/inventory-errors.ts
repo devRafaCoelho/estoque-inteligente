@@ -10,6 +10,8 @@ import {
   type NfFailure,
   InvalidDraftStatusError,
   ReceiptParseError,
+  StockOutNotDraftError,
+  StockOutNotFoundError,
   StockProductNotFoundError,
   type ReceiptFailure,
 } from '../../../domain/errors.js';
@@ -64,12 +66,14 @@ export function toProblem(error: InventoryError): Problem {
   }
   if (
     error instanceof IntakeNotFoundError ||
+    error instanceof StockOutNotFoundError ||
     error instanceof StockProductNotFoundError
   ) {
     return { status: 404, detail };
   }
   if (
     error instanceof IntakeNotDraftError ||
+    error instanceof StockOutNotDraftError ||
     error instanceof InvalidDraftStatusError
   ) {
     return { status: 400, detail };

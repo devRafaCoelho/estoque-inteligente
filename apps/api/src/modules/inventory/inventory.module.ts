@@ -86,6 +86,25 @@ import { CreateManualIntake } from './application/use-cases/create-manual-intake
 import { GetIntake } from './application/use-cases/get-intake.js';
 import { ListIntakes } from './application/use-cases/list-intakes.js';
 import { UpdateIntake } from './application/use-cases/update-intake.js';
+import { CancelStockOut } from './application/use-cases/cancel-stock-out.js';
+import { ClearStockOutDrafts } from './application/use-cases/clear-stock-out-drafts.js';
+import { CreateStockOutDraft } from './application/use-cases/create-stock-out-draft.js';
+import { GetStockOut } from './application/use-cases/get-stock-out.js';
+import { ListStockOuts } from './application/use-cases/list-stock-outs.js';
+import { UpdateStockOut } from './application/use-cases/update-stock-out.js';
+import { ParseStockOutText } from './application/use-cases/parse-stock-out-text.js';
+import { EstimateConsumption } from './application/use-cases/estimate-consumption.js';
+import { StockOutDrafter } from './application/stock-out-drafts.js';
+import {
+  STOCK_OUT_REPOSITORY,
+  type StockOutRepository,
+} from './application/ports/stock-out-repository.js';
+import {
+  STOCK_LEDGER,
+  type StockLedger,
+} from './application/ports/stock-ledger.js';
+import { PrismaStockOutRepository } from './adapters/out/persistence/prisma-stock-out-repository.js';
+import { StockOutsController } from './adapters/in/http/stock-outs.controller.js';
 import { InventoryLedgerModule } from './inventory-ledger.module.js';
 
 /** Dependência declarada com o tipo que o token entrega. */
@@ -127,10 +146,15 @@ const drafter = dep<IntakeDrafter>(IntakeDrafter);
 const config = dep<AppConfig>(APP_CONFIG);
 const registry = dep<NfCollectorRegistry>(NF_COLLECTOR_REGISTRY);
 const attempts = dep<NfCollectorLog>(NF_COLLECTOR_LOG);
+const stockOuts = dep<StockOutRepository>(STOCK_OUT_REPOSITORY);
+const ledger = dep<StockLedger>(STOCK_LEDGER);
+const parser = dep<TextParser>(TEXT_PARSER);
+const estimates = dep<EstimateConsumption>(EstimateConsumption);
+const outDrafter = dep<StockOutDrafter>(StockOutDrafter);
 const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
 
 @Module({
-  controllers: [IntakesController, NfController],
+  controllers: [IntakesController, NfController, StockOutsController],
   providers: [
     provide(
       INTAKE_REPOSITORY,
@@ -195,10 +219,24 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
     useCase(ParseNfQr, registry, attempts, drafter, logger),
     useCase(GetNfCoverage, registry),
     useCase(GetNfStats, attempts),
+    provide(
+      STOCK_OUT_REPOSITORY,
+      [dep<TransactionRunner>(TransactionRunner)],
+      (tx) => new PrismaStockOutRepository(tx),
+    ),
+    useCase(StockOutDrafter, uow, stockOuts, clock, logger),
+    useCase(ParseStockOutText, parser, catalog, matcher, ledger, outDrafter),
+    useCase(CreateStockOutDraft, catalog, ledger, estimates, outDrafter),
+    useCase(ListStockOuts, stockOuts),
+    useCase(GetStockOut, stockOuts),
+    useCase(UpdateStockOut, uow, stockOuts, ledger, clock),
+    useCase(CancelStockOut, uow, stockOuts, clock),
+    useCase(ClearStockOutDrafts, stockOuts, clock),
     useCase(
       IntakeDraftsFacade,
       dep<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER),
       dep<ParseIntakeText>(ParseIntakeText),
+      dep<ParseStockOutText>(ParseStockOutText),
     ),
   ],
   exports: [IntakeDraftsFacade],

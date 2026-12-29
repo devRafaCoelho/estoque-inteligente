@@ -1,4 +1,3 @@
-const StockOutService = require("./StockOutService");
 const IntakeDraftsBridge = require("./IntakeDraftsBridge");
 const ShoppingListService = require("./ShoppingListService");
 const FinanceService = require("./FinanceService");
@@ -168,7 +167,7 @@ async function runProposeStockOut(userId, args = {}) {
   }
 
   try {
-    const stockOut = await StockOutService.parseNaturalLanguage(userId, text);
+    const stockOut = await IntakeDraftsBridge.proposeStockOut(userId, text);
     const items = stockOut.items || [];
     const names = items
       .slice(0, 5)

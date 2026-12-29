@@ -16,5 +16,16 @@ declare const embedded: {
         >)
       | null,
   ): void;
+  useStockOutDrafts(
+    drafts:
+      | ((
+          userId: string,
+          text: string,
+        ) => Promise<
+          | { stockOut: object }
+          | { error: { message: string; status: number; details?: object } }
+        >)
+      | null,
+  ): void;
 };
 export = embedded;

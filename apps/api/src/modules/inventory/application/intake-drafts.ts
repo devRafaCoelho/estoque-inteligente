@@ -1,5 +1,7 @@
+import type { DraftStatus } from '../domain/draft-status.js';
 import {
   IntakeNotFoundError,
+  InvalidDraftStatusError,
   StockProductNotFoundError,
 } from '../domain/errors.js';
 import type { Intake, IntakeItemInput } from '../domain/intake.js';
@@ -37,4 +39,12 @@ export function logDrafted(logger: InventoryLogger, intake: Intake): void {
     itemCount: items.length,
     matchedCount: items.filter((i) => i.productId).length,
   });
+}
+
+const STATUSES: readonly DraftStatus[] = ['draft', 'confirmed', 'cancelled'];
+
+export function draftStatus(value: string | undefined): DraftStatus {
+  const status = STATUSES.find((s) => s === (value || 'draft'));
+  if (!status) throw new InvalidDraftStatusError();
+  return status;
 }
