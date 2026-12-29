@@ -93,7 +93,7 @@ Monolito modular: um deploy, fronteiras fortes entre módulos. O estilo de cada 
 | `notifications` | Notificações | **Hexagonal (saída)** | Vários canais: in-app, Web Push, FCM, e-mail |
 | `assistant` | Assistente | Hexagonal (porta de LLM) | Provedor de IA trocável; ferramentas chamam casos de uso de outros módulos |
 
-Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md). A [spec 005](./specs/005-modulo-account/spec.md) trouxe o primeiro módulo de negócio (`account`), a emissão de token, o contexto de transação (`TransactionRunner`) e o envio de e-mail em modo de prévia. A [spec 006](./specs/006-modulo-household/spec.md) trouxe o módulo `household` e o `HouseholdScope`, em `shared/household-scope`.
+Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md). A [spec 005](./specs/005-modulo-account/spec.md) trouxe o primeiro módulo de negócio (`account`), a emissão de token, o contexto de transação (`TransactionRunner`) e o envio de e-mail em modo de prévia. A [spec 006](./specs/006-modulo-household/spec.md) trouxe o módulo `household` e o `HouseholdScope`, em `shared/household-scope`. A [spec 007](./specs/007-modulo-catalog/spec.md) trouxe o módulo `catalog`, com busca por `pg_trgm` em SQL direto e paginação por cursor em `shared/pagination`. Com ela, a Etapa 3 terminou; `consume` e `mark-out` seguem no legado até a Etapa 4.
 
 ### Estrutura de pastas
 
@@ -102,10 +102,10 @@ Módulo em camadas:
 ```
 modules/catalog/
 ├── catalog.module.ts
-├── catalog.controller.ts
-├── catalog.service.ts
-├── catalog.repository.ts
-└── catalog.service.spec.ts
+├── products.controller.ts
+├── product.service.ts
+├── product.repository.ts
+└── product.service.spec.ts
 ```
 
 Módulo hexagonal:
@@ -172,7 +172,7 @@ sequenceDiagram
 | Validação | Schemas Zod de `packages/contracts` passados direto aos decorators do Nest 12 (`StandardSchemaValidationPipe` e `StandardSchemaSerializerInterceptor`, [ADR-0019](./adr/0019-validacao-zod-nativa-do-nest.md)) |
 | Erros | RFC 9457 (Problem Details) num filtro global: `type`, `title`, `status`, `detail`, `instance`, `errors[]`, mais `error` e `details` enquanto o web legado existir ([ADR-0020](./adr/0020-erros-rfc-9457-compativeis-com-web-legado.md)) |
 | Idempotência | `Idempotency-Key` obrigatório em `confirm` de entrada e baixa; resposta repetida para a mesma chave |
-| Paginação | Por cursor (`?cursor=&limit=`) nas listagens que crescem (movimentações, notificações, mensagens) |
+| Paginação | Por cursor (`?cursor=&limit=`) nas listagens que crescem (movimentações, notificações, mensagens). Em `/api/products` é opcional enquanto o web legado existir |
 | Autenticação | JWT no header `Authorization: Bearer` (sem cookie), compatível com web e app |
 | Autorização | Todo acesso a dado de casa passa pelo `HouseholdScope`: `@Scoped()` resolve o escopo uma vez por requisição, `@CurrentScope()` o entrega e os repositórios filtram com `scopeWhere` ou `scopeSql` |
 | Documentação | OpenAPI gerado a partir dos schemas, servido em `/api/docs` |

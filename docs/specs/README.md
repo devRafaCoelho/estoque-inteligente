@@ -2,7 +2,7 @@
 
 Cada feature ou parte de etapa do [roadmap](../05-roadmap.md) tem uma pasta `NNN-<slug>/` com:
 
-| Arquivo | Criado por | Conteúdo |
+  Arquivo   Criado por | Conteúdo |
 |---------|-----------|----------|
 | `spec.md` | `especificar-feature` | Problema, requisitos (RF), regras (RN), critérios de aceite (CA) em Dado/Quando/Então, fora de escopo |
 | `design.md` | `especificar-feature` | Estilo arquitetural justificado, domínio, contratos, banco, testes, conceitos aplicados |

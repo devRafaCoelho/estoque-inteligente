@@ -1,6 +1,6 @@
-# AGENTS.md — Estoque Inteligente
+# AGENTS.md — Estsque Inteligente
 
-App de estoque doméstico (uso pessoal) em **reestruturação por etapas**, com objetivo de aprendizado. Responder ao usuário em **português**.
+App de estsque doméstico (uso pessoal) em **reestruturação por etapas**, com objetivo de aprendizado. Responder ao usuário em **português**.
 
 ## Antes de qualquer trabalho
 

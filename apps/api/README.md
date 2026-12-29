@@ -2,7 +2,7 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** em produção, com a base transversal e os módulos `account` e `household`. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, com a base transversal e os módulos `account`, `household` e `catalog`. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
@@ -37,6 +37,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/shared/validation`      | Validação global com os contratos                       |
 | `src/shared/auth`            | Guard JWT, `@Public()`, `@CurrentUser()`, `TokenIssuer` |
 | `src/shared/household-scope` | `HouseholdScope`, `@Scoped()` e `@CurrentScope()`       |
+| `src/shared/pagination`      | Cursor opaco para paginação                             |
 | `src/shared/email`           | Envio de e-mail (`SafeEmail`), hoje só prévia           |
 | `src/shared/health`          | `GET /health`                                           |
 | `src/shared/openapi`         | Swagger e `@ContractResponse()`                         |

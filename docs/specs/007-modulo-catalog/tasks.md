@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e `pnpm dev`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -34,7 +34,7 @@
 | `feat/ei-090-reference-routes` | EI-090 | [#44](https://github.com/devRafaCoelho/estoque-inteligente/pull/44) |
 | `feat/ei-091-product-routes` | EI-091, EI-092 | [#45](https://github.com/devRafaCoelho/estoque-inteligente/pull/45) |
 | `feat/ei-093-product-aliases` | EI-093, EI-094 | [#46](https://github.com/devRafaCoelho/estoque-inteligente/pull/46) |
-| `docs/ei-095-close-catalog` | EI-095 | *(execução)* |
+| `docs/ei-095-close-catalog` | EI-095 | [#47](https://github.com/devRafaCoelho/estoque-inteligente/pull/47) |
 
 ---
 
@@ -214,7 +214,7 @@
 
 ## Fechamento
 
-- [ ] **EI-095. Documentar o catálogo e fechar a Etapa 3**
+- [x] **EI-095. Documentar o catálogo e fechar a Etapa 3**
   - **Atende:** CA-16, CA-18 (RF-13, RN-01)
   - **Camada:** api
   - **Depende de:** EI-094
@@ -227,10 +227,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então citam o módulo `catalog` e o fim da Etapa 3.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Documentação atualizada, spec 007 concluída e Etapa 3 registrada como encerrada.
+  - **Resultado:** pass — `docs/00-status-atual.md`, `docs/02-arquitetura.md` e `apps/api/README.md` citam o módulo `catalog`; `docs/00-status-atual.md`, `docs/05-roadmap.md` e `docs/06-aprendizado.md` registram o fim da Etapa 3. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 
