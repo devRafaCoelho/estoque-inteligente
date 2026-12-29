@@ -48,6 +48,31 @@ describe('CatalogDirectoryService', () => {
     expect(await directory.findManyByIds(scope, [])).toEqual([]);
   });
 
+  it('lists candidates and finds similar products in batch [CA-11]', async () => {
+    const { user } = await app.signUp();
+    const scope = householdScope(user.id, null);
+    const soap = await prisma.product.create({
+      data: { userId: user.id, name: 'Sabonete' },
+    });
+    await prisma.product.create({
+      data: { userId: user.id, name: 'Inativo', active: false },
+    });
+    await prisma.productAlia.create({
+      data: { userId: user.id, productId: soap.id, alias: 'barra de banho' },
+    });
+
+    expect(await directory.listForMatching(scope)).toMatchObject([
+      { id: soap.id, name: 'Sabonete', aliases: ['barra de banho'] },
+    ]);
+    const found = await directory.findSimilarMany(
+      scope,
+      ['inativo', 'sabonette', 'sabonette', ' '],
+      0.6,
+    );
+    expect([...found]).toEqual([['sabonette', soap.id]]);
+    expect((await directory.findSimilarMany(scope, [], 0.6)).size).toBe(0);
+  });
+
   it('moves solo products when a household is created [CA-14]', async () => {
     const { token, user } = await app.signUp();
     const product = await prisma.product.create({

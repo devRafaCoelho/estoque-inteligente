@@ -3,7 +3,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { HouseholdScope } from '../../shared/household-scope/household-scope.js';
 import type { HouseholdDataAttacher } from '../household/household-data.attacher.js';
 import { toProduct } from './catalog.mapper.js';
-import { ProductRepository } from './product.repository.js';
+import {
+  ProductRepository,
+  type MatchingProductRow,
+} from './product.repository.js';
 
 export interface SimilarProduct {
   product: Product;
@@ -18,7 +21,12 @@ export class CatalogDirectoryService implements HouseholdDataAttacher {
     @Inject(ProductRepository)
     private readonly products: Pick<
       ProductRepository,
-      'findById' | 'findManyByIds' | 'findSimilar' | 'attachSoloTo'
+      | 'findById'
+      | 'findManyByIds'
+      | 'findSimilar'
+      | 'findSimilarMany'
+      | 'listForMatching'
+      | 'attachSoloTo'
     >,
   ) {}
 
@@ -48,6 +56,31 @@ export class CatalogDirectoryService implements HouseholdDataAttacher {
       Math.min(Math.max(Math.trunc(limit), 1), 50),
     );
     return rows.map((row) => ({ product: toProduct(row), score: row.score }));
+  }
+
+  /** Produtos ativos do escopo, com apelidos. */
+  listForMatching(scope: HouseholdScope): Promise<MatchingProductRow[]> {
+    return this.products.listForMatching(scope);
+  }
+
+  /** Id do produto mais parecido com cada texto, acima de `minScore`. */
+  async findSimilarMany(
+    scope: HouseholdScope,
+    texts: string[],
+    minScore: number,
+  ): Promise<Map<string, string>> {
+    const unique = [...new Set(texts.filter((text) => text.trim()))];
+    const found = new Map<string, string>();
+    if (!unique.length) return found;
+    for (const { position, id } of await this.products.findSimilarMany(
+      scope,
+      unique,
+      minScore,
+    )) {
+      const text = unique[position];
+      if (text !== undefined) found.set(text, id);
+    }
+    return found;
   }
 
   attachSoloData(userId: string, householdId: string): Promise<void> {
