@@ -22,7 +22,10 @@ export interface StockOutRepository {
   find(userId: string, id: string): Promise<StockOut | null>;
   /** Busca e trava a baixa até o fim da unidade de trabalho. */
   lock(userId: string, id: string): Promise<StockOut | null>;
-  /** Grava estado e itens e devolve o que ficou gravado. */
+  /**
+   * Grava estado e itens e devolve o que ficou gravado.
+   * Recusa se o registro gravado já não for rascunho.
+   */
   save(stockOut: StockOut): Promise<StockOut>;
   cancelDrafts(userId: string, now: Date): Promise<number>;
   /** Mais recentes primeiro. Recusa um cursor inválido. */

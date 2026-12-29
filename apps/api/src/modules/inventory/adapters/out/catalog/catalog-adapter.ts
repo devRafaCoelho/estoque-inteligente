@@ -1,6 +1,8 @@
 import type { CatalogDirectoryService } from '../../../../catalog/catalog-directory.service.js';
 import type {
   CatalogProduct,
+  IntakeProductDetails,
+  IntakeProductRequest,
   ProductCatalog,
 } from '../../../application/ports/product-catalog.js';
 import {
@@ -32,7 +34,10 @@ export const toCatalogProduct = (p: {
 });
 
 export class CatalogAdapter implements ProductCatalog {
-  constructor(private readonly catalog: CatalogDirectory) {}
+  constructor(
+    private readonly catalog: CatalogDirectory &
+      Pick<CatalogDirectoryService, 'prepareIntake' | 'applyIntakeDetails'>,
+  ) {}
 
   async findMany(scope: InventoryScope, ids: readonly string[]) {
     return (await this.catalog.findManyByIds(scope, [...ids])).map(
@@ -42,6 +47,17 @@ export class CatalogAdapter implements ProductCatalog {
 
   views(scope: InventoryScope, ids: readonly string[]) {
     return this.catalog.findManyByIds(scope, [...ids]);
+  }
+
+  prepareIntake(scope: InventoryScope, items: readonly IntakeProductRequest[]) {
+    return this.catalog.prepareIntake(scope, items);
+  }
+
+  applyIntakeDetails(
+    scope: InventoryScope,
+    details: readonly (IntakeProductDetails & { productId: string })[],
+  ) {
+    return this.catalog.applyIntakeDetails(scope, details);
   }
 
   async hints(scope: InventoryScope) {

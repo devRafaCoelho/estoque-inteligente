@@ -42,6 +42,17 @@ describe('PrismaIntakeRepository', () => {
   });
   afterAll(() => db.close());
 
+  it('stores a confirmation only once [CA-07]', async () => {
+    const id = await user();
+    const intake = draft(id);
+    await repo.create(intake);
+    const copy = must(await repo.find(id, intake.id));
+    intake.confirm({ now, householdId: null });
+    copy.confirm({ now, householdId: null });
+    expect((await repo.save(intake)).status).toBe('confirmed');
+    await expect(repo.save(copy)).rejects.toThrow(IntakeNotDraftError);
+  });
+
   it('stores and restores an intake [CA-09]', async () => {
     const id = await user();
     const intake = draft(id, 3);

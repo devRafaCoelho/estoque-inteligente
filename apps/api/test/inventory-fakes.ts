@@ -1,3 +1,16 @@
+import type {
+  IdempotencyClaim,
+  IdempotencyGuard,
+} from '../src/modules/inventory/application/ports/idempotency-guard.js';
+import type {
+  PurchaseRecorder,
+  PurchaseToRecord,
+} from '../src/modules/inventory/application/ports/purchase-recorder.js';
+import {
+  IdempotencyKeyReusedError,
+  IntakeNotDraftError,
+  StockOutNotDraftError,
+} from '../src/modules/inventory/domain/errors.js';
 import { QuickStockOut } from '../src/modules/inventory/application/quick-stock-out.js';
 import { QuickConsume } from '../src/modules/inventory/application/use-cases/quick-consume.js';
 import { QuickMarkOut } from '../src/modules/inventory/application/use-cases/quick-mark-out.js';
@@ -35,6 +48,8 @@ import type {
 import type { InventoryLogger } from '../src/modules/inventory/application/ports/inventory-logger.js';
 import type {
   CatalogProduct,
+  IntakeProductDetails,
+  IntakeProductRequest,
   ProductCatalog,
 } from '../src/modules/inventory/application/ports/product-catalog.js';
 import type { ProductMatcher } from '../src/modules/inventory/application/ports/product-matcher.js';
@@ -307,6 +322,9 @@ export class InMemoryIntakeRepository implements IntakeRepository {
   }
 
   async save(intake: Intake) {
+    if ((this.rows.get(intake.id)?.status ?? 'draft') !== 'draft') {
+      throw new IntakeNotDraftError(intake.id, 'confirm');
+    }
     this.rows.set(intake.id, intake.snapshot());
     return intake;
   }
@@ -378,6 +396,39 @@ export class InMemoryCatalog implements ProductCatalog, ProductMatcher {
       repurchaseDays: null,
       active: true,
     }));
+  }
+
+  readonly details = new Map<string, IntakeProductDetails>();
+
+  async prepareIntake(
+    scope: InventoryScope,
+    items: readonly IntakeProductRequest[],
+  ) {
+    const mine = this.in(scope);
+    if (
+      items.some((i) => i.productId && !mine.some((p) => p.id === i.productId))
+    ) {
+      return items.map(
+        (i) => mine.find((p) => p.id === i.productId)?.id ?? null,
+      );
+    }
+    return items.map((i) => {
+      if (i.productId) return i.productId;
+      const same = this.in(scope).find(
+        (p) => p.name.toLowerCase() === i.name.toLowerCase(),
+      );
+      if (same) return same.id;
+      const { id } = this.add(scope, i.name, i.unit);
+      this.ledger?.add(scope, 0, i.unit, id);
+      return id;
+    });
+  }
+
+  async applyIntakeDetails(
+    _scope: InventoryScope,
+    details: readonly (IntakeProductDetails & { productId: string })[],
+  ) {
+    for (const d of details) this.details.set(d.productId, d);
   }
 
   async hints(scope: InventoryScope) {
@@ -538,6 +589,9 @@ export class InMemoryStockOutRepository implements StockOutRepository {
   }
 
   async save(stockOut: StockOut) {
+    if ((this.rows.get(stockOut.id)?.status ?? 'draft') !== 'draft') {
+      throw new StockOutNotDraftError(stockOut.id, 'confirm');
+    }
     this.rows.set(stockOut.id, stockOut.snapshot());
     return stockOut;
   }
@@ -639,4 +693,39 @@ export function stockOutFakes() {
     cancelOut: new CancelStockOut(uow, stockOuts, clock),
     clearOuts: new ClearStockOutDrafts(stockOuts, clock),
   };
+}
+
+export class InMemoryIdempotencyGuard implements IdempotencyGuard {
+  private readonly stored = new Map<string, { hash: string; body: object }>();
+
+  async once<T extends object>(
+    userId: string,
+    { key, ...request }: IdempotencyClaim,
+    work: () => Promise<T>,
+  ) {
+    const id = `${userId}:${key}`;
+    const hash = JSON.stringify(request);
+    const found = this.stored.get(id);
+    if (found) {
+      if (found.hash !== hash) throw new IdempotencyKeyReusedError();
+      return { body: found.body as T, replayed: true };
+    }
+    const body = await work();
+    this.stored.set(id, { hash, body });
+    return { body, replayed: false };
+  }
+}
+
+export class InMemoryPurchaseRecorder implements PurchaseRecorder {
+  readonly rows: PurchaseToRecord[] = [];
+
+  async record(purchase: PurchaseToRecord) {
+    this.rows.push(purchase);
+    return {
+      id: randomUUID(),
+      totalAmount: purchase.total,
+      storeName: purchase.storeName,
+      purchasedAt: purchase.purchasedAt,
+    };
+  }
 }

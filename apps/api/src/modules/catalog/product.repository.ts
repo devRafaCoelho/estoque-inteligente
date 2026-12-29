@@ -49,6 +49,13 @@ export interface MatchingProductRow {
   aliases: string[];
 }
 
+export interface ProductDetails {
+  id: string;
+  unit: StockUnit;
+  category: ProductCategory;
+  avgUnitPrice: number | null;
+}
+
 export type SimilarProductRow = ProductRow & { score: number };
 
 const COLUMNS = Prisma.sql`
@@ -226,6 +233,57 @@ export class ProductRepository {
       SELECT p.id FROM products p
       WHERE ${inScope(scope)} AND LOWER(p.name) = LOWER(${name})`;
     return rows.map((row) => row.id);
+  }
+
+  /**
+   * Para cada nome, a chave de comparação e o produto que já o usa.
+   * A comparação acontece no banco, igual à de `idsNamed`.
+   */
+  async resolveNames(
+    scope: HouseholdScope,
+    names: string[],
+  ): Promise<{ key: string; id: string | null }[]> {
+    if (!names.length) return [];
+    return this.db.client.$queryRaw<{ key: string; id: string | null }[]>`
+      SELECT LOWER(q.name) AS key, (
+        SELECT p.id::text FROM products p
+        WHERE ${inScope(scope)} AND LOWER(p.name) = LOWER(q.name)
+        ORDER BY p.created_at, p.id LIMIT 1
+      ) AS id
+      FROM unnest(${names}::text[]) WITH ORDINALITY AS q(name, position)
+      ORDER BY q.position`;
+  }
+
+  async createMany(
+    scope: HouseholdScope,
+    products: (NewProduct & { id: string })[],
+  ): Promise<void> {
+    if (!products.length) return;
+    await this.db.client.product.createMany({
+      data: products.map((p) => ({
+        ...p,
+        userId: scope.userId,
+        householdId: scope.householdId,
+      })),
+    });
+  }
+
+  /** Preço nulo mantém o atual. */
+  async updateDetails(
+    scope: HouseholdScope,
+    details: ProductDetails[],
+  ): Promise<void> {
+    if (!details.length) return;
+    const values = details.map(
+      (d) =>
+        Prisma.sql`(${d.id}::uuid, ${d.unit}::stock_unit,
+          ${d.category}::product_category, ${d.avgUnitPrice}::numeric)`,
+    );
+    await this.db.client.$executeRaw`
+      UPDATE products p SET unit = v.unit, category = v.category,
+        avg_unit_price = COALESCE(v.price, p.avg_unit_price), updated_at = now()
+      FROM (VALUES ${Prisma.join(values)}) AS v(id, unit, category, price)
+      WHERE p.id = v.id AND ${inScope(scope)}`;
   }
 
   /** O saldo nasce zerado: quem o grava é o colaborador de estoque. */

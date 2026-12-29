@@ -1,7 +1,10 @@
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createTestDb, type TestDb } from '../../../../../../test/test-db.js';
-import { InvalidCursorError } from '../../../domain/errors.js';
+import {
+  InvalidCursorError,
+  StockOutNotDraftError,
+} from '../../../domain/errors.js';
 import { Quantity } from '../../../domain/quantity.js';
 import { inventoryScope } from '../../../domain/scope.js';
 import { StockBalance } from '../../../domain/stock-balance.js';
@@ -48,6 +51,23 @@ describe('PrismaStockOutRepository', () => {
     repo = new PrismaStockOutRepository(db.tx);
   });
   afterAll(() => db.close());
+
+  it('stores a confirmation only once [CA-07]', async () => {
+    const { userId, productId, balances, draft } = await setup();
+    const stockOut = draft();
+    await repo.create(stockOut);
+    const copy = must(await repo.find(userId, stockOut.id));
+    for (const s of [stockOut, copy]) {
+      s.confirm({
+        now,
+        householdId: null,
+        balances,
+        items: [{ productId, name: 'Leite', quantity: Quantity.of(1, 'un') }],
+      });
+    }
+    expect((await repo.save(stockOut)).status).toBe('confirmed');
+    await expect(repo.save(copy)).rejects.toThrow(StockOutNotDraftError);
+  });
 
   it('stores a stock-out visible only to its owner [CA-06]', async () => {
     const { userId, productId, draft } = await setup();

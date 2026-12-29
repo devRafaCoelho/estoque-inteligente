@@ -12,6 +12,7 @@ import {
   type StockOutState,
   type StockOutWarning,
 } from '../../../domain/stock-out.js';
+import { StockOutNotDraftError } from '../../../domain/errors.js';
 import {
   afterCursor,
   draftPage,
@@ -138,10 +139,22 @@ export class PrismaStockOutRepository implements StockOutRepository {
   save(stockOut: StockOut): Promise<StockOut> {
     const s = stockOut.snapshot();
     return this.db.run(async () => {
-      await this.db.client.$executeRaw`
+      // Só rascunhos mudam: a transição acontece uma única vez.
+      const updated = await this.db.client.$executeRaw`
         UPDATE stock_outs SET status = ${s.status}::intake_status,
           confirmed_at = ${s.confirmedAt}, updated_at = ${s.updatedAt}
-        WHERE id = ${s.id}::uuid AND user_id = ${s.userId}::uuid`;
+        WHERE id = ${s.id}::uuid AND user_id = ${s.userId}::uuid
+          AND status = 'draft'`;
+      if (!updated) {
+        throw new StockOutNotDraftError(
+          s.id,
+          s.status === 'confirmed'
+            ? 'confirm'
+            : s.status === 'cancelled'
+              ? 'cancel'
+              : 'edit',
+        );
+      }
       if (s.status !== 'cancelled') {
         await this.db.client.$executeRaw`
           DELETE FROM stock_out_items WHERE stock_out_id = ${s.id}::uuid`;

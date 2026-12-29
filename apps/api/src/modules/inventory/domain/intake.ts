@@ -148,6 +148,15 @@ export class Intake {
     };
   }
 
+  /** Revisa os itens e devolve os incluídos, antes de resolver produtos. */
+  review(revision: Partial<IntakeRevision>, now: Date): IntakeItem[] {
+    this.assertDraft('confirm');
+    const revised = this.revise(revision);
+    const included = requireIncluded(revised.items);
+    this.state = { ...this.state, ...revised, updatedAt: now };
+    return included;
+  }
+
   confirm(confirmation: IntakeConfirmation): IntakeConfirmed {
     this.assertDraft('confirm');
     const { items, storeName } = this.revise(confirmation);
