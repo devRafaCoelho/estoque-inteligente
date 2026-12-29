@@ -40,6 +40,10 @@ export class CatalogAdapter implements ProductCatalog {
     );
   }
 
+  views(scope: InventoryScope, ids: readonly string[]) {
+    return this.catalog.findManyByIds(scope, [...ids]);
+  }
+
   async hints(scope: InventoryScope) {
     return (await this.catalog.listForMatching(scope))
       .slice(0, MAX_HINTS)

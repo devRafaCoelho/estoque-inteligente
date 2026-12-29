@@ -29,7 +29,7 @@
 |--------|-------|----|
 | `feat/ei-130-stock-out-foundation` | EI-130, EI-131, EI-132 | [#67](https://github.com/devRafaCoelho/estoque-inteligente/pull/67) |
 | `feat/ei-133-stock-out-draft-routes` | EI-133, EI-134, EI-135 | [#68](https://github.com/devRafaCoelho/estoque-inteligente/pull/68) |
-| `feat/ei-136-quick-stock-out` | EI-136, EI-137 | *(execução)* |
+| `feat/ei-136-quick-stock-out` | EI-136, EI-137 | [#69](https://github.com/devRafaCoelho/estoque-inteligente/pull/69) |
 | `docs/ei-138-close-stock-out` | EI-138, EI-139 | *(execução)* |
 
 ---
@@ -159,7 +159,7 @@
 
 ## Atalhos
 
-- [ ] **EI-136. Implementar os atalhos de consumo**
+- [x] **EI-136. Implementar os atalhos de consumo**
   - **Atende:** CA-09, CA-10, CA-12 (RF-07, RF-08, RN-08, RN-09)
   - **Camada:** api
   - **Depende de:** EI-133
@@ -174,12 +174,12 @@
     1. Dado saldo 5 quando consumo 2 então resta 3; consumir 10 é recusado.
     2. Dado saldo 0 quando marco como esgotado então não há movimentação.
     3. Dado alertas indisponíveis então o atalho conclui.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `QuickConsume`, `QuickMarkOut`, `QuickStockOut`, porta `StockAlerts` e `ProductCatalog.views`.
+  - **Resultado:** pass — `vitest run quick-stock-out` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-137. Migrar as rotas dos atalhos**
+- [x] **EI-137. Migrar as rotas dos atalhos**
   - **Atende:** CA-09, CA-10, CA-11, CA-12, CA-14 (RF-09, RN-01, RNF-01)
   - **Camada:** api
   - **Depende de:** EI-136
@@ -193,10 +193,10 @@
   - **Teste:** `apps/api/test/quick-stock-out.int.spec.ts` (criar) e `pnpm test:e2e` + cenários:
     1. Dado saldo 10 e consumos paralelos de 3 e 4 então resta 3; com saldo 5 só um é aceito.
     2. Dado um produto marcado como esgotado então o alerta é gerado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `QuickStockOutController` expõe `consume` e `mark-out`; rota, controller e serviço de produtos saíram do legado.
+  - **Resultado:** pass — `vitest run quick-stock-out` (5/5) e `pnpm test:e2e` (214 testes de integração e 25 verificações e2e). Gate: `pnpm verify` passou.
+  - **Achados:** Os testes de paridade do catálogo passaram a montar a resposta legada com `ProductRepository` e `productDto`, que continuam no legado.
+  - **Aprendizado:** Travar a linha do produto com `FOR NO KEY UPDATE` faz o segundo atalho esperar o primeiro e ler o saldo já atualizado, sem perder alterações.
 
 ## Validação e fechamento
 
