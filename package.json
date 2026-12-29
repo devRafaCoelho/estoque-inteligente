@@ -11,6 +11,7 @@
     "format:check": "prettier --check .",
     "lint:arch": "depcruise apps packages legacy --config .dependency-cruiser.cjs",
     "test": "pnpm -r test && node --test \"tools/*.test.mjs\"",
+    "test:e2e": "node tools/run-e2e.mjs",
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm lint:arch && pnpm test"
   },
   "packageManager": "pnpm@12.31.0",
@@ -18,6 +19,8 @@
     "node": "26.x"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@estoque/config": "workspace:*",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",

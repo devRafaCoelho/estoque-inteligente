@@ -34,7 +34,7 @@
 | `chore/ei-013-architecture-lint` | EI-013 | [#3](https://github.com/devRafaCoelho/estoque-inteligente/pull/3) |
 | `chore/ei-014-verify-script` | EI-014 | [#4](https://github.com/devRafaCoelho/estoque-inteligente/pull/4) |
 | `chore/ei-015-local-postgres` | EI-015, EI-016 | [#5](https://github.com/devRafaCoelho/estoque-inteligente/pull/5) |
-| `chore/ei-017-ci-workflow` | EI-017 | |
+| `chore/ei-017-ci-workflow` | EI-017 | [#6](https://github.com/devRafaCoelho/estoque-inteligente/pull/6) |
 | `chore/ei-018-protect-main` | EI-018 | |
 | `chore/ei-019-switch-deploys` | EI-019, EI-020 | |
 | `docs/ei-021-monorepo-docs` | EI-021 | |
@@ -222,7 +222,7 @@
 
 ## CI e proteção da main
 
-- [ ] **EI-017. Criar o workflow de CI no GitHub Actions**
+- [~] **EI-017. Criar o workflow de CI no GitHub Actions**
   - **Atende:** CA-09 (RF-09, RNF-03, RNF-04), CA-11 (RF-11), CA-16 (RNF-05)
   - **Camada:** infra
   - **Modo:** pair
