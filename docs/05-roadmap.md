@@ -80,7 +80,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** SOLID e inversão de dependência com DI do Nest (`04-arquitetura.md` §2); camadas (`04-arquitetura.md` §3); erros RFC 9457 (`06-api-rest.md` §5); logs estruturados e correlation id (`08-observabilidade.md` §2); ORM, migrations e triggers (`07-banco-de-dados.md` §3–4); Dockerfile multi-stage e graceful shutdown (`05-docker-kubernetes.md` §2); Strangler Fig (Martin Fowler).
 **Pronto quando:** em produção pessoal todas as requisições passam pelo Nest; o app funciona igual; erros saem no formato RFC 9457 nas rotas do Nest.
-**Specs sugeridas:** `003-api-nest-esqueleto`, `004-strangler-fig`.
+**Specs sugeridas:** [`003-api-nest-esqueleto`](./specs/003-api-nest-esqueleto/spec.md), [`004-strangler-fig`](./specs/004-strangler-fig/spec.md).
 
 ## Etapa 3 — Módulos em camadas: conta, casa, catálogo
 
