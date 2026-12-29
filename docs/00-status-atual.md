@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 2](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig) — specs [003](./specs/003-api-nest-esqueleto/spec.md) e [004](./specs/004-strangler-fig/spec.md) aprovadas.
+**Etapa atual:** [Etapa 2](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig) — [spec 003](./specs/003-api-nest-esqueleto/spec.md) em execução e [spec 004](./specs/004-strangler-fig/spec.md) aprovada.
 
 ## O que existe hoje
 
@@ -34,7 +34,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 2 do [roadmap](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
-2. Seguir com a EI-023 em [`tasks.md`](./specs/003-api-nest-esqueleto/tasks.md), com `executar-feature`.
+2. Seguir com a EI-025 em [`tasks.md`](./specs/003-api-nest-esqueleto/tasks.md), com `executar-feature`.
 
 ### Pendências que não bloqueiam
 

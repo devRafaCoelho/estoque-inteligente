@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container) e GitHub Actions
-**Status geral:** em planejamento
+**Status geral:** em execução
 
 ## Cobertura
 | CA | Tasks |
@@ -30,7 +30,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `chore/ei-023-api-skeleton` | EI-023, EI-024 | |
+| `chore/ei-023-api-skeleton` | EI-023, EI-024 | [#14](https://github.com/devRafaCoelho/estoque-inteligente/pull/14) |
 | `feat/ei-025-api-config` | EI-025 | |
 | `feat/ei-026-prisma-baseline` | EI-026, EI-027 | |
 | `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | |

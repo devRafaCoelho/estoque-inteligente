@@ -1,6 +1,6 @@
 # 003 — Esqueleto da API Nest e migrations
 
-**Status:** aprovada
+**Status:** em execução
 **Contexto (módulo):** plataforma
 **Etapa:** [2](../../05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig)
 **ADRs relacionados:** [ADR-0003](../../adr/0003-monorepo-com-contratos-compartilhados.md), [ADR-0004](../../adr/0004-api-nestjs-monolito-modular.md), [ADR-0008](../../adr/0008-postgres-neon-prisma-migrations.md), [ADR-0013](../../adr/0013-observabilidade.md), [ADR-0015](../../adr/0015-idioma-codigo-ingles-docs-portugues.md), [ADR-0017](../../adr/0017-branches-curtas-pr-ci-obrigatorio.md), [ADR-0019](../../adr/0019-validacao-zod-nativa-do-nest.md), [ADR-0020](../../adr/0020-erros-rfc-9457-compativeis-com-web-legado.md)
