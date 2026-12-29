@@ -197,6 +197,9 @@ importers:
       globals:
         specifier: ^17.15.1
         version: 17.15.1
+      pg:
+        specifier: ~8.22.0
+        version: 8.22.0
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
