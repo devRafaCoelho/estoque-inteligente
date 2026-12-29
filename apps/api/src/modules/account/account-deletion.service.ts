@@ -2,6 +2,7 @@ import type { AccountDeleteResponse } from '@estoque/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { TransactionRunner } from '../../shared/database/transaction-runner.js';
+import { IdempotencyStore } from '../../shared/idempotency/idempotency.store.js';
 import type { EventLogger } from '../../shared/logging/logger.js';
 import { AccountDeletionHooks } from './account-deletion.hook.js';
 import { AuthIdentityRepository } from './auth-identity.repository.js';
@@ -23,6 +24,8 @@ export class AccountDeletionService {
     private readonly resets: Pick<PasswordResetRepository, 'deleteAll'>,
     @Inject(AccountDeletionHooks)
     private readonly hooks: Pick<AccountDeletionHooks, 'run'>,
+    @Inject(IdempotencyStore)
+    private readonly idempotency: Pick<IdempotencyStore, 'deleteAll'>,
     @Inject(TransactionRunner)
     private readonly tx: Pick<TransactionRunner, 'run'>,
     @Inject(PinoLogger) private readonly logger: EventLogger,
@@ -40,6 +43,8 @@ export class AccountDeletionService {
 
       await this.identities.deleteAll(userId);
       await this.resets.deleteAll(userId);
+      // A conta é anonimizada, então a cascata da FK não acontece.
+      await this.idempotency.deleteAll(userId);
       await this.users.anonymize(userId);
       return true;
     });

@@ -15,6 +15,7 @@ import { EmailModule } from './shared/email/email.module.js';
 import { ErrorsModule } from './shared/errors/errors.module.js';
 import { HealthModule } from './shared/health/health.module.js';
 import { HouseholdScopeModule } from './shared/household-scope/household-scope.module.js';
+import { IdempotencyModule } from './shared/idempotency/idempotency.module.js';
 import { createLogger, type AppLogger } from './shared/logging/logger.js';
 import { loggingModule } from './shared/logging/logging.module.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
@@ -45,6 +46,7 @@ export class AppModule {
         AuthModule,
         EmailModule,
         RateLimitModule,
+        IdempotencyModule,
         HealthModule,
         account,
         HouseholdScopeModule.forRoot(household),

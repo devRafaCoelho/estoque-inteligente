@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ProductSchema } from './product.js';
 import { ProductCategorySchema, StockUnitSchema } from './reference.js';
 
 export const MAX_INTAKE_ITEMS = 200;
@@ -59,6 +60,24 @@ export const IntakeUpdateRequestSchema = z.object({
   items,
 });
 export type IntakeUpdateRequest = z.infer<typeof IntakeUpdateRequestSchema>;
+
+export const IdempotencyKeySchema = z
+  .string()
+  .regex(
+    /^[\x21-\x7E]{1,255}$/,
+    'Idempotency-Key deve ter de 1 a 255 caracteres ASCII visíveis',
+  );
+
+export const IntakeConfirmRequestSchema = z.object({
+  storeName: optionalText(200),
+  /** Data ou data e hora ISO 8601. Ausente usa o instante da confirmação. */
+  purchasedAt: z
+    .union([z.iso.date(), z.iso.datetime({ offset: true })])
+    .nullable()
+    .optional(),
+  items,
+});
+export type IntakeConfirmRequest = z.infer<typeof IntakeConfirmRequestSchema>;
 
 export const IntakeParseTextRequestSchema = z.object({
   text: z.string().min(3).max(4000),
@@ -141,3 +160,19 @@ export type IntakeListResponse = z.infer<typeof IntakeListResponseSchema>;
 
 export const DraftClearResponseSchema = z.object({ cleared: z.number() });
 export type DraftClearResponse = z.infer<typeof DraftClearResponseSchema>;
+
+export const ConfirmedPurchaseSchema = z.object({
+  id: z.string(),
+  totalAmount: z.number(),
+  storeName: z.string().nullable(),
+  purchasedAt: z.string(),
+});
+export type ConfirmedPurchase = z.infer<typeof ConfirmedPurchaseSchema>;
+
+export const IntakeConfirmResponseSchema = z.object({
+  intake: IntakeSchema,
+  /** Um elemento por item aplicado, na ordem dos itens. */
+  products: z.array(ProductSchema),
+  purchase: ConfirmedPurchaseSchema.nullable(),
+});
+export type IntakeConfirmResponse = z.infer<typeof IntakeConfirmResponseSchema>;
