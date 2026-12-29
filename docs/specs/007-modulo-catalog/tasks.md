@@ -31,7 +31,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-086-catalog-foundation` | EI-086, EI-087, EI-088, EI-089 | [#43](https://github.com/devRafaCoelho/estoque-inteligente/pull/43) |
-| `feat/ei-090-reference-routes` | EI-090 | *(execução)* |
+| `feat/ei-090-reference-routes` | EI-090 | [#44](https://github.com/devRafaCoelho/estoque-inteligente/pull/44) |
 | `feat/ei-091-product-routes` | EI-091, EI-092 | *(execução)* |
 | `feat/ei-093-product-aliases` | EI-093, EI-094 | *(execução)* |
 | `docs/ei-095-close-catalog` | EI-095 | *(execução)* |
@@ -116,7 +116,7 @@
 
 ## Referências
 
-- [ ] **EI-090. Migrar as rotas de referência**
+- [x] **EI-090. Migrar as rotas de referência**
   - **Atende:** CA-01, CA-16 (RF-01, RF-13, RN-01)
   - **Camada:** api
   - **Depende de:** EI-089
@@ -129,10 +129,10 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/catalog-reference.int.spec.ts` (criar) + cenários:
     1. Dado o seed quando chamo as rotas sem token então a resposta é igual à do serviço legado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Rotas de referência no Nest; rotas e `CatalogController` removidos do legado.
+  - **Resultado:** pass — `catalog-reference.int.spec.ts` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** `tools/smoke-image.mjs` passou a conferir o legado por `/api/nf/coverage`. A requisição segurada durante o `SIGTERM` continua em `/api/product-categories`, agora atendida pelo Nest.
+  - **Aprendizado:** —
 
 ## Produtos
 
