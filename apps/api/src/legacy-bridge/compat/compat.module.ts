@@ -5,6 +5,7 @@ import {
   PRODUCT_LIST_CLEANUP,
   STOCK_ALERTS,
 } from '../../modules/catalog/catalog.collaborators.js';
+import { STOCK_ALERTS as INVENTORY_STOCK_ALERTS } from '../../modules/inventory/application/ports/stock-alerts.js';
 import { CompatProductListCleanup } from './product-list-cleanup.js';
 import { CompatPushSubscriptionsReader } from './push-subscriptions.reader.js';
 import { CompatPushSubscriptionsRemover } from './push-subscriptions.remover.js';
@@ -16,6 +17,7 @@ import { CompatStockAlerts } from './stock-alerts.js';
   providers: [
     { provide: PRODUCT_LIST_CLEANUP, useClass: CompatProductListCleanup },
     { provide: STOCK_ALERTS, useClass: CompatStockAlerts },
+    { provide: INVENTORY_STOCK_ALERTS, useExisting: STOCK_ALERTS },
     {
       provide: PUSH_SUBSCRIPTIONS_READER,
       useClass: CompatPushSubscriptionsReader,
@@ -31,6 +33,7 @@ import { CompatStockAlerts } from './stock-alerts.js';
   exports: [
     PRODUCT_LIST_CLEANUP,
     STOCK_ALERTS,
+    INVENTORY_STOCK_ALERTS,
     ACCOUNT_DELETION_HOOKS,
     PUSH_SUBSCRIPTIONS_READER,
     CompatShoppingListsAttacher,

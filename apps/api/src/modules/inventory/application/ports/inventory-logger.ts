@@ -22,6 +22,12 @@ export interface InventoryLogger {
     itemCount: number;
     discardedCount: number;
   }): void;
+  quickStockOut(event: {
+    kind: 'consume' | 'mark_out';
+    productId: string;
+    userId: string;
+  }): void;
+  alertsFailed(event: { userId: string; reason: string }): void;
   nfLogFailed(event: { stateCode: string }): void;
 }
 export const INVENTORY_LOGGER = Symbol('INVENTORY_LOGGER');

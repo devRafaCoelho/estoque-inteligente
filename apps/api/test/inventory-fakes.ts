@@ -1,3 +1,7 @@
+import { QuickStockOut } from '../src/modules/inventory/application/quick-stock-out.js';
+import { QuickConsume } from '../src/modules/inventory/application/use-cases/quick-consume.js';
+import { QuickMarkOut } from '../src/modules/inventory/application/use-cases/quick-mark-out.js';
+import type { StockAlerts } from '../src/modules/inventory/application/ports/stock-alerts.js';
 import { CancelStockOut } from '../src/modules/inventory/application/use-cases/cancel-stock-out.js';
 import { ClearStockOutDrafts } from '../src/modules/inventory/application/use-cases/clear-stock-out-drafts.js';
 import { CreateStockOutDraft } from '../src/modules/inventory/application/use-cases/create-stock-out-draft.js';
@@ -356,6 +360,26 @@ export class InMemoryCatalog implements ProductCatalog, ProductMatcher {
     return this.in(scope).filter((p) => ids.includes(p.id));
   }
 
+  ledger?: InMemoryStockLedger;
+
+  async views(scope: InventoryScope, ids: readonly string[]) {
+    return (await this.findMany(scope, ids)).map((p) => ({
+      id: p.id,
+      name: p.name,
+      category: p.category,
+      quantity: this.ledger?.balanceOf(p.id) ?? 0,
+      unit: p.unit,
+      minQuantity: 1,
+      stockStatus: 'ok' as const,
+      avgUnitPrice: null,
+      lastPurchasedAt: null,
+      lastConsumedAt: null,
+      avgWeeklyUsage: null,
+      repurchaseDays: null,
+      active: true,
+    }));
+  }
+
   async hints(scope: InventoryScope) {
     return this.in(scope).map((p) => p.name);
   }
@@ -385,6 +409,12 @@ export class RecordingLogger implements InventoryLogger {
   }
   stockOutDrafted(f: object) {
     this.record('stockOutDrafted', f);
+  }
+  quickStockOut(f: object) {
+    this.record('quickStockOut', f);
+  }
+  alertsFailed(f: object) {
+    this.record('alertsFailed', f);
   }
   nfLogFailed(f: object) {
     this.record('nfLogFailed', f);
@@ -558,6 +588,16 @@ export function textParserOf(items: [string, number][]) {
   return parser;
 }
 
+export class FakeStockAlerts implements StockAlerts {
+  readonly evaluated: string[] = [];
+  broken = false;
+
+  async evaluate(userId: string) {
+    if (this.broken) throw new Error('alerts down');
+    this.evaluated.push(userId);
+  }
+}
+
 export function stockOutFakes() {
   const f = inventoryFakes();
   const { uow, ledger, clock, estimates } = f;
@@ -565,12 +605,18 @@ export function stockOutFakes() {
   const catalog = new InMemoryCatalog();
   const logger = new RecordingLogger();
   const stockOutDrafter = new StockOutDrafter(uow, stockOuts, clock, logger);
+  catalog.ledger = ledger;
+  const alerts = new FakeStockAlerts();
+  const quick = new QuickStockOut(uow, f.apply, catalog, alerts, logger);
   return {
     ...f,
     stockOuts,
     catalog,
     logger,
     stockOutDrafter,
+    alerts,
+    consume: new QuickConsume(quick),
+    markOut: new QuickMarkOut(quick),
     product: (
       name: string,
       quantity: number,

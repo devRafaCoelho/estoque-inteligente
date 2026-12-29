@@ -40,6 +40,20 @@ export class PinoInventoryLogger implements InventoryLogger {
     );
   }
 
+  quickStockOut(fields: Event<'quickStockOut'>) {
+    this.logger.info(
+      { event: 'inventory.quick_stock_out', ...fields },
+      'inventory.quick_stock_out',
+    );
+  }
+
+  alertsFailed(fields: Event<'alertsFailed'>) {
+    this.logger.warn(
+      { event: 'inventory.alerts_failed', ...fields },
+      'inventory.alerts_failed',
+    );
+  }
+
   nfLogFailed(fields: Event<'nfLogFailed'>) {
     this.logger.warn(
       { event: 'inventory.nf_log_failed', ...fields },

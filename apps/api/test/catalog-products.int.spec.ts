@@ -60,9 +60,32 @@ describe('product routes', () => {
   beforeAll(async () => {
     app = await startContractApp();
     prisma = app.get(PrismaService);
-    legacy = createRequire(import.meta.url)(
-      '@estoque/legacy-api/src/services/ProductService.js',
-    ) as LegacyProducts;
+    const load = createRequire(import.meta.url);
+    const products = load(
+      '@estoque/legacy-api/src/repositories/ProductRepository.js',
+    ) as {
+      list(userId: string, filters: object): Promise<object[]>;
+      findById(userId: string, id: string): Promise<object>;
+    };
+    const movements = load(
+      '@estoque/legacy-api/src/repositories/StockMovementRepository.js',
+    ) as { listByProduct(userId: string, id: string): Promise<object[]> };
+    const dto = load('@estoque/legacy-api/src/dto/v1/productDto.js') as {
+      ProductListDto(row: object): unknown;
+      ProductDetailDto(row: object, movements: object[]): unknown;
+    };
+    // Mesma montagem que o serviço legado removido fazia.
+    legacy = {
+      list: async (userId, filters) =>
+        (await products.list(userId, filters)).map((r) =>
+          dto.ProductListDto(r),
+        ),
+      get: async (userId, id) =>
+        dto.ProductDetailDto(
+          await products.findById(userId, id),
+          await movements.listByProduct(userId, id),
+        ),
+    };
   });
   afterAll(() => app.close());
 
@@ -367,7 +390,7 @@ describe('product routes', () => {
     await app.fail(call(me, 'DELETE', `/${id}`), 404);
   });
 
-  it('leaves consume and mark-out to legacy [CA-16]', async () => {
+  it('serves every product route from Nest [CA-16]', async () => {
     const me = await person();
     const { id } = await create(me, { name: 'Arroz', quantity: 5 });
 
@@ -376,7 +399,7 @@ describe('product routes', () => {
       await call(me, 'POST', `/${id}/mark-out`, {}),
     ]) {
       expect(res.status).toBe(200);
-      expect(app.upstreamOf(res)).toBe('legacy');
+      expect(app.upstreamOf(res)).toBe('nest');
     }
     expect((await detail(me, id)).quantity).toBe(0);
 

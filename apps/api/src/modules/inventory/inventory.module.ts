@@ -4,6 +4,7 @@ import {
   type InjectionToken,
   type OnModuleInit,
   type Provider,
+  type Type,
 } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { APP_CONFIG, type AppConfig } from '../../shared/config/config.js';
@@ -105,6 +106,15 @@ import {
 } from './application/ports/stock-ledger.js';
 import { PrismaStockOutRepository } from './adapters/out/persistence/prisma-stock-out-repository.js';
 import { StockOutsController } from './adapters/in/http/stock-outs.controller.js';
+import { QuickStockOut } from './application/quick-stock-out.js';
+import { QuickConsume } from './application/use-cases/quick-consume.js';
+import { QuickMarkOut } from './application/use-cases/quick-mark-out.js';
+import { ApplyStockChanges } from './application/use-cases/apply-stock-changes.js';
+import {
+  STOCK_ALERTS,
+  type StockAlerts,
+} from './application/ports/stock-alerts.js';
+import { QuickStockOutController } from './adapters/in/http/quick-stock-out.controller.js';
 import { InventoryLedgerModule } from './inventory-ledger.module.js';
 
 /** Dependência declarada com o tipo que o token entrega. */
@@ -154,7 +164,12 @@ const outDrafter = dep<StockOutDrafter>(StockOutDrafter);
 const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
 
 @Module({
-  controllers: [IntakesController, NfController, StockOutsController],
+  controllers: [
+    IntakesController,
+    NfController,
+    StockOutsController,
+    QuickStockOutController,
+  ],
   providers: [
     provide(
       INTAKE_REPOSITORY,
@@ -233,6 +248,16 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
     useCase(CancelStockOut, uow, stockOuts, clock),
     useCase(ClearStockOutDrafts, stockOuts, clock),
     useCase(
+      QuickStockOut,
+      uow,
+      dep<ApplyStockChanges>(ApplyStockChanges),
+      catalog,
+      dep<StockAlerts>(STOCK_ALERTS),
+      logger,
+    ),
+    useCase(QuickConsume, dep<QuickStockOut>(QuickStockOut)),
+    useCase(QuickMarkOut, dep<QuickStockOut>(QuickStockOut)),
+    useCase(
       IntakeDraftsFacade,
       dep<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER),
       dep<ParseIntakeText>(ParseIntakeText),
@@ -242,11 +267,15 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
   exports: [IntakeDraftsFacade],
 })
 export class InventoryModule implements OnModuleInit {
-  /** `catalog` é a mesma instância de `CatalogModule` usada pela aplicação. */
-  static withDeps(catalogModule: DynamicModule): DynamicModule {
+  /** `catalog` é a mesma instância de `CatalogModule` usada pela aplicação.
+   * `collaborators` fornece as portas de outros contextos. */
+  static withDeps(
+    catalogModule: DynamicModule,
+    collaborators: Type,
+  ): DynamicModule {
     return {
       module: InventoryModule,
-      imports: [InventoryLedgerModule, catalogModule],
+      imports: [InventoryLedgerModule, catalogModule, collaborators],
     };
   }
 

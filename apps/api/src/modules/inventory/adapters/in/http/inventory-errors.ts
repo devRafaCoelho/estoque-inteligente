@@ -1,6 +1,7 @@
 import type { DomainErrorRegistry } from '../../../../../shared/errors/domain-error.registry.js';
 import type { Problem } from '../../../../../shared/errors/problem.js';
 import {
+  InsufficientStockError,
   IntakeNotDraftError,
   IntakeNotFoundError,
   InventoryError,
@@ -73,6 +74,7 @@ export function toProblem(error: InventoryError): Problem {
   }
   if (
     error instanceof IntakeNotDraftError ||
+    error instanceof InsufficientStockError ||
     error instanceof StockOutNotDraftError ||
     error instanceof InvalidDraftStatusError
   ) {
