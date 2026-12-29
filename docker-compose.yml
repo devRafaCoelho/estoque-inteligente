@@ -1,0 +1,28 @@
+name: estoque-inteligente
+
+services:
+  postgres:
+    image: postgres:17
+    # Credenciais apenas para desenvolvimento local.
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: estoque_inteligente
+    ports:
+      # 5433 evita conflito com um PostgreSQL instalado na máquina.
+      - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP, para não acusar pronto durante a inicialização temporária.
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U postgres -d estoque_inteligente',
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres-data:

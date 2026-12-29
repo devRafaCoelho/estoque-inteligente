@@ -33,7 +33,7 @@
 | `chore/ei-012-shared-config-and-contracts` | EI-012 | [#2](https://github.com/devRafaCoelho/estoque-inteligente/pull/2) |
 | `chore/ei-013-architecture-lint` | EI-013 | [#3](https://github.com/devRafaCoelho/estoque-inteligente/pull/3) |
 | `chore/ei-014-verify-script` | EI-014 | [#4](https://github.com/devRafaCoelho/estoque-inteligente/pull/4) |
-| `chore/ei-015-local-postgres` | EI-015, EI-016 | |
+| `chore/ei-015-local-postgres` | EI-015, EI-016 | [#5](https://github.com/devRafaCoelho/estoque-inteligente/pull/5) |
 | `chore/ei-017-ci-workflow` | EI-017 | |
 | `chore/ei-018-protect-main` | EI-018 | |
 | `chore/ei-019-switch-deploys` | EI-019, EI-020 | |
@@ -181,7 +181,7 @@
 
 ## Banco local
 
-- [ ] **EI-015. Subir o Postgres local com Docker Compose**
+- [x] **EI-015. Subir o Postgres local com Docker Compose**
   - **Atende:** CA-07 (RF-08)
   - **Camada:** infra
   - **Modo:** pair
@@ -196,12 +196,12 @@
   - **Teste:** Roteiro no terminal:
     1. Dado `docker compose up -d --wait` quando consulto `docker compose ps` então o serviço está `healthy`.
     2. Dado uma tabela criada quando derrubo e subo de novo então ela continua lá.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `docker-compose.yml` com `postgres:17`, volume `postgres-data`, `healthcheck` e porta publicada em `127.0.0.1` (padrão 5433, configurável por `POSTGRES_PORT`).
+  - **Resultado:** pass — serviço `healthy` após `docker compose up -d --wait`; uma tabela de teste sobreviveu a `docker compose down` e nova subida. Gate: `pnpm verify` passou.
+  - **Achados:** a porta padrão é 5433 para não conflitar com o PostgreSQL instalado na máquina.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
-- [ ] **EI-016. Criar o script de carga do schema local**
+- [x] **EI-016. Criar o script de carga do schema local**
   - **Atende:** CA-07 (RF-08), CA-08 (RN-03)
   - **Camada:** infra
   - **Modo:** agente
@@ -216,9 +216,9 @@
   - **Teste:** `tools/db-setup.test.mjs` (criar) + conferência manual:
     1. Dado uma URL do Neon quando valido o host então o script recusa.
     2. Dado um volume vazio quando rodo `pnpm db:setup` duas vezes então há 27 tabelas, `pgcrypto` e `pg_trgm`.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `tools/db-setup.mjs` e `pnpm db:setup`; `legacy/api/.env.example` e o `.env` local apontando para o container.
+  - **Resultado:** pass — `node --test tools/db-setup.test.mjs` (7/7); duas execuções de `pnpm db:setup` num volume vazio resultaram em 27 tabelas, `pgcrypto` e `pg_trgm`; a API subiu contra o container e respondeu `401` a um login inexistente. Gate: `pnpm verify` passou.
+  - **Achados:** o script também recusa `host` e `hostaddr` na query da URL, que o `pg` usaria no lugar do host. `DATABASE_URL` no ambiente tem precedência sobre o `.env`.
 
 ## CI e proteção da main
 
