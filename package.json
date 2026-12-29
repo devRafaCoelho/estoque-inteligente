@@ -4,7 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @estoque/contracts build && pnpm -r typecheck",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "lint:arch": "depcruise apps packages legacy --config .dependency-cruiser.cjs",
+    "test": "pnpm -r test && node --test \"tools/*.test.mjs\"",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm lint:arch && pnpm test"
   },
   "packageManager": "pnpm@12.31.0",
   "engines": {

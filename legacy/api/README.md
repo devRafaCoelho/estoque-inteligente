@@ -167,7 +167,7 @@ Observabilidade: `nf_collector_logs`, `GET /api/nf/coverage`, `GET /api/nf/colle
 Com a API no ar (quando o teste exigir HTTP):
 
 ```bash
-npm run test:api
+npm run test:e2e
 ```
 
 Testes unitários / de domínio (não precisam de servidor, salvo se o próprio script subir/usar DB):

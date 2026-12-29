@@ -34,7 +34,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 1 do [roadmap](./05-roadmap.md#etapa-1--fundação-do-monorepo).
-2. Seguir com a EI-014 em [`tasks.md`](./specs/002-monorepo-e-ci/tasks.md), com `executar-feature`.
+2. Seguir com a EI-015 em [`tasks.md`](./specs/002-monorepo-e-ci/tasks.md), com `executar-feature`.
 
 ### Preparação para a Etapa 1
 

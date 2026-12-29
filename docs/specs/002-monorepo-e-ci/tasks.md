@@ -32,7 +32,7 @@
 | `chore/ei-011-import-legacy-apps` | EI-011 | [#1](https://github.com/devRafaCoelho/estoque-inteligente/pull/1) |
 | `chore/ei-012-shared-config-and-contracts` | EI-012 | [#2](https://github.com/devRafaCoelho/estoque-inteligente/pull/2) |
 | `chore/ei-013-architecture-lint` | EI-013 | [#3](https://github.com/devRafaCoelho/estoque-inteligente/pull/3) |
-| `chore/ei-014-verify-script` | EI-014 | |
+| `chore/ei-014-verify-script` | EI-014 | [#4](https://github.com/devRafaCoelho/estoque-inteligente/pull/4) |
 | `chore/ei-015-local-postgres` | EI-015, EI-016 | |
 | `chore/ei-017-ci-workflow` | EI-017 | |
 | `chore/ei-018-protect-main` | EI-018 | |
@@ -157,7 +157,7 @@
     - `no-circular` ignora `legacy/` e vale para `apps/web`, que hoje não tem ciclos.
   - **Aprendizado:** não houve prática; a pedido do usuário, o agente escreveu as regras.
 
-- [ ] **EI-014. Reunir as checagens em `pnpm verify`**
+- [x] **EI-014. Reunir as checagens em `pnpm verify`**
   - **Atende:** CA-03, CA-05, CA-06 (RF-07, RN-01, RN-03)
   - **Camada:** infra
   - **Modo:** agente
@@ -172,9 +172,12 @@
   - **Teste:** `pnpm verify`:
     1. Dado o repositório limpo quando rodo `pnpm verify` então termina com 0.
     2. Dado um erro de tipo temporário em `contracts` então termina com erro (desfazer em seguida).
-  - **Done:**
-  - **Resultado:**
+  - **Done:** `tools/run-legacy-tests.mjs`; script `test` nos dois pacotes legados e `test:e2e` na API; `typecheck`, `lint`, `format:check`, `lint:arch`, `test` e `verify` na raiz.
+  - **Resultado:** pass — `pnpm verify` terminou com 0, executando 15 testes da API, 4 do web, 4 de `contracts` e 28 das regras de arquitetura. Erros temporários de tipo, lint e formatação e um teste legado falhando terminaram com erro.
   - **Achados:**
+    - Os testes legados rodam numa pasta temporária vazia e sem herdar variáveis da aplicação, porque o `dotenv.config()` não respeita `DOTENV_CONFIG_PATH`.
+    - `pnpm typecheck` compila `@estoque/contracts` antes, para que `dist/` exista quando houver consumidores.
+    - `test:api` virou `test:e2e`; a menção em `legacy/api/README.md` foi atualizada. `db:setup` entra na EI-016.
 
 ## Banco local
 
