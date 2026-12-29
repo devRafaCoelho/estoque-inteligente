@@ -5,9 +5,6 @@ const shoppingListRoutes = require("./shoppingListRoutes");
 const notificationRoutes = require("./notificationRoutes");
 const dashboardRoutes = require("./dashboardRoutes");
 const financeRoutes = require("./financeRoutes");
-const productCategoryRoutes = require("./productCategoryRoutes");
-const stockUnitRoutes = require("./stockUnitRoutes");
-const brazilianStateRoutes = require("./brazilianStateRoutes");
 const chatRoutes = require("./chatRoutes");
 const shoppingListShareRoutes = require("./shoppingListShareRoutes");
 const nfRoutes = require("./nfRoutes");
@@ -22,9 +19,6 @@ function setRoutes(app) {
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/finance", financeRoutes);
-  app.use("/api/product-categories", productCategoryRoutes);
-  app.use("/api/stock-units", stockUnitRoutes);
-  app.use("/api/brazilian-states", brazilianStateRoutes);
   app.use("/api/chat", chatRoutes);
   app.use("/api/nf", nfRoutes);
 }

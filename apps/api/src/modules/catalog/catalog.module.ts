@@ -4,9 +4,19 @@ import { AliasRepository } from './alias.repository.js';
 import { CatalogDirectoryService } from './catalog-directory.service.js';
 import { registerCatalogErrors } from './catalog.errors.js';
 import { ProductRepository } from './product.repository.js';
+import { ReferenceController } from './reference.controller.js';
+import { ReferenceRepository } from './reference.repository.js';
+import { ReferenceService } from './reference.service.js';
 
 @Module({
-  providers: [ProductRepository, AliasRepository, CatalogDirectoryService],
+  controllers: [ReferenceController],
+  providers: [
+    ReferenceRepository,
+    ReferenceService,
+    ProductRepository,
+    AliasRepository,
+    CatalogDirectoryService,
+  ],
   exports: [CatalogDirectoryService],
 })
 export class CatalogModule implements OnModuleInit {
