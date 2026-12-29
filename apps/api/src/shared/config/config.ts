@@ -84,3 +84,22 @@ export function parseDatabaseUrl(
   if (!result.success) throw new ConfigError(['DATABASE_URL']);
   return result.data;
 }
+
+/** Conexão sem pooler, exigida pelas migrations. */
+export function parseDirectDatabaseUrl(
+  source: Record<string, string | undefined>,
+): string {
+  const explicit = source.DIRECT_DATABASE_URL;
+  if (explicit) {
+    if (!isPostgresUrl(explicit))
+      throw new ConfigError(['DIRECT_DATABASE_URL']);
+    return explicit;
+  }
+  const value = parseDatabaseUrl(source);
+  const url = new URL(value);
+  if (!url.hostname.endsWith('.neon.tech')) return value;
+  const [endpoint = '', ...domain] = url.hostname.split('.');
+  if (!endpoint.endsWith('-pooler')) return value;
+  url.hostname = [endpoint.slice(0, -'-pooler'.length), ...domain].join('.');
+  return url.href;
+}
