@@ -7,14 +7,14 @@
 
 | Peça | Pasta | Stack | Hospedagem |
 |------|-------|-------|------------|
-| API | `estoque-inteligente-service-api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health) (dorme após inatividade) |
-| Banco | `estoque-inteligente-service-api/database.sql` | PostgreSQL 17, schema único sem migrations | **Neon Free** (`production` e `dev`, Oregon) |
-| Web app | `estoque-inteligente-client/` | React 18 + Vite, JavaScript, MUI, PWA | [Vercel](https://estoque-inteligente-client.vercel.app) |
-| Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo atual) |
+| API | `legacy/api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health) (dorme após inatividade) |
+| Banco | `legacy/api/database.sql` | PostgreSQL 17, schema único sem migrations | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
+| Web app | `apps/web/` | React 18 + Vite, JavaScript, MUI, PWA | [Vercel](https://estoque-inteligente-client.vercel.app) |
+| Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo e do monorepo) |
 
-Cada pasta é um repositório git separado. A raiz do workspace (com `docs/` e `.cursor/`) é o monorepo [devRafaCoelho/estoque-inteligente](https://github.com/devRafaCoelho/estoque-inteligente), que recebe a API e o web ao longo da Etapa 1.
+API, web, `docs/` e `.cursor/` vivem no monorepo pnpm [devRafaCoelho/estoque-inteligente](https://github.com/devRafaCoelho/estoque-inteligente). O [README](../README.md) explica como rodar o projeto.
 
-Os repositórios legados têm só a `main`, sem CI: cada push nela vai direto para produção. O banco de produção começou vazio em 2026-11-12. As URLs do Neon ficam em `~/.estoque-inteligente-secrets/`, fora do workspace.
+A `main` só aceita mudanças por PR com CI verde. O Render publica depois que o CI passa, e os previews da Vercel não acessam a API de produção. O banco de produção começou vazio em 2026-11-12. As URLs do Neon ficam em `~/.estoque-inteligente-secrets/`, fora do workspace.
 
 ### Funcionalidades entregues na versão legada
 

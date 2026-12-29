@@ -2,7 +2,9 @@
 
 ## Estado atual (versão legada)
 
-**Fonte da verdade hoje:** `estoque-inteligente-service-api/database.sql` (DDL único, sem migrations). Catálogos (categorias, unidades, UFs) são preenchidos pela API no boot (`src/bootstrap/ensureReferenceData.js`). Acesso via `pg` com SQL escrito à mão nos repositórios.
+**Fonte da verdade hoje:** `legacy/api/database.sql` (DDL único, sem migrations). Catálogos (categorias, unidades, UFs) são preenchidos pela API no boot (`legacy/api/src/bootstrap/ensureReferenceData.js`). Acesso via `pg` com SQL escrito à mão nos repositórios.
+
+No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` carrega o schema.
 
 | Convenção | Valor |
 |-----------|-------|
