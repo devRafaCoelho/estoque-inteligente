@@ -8,6 +8,11 @@ import type { InjectionToken, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module.js';
 import { loadLegacyApp } from '../src/legacy-bridge/legacy-app.js';
+import {
+  RECEIPT_PARSER,
+  type ReceiptImage,
+  type ReceiptParser,
+} from '../src/modules/inventory/application/ports/receipt-parser.js';
 import { createApiServer } from '../src/server.js';
 import { testLogger, testLogs } from './test-app.js';
 import { testConfig } from './test-config.js';
@@ -42,15 +47,42 @@ export async function startSingleProcess(
     APPLE_CLIENT_ID: '',
     VAPID_PUBLIC_KEY: '',
     VAPID_PRIVATE_KEY: '',
-    UPLOAD_MAX_MB: '1',
     EMAIL_PREVIEW_DIR: path.join(workDir, 'emails'),
   });
 
   const legacy = await loadLegacyApp();
   const builder = Test.createTestingModule({
-    imports: [AppModule.forRoot(testConfig({ ...env, ...apiEnv }), testLogger)],
+    imports: [
+      AppModule.forRoot(
+        testConfig({ ...env, UPLOAD_MAX_MB: '1', ...apiEnv }),
+        testLogger,
+      ),
+    ],
     controllers,
   });
+  let stub: ((file: UploadedFile) => unknown) | undefined;
+  const receipts: ReceiptParser = {
+    async parse(image: ReceiptImage) {
+      if (!stub) throw new Error('Leitor de cupom não simulado.');
+      stub({ ...image, buffer: Buffer.from(image.buffer) });
+      return {
+        action: 'add',
+        parser: 'vision',
+        storeName: null,
+        items: [
+          {
+            name: 'Arroz',
+            quantity: 1,
+            unit: 'kg',
+            category: 'grocery',
+            unitPrice: null,
+            confidence: 0.9,
+          },
+        ],
+      };
+    },
+  };
+  builder.overrideProvider(RECEIPT_PARSER).useValue(receipts);
   for (const [token, value] of overrides) {
     builder.overrideProvider(token).useValue(value);
   }
@@ -67,11 +99,6 @@ export async function startSingleProcess(
   await new Promise<void>((r) => standalone.listen(0, '127.0.0.1', r));
 
   const require = createRequire(import.meta.url);
-  const intake =
-    require('@estoque/legacy-api/src/services/IntakeService.js') as {
-      parseReceiptPhoto(userId: string, file: UploadedFile): Promise<unknown>;
-    };
-
   const { signToken } =
     require('@estoque/legacy-api/src/helpers/signToken.js') as {
       signToken(payload: { sub: string; email: string }): string;
@@ -90,7 +117,7 @@ export async function startSingleProcess(
       testLogs.map((line) => JSON.parse(line) as Record<string, unknown>),
     /** Troca a leitura do cupom, que dependeria de IA externa. */
     stubReceiptParser(fn: (file: UploadedFile) => unknown) {
-      intake.parseReceiptPhoto = async (_userId, file) => fn(file);
+      stub = fn;
     },
     async close() {
       for (const http of [server.http, standalone]) {

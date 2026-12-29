@@ -2,11 +2,6 @@ const IntakeService = require("../services/IntakeService");
 const IntakeConfirmService = require("../services/IntakeConfirmService");
 
 const IntakeController = {
-  async parseImage(req, res) {
-    const intake = await IntakeService.parseReceiptPhoto(req.user.id, req.file);
-    return res.status(201).json({ intake });
-  },
-
   async parseNfQr(req, res) {
     const intake = await IntakeService.parseNfQr(req.user.id, req.body);
     return res.status(201).json({ intake });

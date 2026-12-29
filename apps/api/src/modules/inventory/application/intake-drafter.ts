@@ -50,15 +50,22 @@ export class IntakeDrafter {
       items.map((item) => item.name),
     );
 
+    const storeName = fields.storeName
+      ? storable(fields.storeName).slice(0, 200)
+      : null;
     const intake = Intake.draft({
       ...fields,
       userId: scope.userId,
       now: this.clock.now(),
       rawInput: fields.rawInput ? storable(fields.rawInput) : null,
-      storeName: fields.storeName
-        ? storable(fields.storeName).slice(0, 200)
-        : null,
-      rawPayload: { ...fields.rawPayload, modelItems: items },
+      storeName,
+      rawPayload: {
+        ...fields.rawPayload,
+        ...(fields.rawPayload && 'storeName' in fields.rawPayload
+          ? { storeName }
+          : {}),
+        modelItems: items,
+      },
       items: items.map((item, i) => ({
         ...item,
         quantity: quantities[i] ?? Quantity.positive(item.quantity, item.unit),

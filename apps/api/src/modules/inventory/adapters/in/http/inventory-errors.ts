@@ -6,11 +6,31 @@ import {
   InventoryError,
   InvalidCursorError,
   InvalidDraftStatusError,
+  ReceiptParseError,
   StockProductNotFoundError,
+  type ReceiptFailure,
 } from '../../../domain/errors.js';
+
+// Só os códigos que o legado expunha seguem em `details`.
+const RECEIPT: Partial<Record<ReceiptFailure, [number, boolean]>> = {
+  ai_not_configured: [503, false],
+  empty_image: [400, false],
+  ai_model_unavailable: [503, false],
+  ai_rate_limited: [429, false],
+  ai_auth_failed: [503, true],
+  ai_payload_too_large: [413, true],
+  ai_timeout: [504, true],
+  ai_vision_failed: [422, true],
+};
 
 export function toProblem(error: InventoryError): Problem {
   const detail = error.message;
+  if (error instanceof ReceiptParseError) {
+    const [status, exposed] = RECEIPT[error.code] ?? [422, false];
+    return exposed
+      ? { status, detail, details: { code: error.code } }
+      : { status, detail };
+  }
   if (
     error instanceof IntakeNotFoundError ||
     error instanceof StockProductNotFoundError
