@@ -1,4 +1,4 @@
-undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
+undefined[#60](https://github.com/devRafaCoelho/estoque-inteligente/pull/60)undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)undefined[#58](https://github.com/devRafaCoelho/estoque-inteligente/pull/58)undefined[#57](https://github.com/devRafaCoelho/estoque-inteligente/pull/57)undefined[#56](https://github.com/devRafaCoelho/estoque-inteligente/pull/56)undefined[#55](https://github.com/devRafaCoelho/estoque-inteligente/pull/55)# 009 — Tasks: Entrada por texto, foto e nota fiscal
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -275,7 +275,7 @@ undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)unde
   - **Achados:** —
   - **Aprendizado:** No Nest, guards rodam antes dos pipes e interceptors, então a cota é consumida antes da validação do corpo, como no legado.
 
-- [ ] **EI-118. Migrar a entrada por texto**
+- [x] **EI-118. Migrar a entrada por texto**
   - **Atende:** CA-01, CA-02, CA-05, CA-11, CA-16, CA-17, CA-18 (RF-01, RN-02, RN-05, RN-07, RF-06, RN-04, RN-10, RNF-02, RNF-04, RNF-05, RNF-06, RF-11, RN-01)
   - **Camada:** api
   - **Depende de:** EI-114, EI-116, EI-117
@@ -290,12 +290,12 @@ undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)unde
     1. Dado a API sem IA quando envio "2kg arroz, 1 leite" então recebo `201` com `parser` igual a `heuristic`.
     2. Dado o limite esgotado então recebo `429`, mesmo com corpo inválido.
     3. Dado uma leitura com 201 itens então recebo `422`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `IntakeDrafter`, `ParseIntakeText` e `POST /api/intakes/parse-text` no Nest.
+  - **Resultado:** pass — `vitest run parse-intake-text` (3/3) e `intake-text` (4/4). Gate: `pnpm verify` passou.
+  - **Achados:** Nomes lidos pelo heurístico são cortados em 200 caracteres, limite da coluna.
+  - **Aprendizado:** A leitura acontece fora da unidade de trabalho; só a gravação abre transação. `IntakeDrafter` concentra o trecho comum às três origens.
 
-- [ ] **EI-119. Ligar o assistente legado ao estoque**
+- [x] **EI-119. Ligar o assistente legado ao estoque**
   - **Atende:** CA-10 (RF-05, RN-07)
   - **Camada:** api
   - **Depende de:** EI-118
@@ -309,10 +309,10 @@ undefined[#59](https://github.com/devRafaCoelho/estoque-inteligente/pull/59)unde
   - **Teste:** `apps/api/test/intake-chat.int.spec.ts` (criar) e `legacy/api/tests/proposeIntake.test.mjs` (adaptar) + cenários:
     1. Dado uma proposta do assistente então surge um rascunho `chat` criado por `inventory`, com a cota intacta.
     2. Dado um texto sem itens então o assistente recebe o erro de negócio como antes.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `IntakeDraftsFacade` e ponte registrada no legado na subida do processo único.
+  - **Resultado:** pass — `vitest run intake-chat` (2/2) e `proposeIntake.test.mjs`. Gate: `pnpm verify` passou.
+  - **Achados:** A função fica em `legacy/api/src/services/IntakeDraftsBridge.js`, porque `ChatToolsService` não pode importar `embedded.js` sem ciclo. Falhas inesperadas chegam ao legado com mensagem genérica.
+  - **Aprendizado:** A ponte inverte a direção usual do Strangler Fig: o legado passa a chamar o módulo novo, o que permite apagar a implementação antiga antes de migrar o assistente.
 
 ## Entrada por foto
 

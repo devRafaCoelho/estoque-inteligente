@@ -21,6 +21,7 @@ import { CreateManualIntake } from '../src/modules/inventory/application/use-cas
 import { GetIntake } from '../src/modules/inventory/application/use-cases/get-intake.js';
 import { ListIntakes } from '../src/modules/inventory/application/use-cases/list-intakes.js';
 import { UpdateIntake } from '../src/modules/inventory/application/use-cases/update-intake.js';
+import { IntakeDrafter } from '../src/modules/inventory/application/intake-drafter.js';
 import type { Clock } from '../src/modules/inventory/application/ports/clock.js';
 import type {
   LedgerContext,
@@ -379,6 +380,7 @@ export function intakeFakes() {
     intakes,
     catalog,
     logger,
+    drafter: new IntakeDrafter(uow, intakes, catalog, clock, logger),
     create: new CreateManualIntake(uow, intakes, catalog, clock, logger),
     list: new ListIntakes(intakes),
     get: new GetIntake(intakes),

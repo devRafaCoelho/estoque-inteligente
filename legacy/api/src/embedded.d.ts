@@ -5,5 +5,16 @@ declare const embedded: {
   warmUp(): Promise<void>;
   close(): Promise<void>;
   evaluateStockAlerts(userId: string): Promise<void>;
+  useIntakeDrafts(
+    drafts:
+      | ((
+          userId: string,
+          text: string,
+        ) => Promise<
+          | { intake: object }
+          | { error: { message: string; status: number; details?: object } }
+        >)
+      | null,
+  ): void;
 };
 export = embedded;

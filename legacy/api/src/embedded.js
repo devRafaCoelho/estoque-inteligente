@@ -4,6 +4,7 @@ const app = require("./app");
 const db = require("./config/db");
 const logger = require("./utils/logger");
 const EmailService = require("./services/EmailService");
+const IntakeDraftsBridge = require("./services/IntakeDraftsBridge");
 const StockMonitorService = require("./services/StockMonitorService");
 
 // O log de requisição passa a ser o do processo único.
@@ -31,4 +32,9 @@ async function evaluateStockAlerts(userId) {
   await StockMonitorService.evaluateUser(userId);
 }
 
-module.exports = { app, warmUp, close, evaluateStockAlerts };
+// O assistente cria rascunhos de entrada pelo módulo `inventory` (ADR-0025).
+function useIntakeDrafts(drafts) {
+  IntakeDraftsBridge.use(drafts);
+}
+
+module.exports = { app, warmUp, close, evaluateStockAlerts, useIntakeDrafts };

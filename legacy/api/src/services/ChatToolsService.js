@@ -1,5 +1,5 @@
 const StockOutService = require("./StockOutService");
-const IntakeService = require("./IntakeService");
+const IntakeDraftsBridge = require("./IntakeDraftsBridge");
 const ShoppingListService = require("./ShoppingListService");
 const FinanceService = require("./FinanceService");
 const { buildChatContext, answerFromContext } = require("./ChatContextService");
@@ -224,7 +224,7 @@ async function runProposeIntake(userId, args = {}) {
   }
 
   try {
-    const intake = await IntakeService.parseFromChat(userId, text);
+    const intake = await IntakeDraftsBridge.propose(userId, text);
     const payload = buildProposeIntakePayload(intake);
     const items = intake.items || [];
     const names = items

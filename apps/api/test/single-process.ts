@@ -25,6 +25,7 @@ export async function startSingleProcess(
   databaseUrl: string,
   controllers: Type[] = [],
   overrides: [InjectionToken, unknown][] = [],
+  apiEnv: Record<string, string> = {},
 ) {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'single-'));
   const env = {
@@ -47,7 +48,7 @@ export async function startSingleProcess(
 
   const legacy = await loadLegacyApp();
   const builder = Test.createTestingModule({
-    imports: [AppModule.forRoot(testConfig(env), testLogger)],
+    imports: [AppModule.forRoot(testConfig({ ...env, ...apiEnv }), testLogger)],
     controllers,
   });
   for (const [token, value] of overrides) {

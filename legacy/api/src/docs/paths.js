@@ -791,42 +791,6 @@ const paths = {
     },
   },
 
-  "/api/intakes/parse-text": {
-    post: {
-      tags: ["Intakes"],
-      summary: "Parse texto → draft de compra",
-      description:
-        'Texto livre → draft. Ex.: "2kg arroz, 1 leite, 500g feijão". ' +
-        "Conta na cota diária de parse (mesma de parse-image e stock-outs/parse-text).",
-      requestBody: {
-        required: true,
-        content: {
-          "application/json": {
-            schema: { $ref: "#/components/schemas/ParseTextRequest" },
-          },
-        },
-      },
-      responses: {
-        201: {
-          description: "Draft criado",
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  intake: { $ref: "#/components/schemas/Intake" },
-                },
-              },
-            },
-          },
-        },
-        401: { $ref: "#/components/responses/Unauthorized" },
-        422: { $ref: "#/components/responses/BadRequest" },
-        429: { $ref: "#/components/responses/BadRequest" },
-      },
-    },
-  },
-
   "/api/intakes/parse-image": {
     post: {
       tags: ["Intakes"],
