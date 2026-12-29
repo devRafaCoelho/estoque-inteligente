@@ -11,7 +11,6 @@ const stockUnitRoutes = require("./stockUnitRoutes");
 const brazilianStateRoutes = require("./brazilianStateRoutes");
 const chatRoutes = require("./chatRoutes");
 const shoppingListShareRoutes = require("./shoppingListShareRoutes");
-const householdRoutes = require("./householdRoutes");
 const nfRoutes = require("./nfRoutes");
 
 function setRoutes(app) {
@@ -29,7 +28,6 @@ function setRoutes(app) {
   app.use("/api/stock-units", stockUnitRoutes);
   app.use("/api/brazilian-states", brazilianStateRoutes);
   app.use("/api/chat", chatRoutes);
-  app.use("/api/households", householdRoutes);
   app.use("/api/nf", nfRoutes);
 }
 
