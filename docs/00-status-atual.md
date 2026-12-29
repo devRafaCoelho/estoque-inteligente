@@ -1,15 +1,15 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 2](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig) — [spec 003](./specs/003-api-nest-esqueleto/spec.md) concluída e [spec 004](./specs/004-strangler-fig/spec.md) em execução.
+**Etapa atual:** [Etapa 3](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo) — ainda não iniciada.
 
 ## O que existe hoje
 
 | Peça | Pasta | Stack | Hospedagem |
 |------|-------|-------|------------|
-| API | `legacy/api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health) (dorme após inatividade) |
-| API nova | `apps/api/` | NestJS 12, TypeScript, Prisma 7; só a base transversal | Apenas local |
-| Banco | `apps/api/prisma/migrations/` | PostgreSQL 17; migrations no ambiente local, produção ainda sem histórico | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
+| API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; porta de entrada única, ainda sem módulos de negócio | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
+| API legada | `legacy/api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston; atende todas as rotas de negócio | No mesmo processo da API |
+| Banco | `apps/api/prisma/migrations/` | PostgreSQL 17 com migrations do Prisma | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
 | Web app | `apps/web/` | React 18 + Vite, JavaScript, MUI, PWA | [Vercel](https://estoque-inteligente-client.vercel.app) |
 | Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo e do monorepo) |
 
@@ -26,7 +26,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 - ~~**Custo:** API e banco no Render só ficam ativos em plano pago.~~ Resolvido na Etapa 0 (Render Free + Neon Free).
 - **E-mail desligado em produção:** o Render Free bloqueia SMTP, então boas-vindas, reset de senha, convite e digest não chegam por e-mail. O envio volta quando houver domínio próprio ([ADR-0018](./adr/0018-email-adiado-ate-dominio-proprio.md)).
 - **Sem tipos:** a API legada e o web seguem em JavaScript. A base da API nova já é TypeScript, com contratos em Zod.
-- **Sem migrations em produção:** as migrations do Prisma já existem localmente e chegam à produção na spec 004.
+- ~~**Sem migrations:** o schema vivia num único `database.sql`.~~ Resolvido na Etapa 2 (migrations do Prisma, aplicadas na subida do container).
 - ~~**Cupom em disco:** a foto era gravada em `uploads/` e não era apagada após o parse.~~ Resolvido na Etapa 0 (processada só em memória).
 - **Acoplamento:** confirmar uma compra atualiza estoque, financeiro e lista no mesmo serviço; regras de negócio misturadas com SQL.
 - **Rate limit de IA em memória** e jobs (digest, monitor) dependentes de script manual.
@@ -34,8 +34,8 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 
 ## Próximos passos
 
-1. Ler as seções do material citadas na Etapa 2 do [roadmap](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
-2. Seguir com a EI-051 nas [tasks da spec 004](./specs/004-strangler-fig/tasks.md).
+1. Ler as seções do material citadas na Etapa 3 do [roadmap](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo).
+2. Especificar `005-modulo-account` com `especificar-feature`. Antes de remover a primeira rota do legado, lembrar que a [reversão para o legado avulso](../apps/api/README.md#reverter-o-deploy) deixa de valer.
 
 ### Pendências que não bloqueiam
 
@@ -50,3 +50,4 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 |-------|--------|-----|-------|
 | 0 | 2026-11-12 | 2026-12-29 | [001](./specs/001-custo-zero-legado/spec.md) |
 | 1 | 2026-12-29 | 2026-12-29 | [002](./specs/002-monorepo-e-ci/spec.md) |
+| 2 | 2026-12-29 | 2026-12-29 | [003](./specs/003-api-nest-esqueleto/spec.md), [004](./specs/004-strangler-fig/spec.md) |
