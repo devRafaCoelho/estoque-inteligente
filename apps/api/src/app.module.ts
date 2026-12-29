@@ -24,8 +24,9 @@ export class AppModule {
     logger: AppLogger = createLogger(config),
   ): DynamicModule {
     const account = AccountModule.withCompat(CompatModule);
+    const catalog = CatalogModule.withCompat(CompatModule);
     const household = HouseholdModule.withDeps({
-      imports: [account, CatalogModule, CompatModule],
+      imports: [account, catalog, CompatModule],
       attachers: [CatalogDirectoryService, CompatShoppingListsAttacher],
     });
     return {
@@ -41,7 +42,7 @@ export class AppModule {
         HealthModule,
         account,
         HouseholdScopeModule.forRoot(household),
-        CatalogModule,
+        catalog,
       ],
     };
   }

@@ -8,6 +8,13 @@ export interface LegacyApp {
   close(): Promise<void>;
 }
 
+let stockAlerts: ((userId: string) => Promise<void>) | undefined;
+
+/** Aciona o monitor de estoque do legado, se ele estiver carregado. */
+export async function evaluateLegacyStockAlerts(userId: string): Promise<void> {
+  await stockAlerts?.(userId);
+}
+
 /**
  * Carrega o legado, que lê e valida as próprias variáveis neste momento.
  * Chamar só depois de `loadConfig()`.
@@ -15,11 +22,15 @@ export interface LegacyApp {
 export async function loadLegacyApp(): Promise<LegacyApp> {
   const { default: legacy } =
     await import('@estoque/legacy-api/src/embedded.js');
+  stockAlerts = (userId) => legacy.evaluateStockAlerts(userId);
   let closing: Promise<void> | undefined;
   return {
     handle: legacy.app,
     warmUp: () => legacy.warmUp(),
-    close: () => (closing ??= legacy.close()),
+    close: () => {
+      stockAlerts = undefined;
+      return (closing ??= legacy.close());
+    },
   };
 }
 

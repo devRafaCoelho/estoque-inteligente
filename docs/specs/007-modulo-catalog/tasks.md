@@ -32,7 +32,7 @@
 |--------|-------|----|
 | `feat/ei-086-catalog-foundation` | EI-086, EI-087, EI-088, EI-089 | [#43](https://github.com/devRafaCoelho/estoque-inteligente/pull/43) |
 | `feat/ei-090-reference-routes` | EI-090 | [#44](https://github.com/devRafaCoelho/estoque-inteligente/pull/44) |
-| `feat/ei-091-product-routes` | EI-091, EI-092 | *(execução)* |
+| `feat/ei-091-product-routes` | EI-091, EI-092 | [#45](https://github.com/devRafaCoelho/estoque-inteligente/pull/45) |
 | `feat/ei-093-product-aliases` | EI-093, EI-094 | *(execução)* |
 | `docs/ei-095-close-catalog` | EI-095 | *(execução)* |
 
@@ -136,7 +136,7 @@
 
 ## Produtos
 
-- [ ] **EI-091. Implementar as regras de produtos e os colaboradores**
+- [x] **EI-091. Implementar as regras de produtos e os colaboradores**
   - **Atende:** CA-06, CA-07, CA-08, CA-09, CA-10, CA-11, CA-15 (RF-05, RF-06, RN-03, RN-07, RN-04, RNF-04, RF-07, RN-08, RF-08, RF-09, RN-09, RN-11)
   - **Camada:** api
   - **Depende de:** EI-090
@@ -150,12 +150,12 @@
   - **Teste:** `apps/api/src/modules/catalog/product.service.spec.ts` e `apps/api/test/catalog-service.int.spec.ts` (criar) + cenários:
     1. Dado uma falha no saldo inicial então o produto não é criado.
     2. Dado uma falha nos alertas então o lote continua bem-sucedido.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `ProductService` com listagem, detalhe, criação, lote, edição e exclusão; colaboradores `ProductStock`, `ProductListCleanup` e `StockAlerts` com implementações transitórias em `legacy-bridge/compat/`.
+  - **Resultado:** pass — `product.service.spec.ts` (6/6) e `catalog-service.int.spec.ts` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** Os alertas são reavaliados depois do commit, sem bloquear a resposta. Saldo inicial que arredonda para zero não gera movimentação.
+  - **Aprendizado:** As camadas aparecem em `products.controller.ts` → `product.service.ts` → `product.repository.ts`. O serviço depende de interfaces para saldo, listas e alertas, o que permite testar as regras com dublês e trocar os colaboradores transitórios nas próximas etapas.
 
-- [ ] **EI-092. Migrar as rotas de produtos**
+- [x] **EI-092. Migrar as rotas de produtos**
   - **Atende:** CA-02, CA-03, CA-05, CA-06, CA-07, CA-08, CA-09, CA-10, CA-11, CA-15, CA-16, CA-17 (RF-02, RN-05, RN-06, RF-05, RN-02, RF-04, RNF-02, RF-06, RN-03, RN-07, RN-04, RNF-04, RF-07, RN-08, RF-08, RF-09, RN-09, RN-11, RF-13, RN-01, RNF-03, RNF-05)
   - **Camada:** api
   - **Depende de:** EI-091
@@ -169,10 +169,10 @@
   - **Teste:** `apps/api/test/catalog-products.int.spec.ts` (criar) e `pnpm test:e2e` + cenários:
     1. Dado dois cadastros simultâneos do mesmo nome então um recebe `409`.
     2. Dado `consume` então a resposta vem do legado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Seis rotas de produtos no Nest, com `@Scoped()`; o legado mantém `consume` e `mark-out`.
+  - **Resultado:** pass — `catalog-products.int.spec.ts` (10/10) e `pnpm test:e2e` (131 testes e 25 verificações). Gate: `pnpm verify` passou.
+  - **Achados:** Os 21 produtos e as 29 movimentações de produção passaram pelo contrato sem falhas. O `ProductService` legado foi mantido para os testes de paridade.
+  - **Aprendizado:** A autorização por objeto acontece no repositório: `@Scoped()` resolve o `HouseholdScope` e toda consulta o aplica. Um produto de outra casa responde `404`, sem revelar que existe.
 
 ## Apelidos e validação
 
