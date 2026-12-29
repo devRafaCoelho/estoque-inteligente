@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch-path=./src src/index.js",
-    "test:api": "node tests/apiFlow.test.mjs",
+    "test": "node ../../tools/run-legacy-tests.mjs --exclude apiFlow.test.mjs",
+    "test:e2e": "node tests/apiFlow.test.mjs",
     "test:rate-limit": "node tests/aiRateLimit.test.mjs",
     "test:consumption": "node tests/consumptionEstimate.test.mjs",
     "test:nudge": "node tests/nudgeSuggestedQuantity.test.mjs",
