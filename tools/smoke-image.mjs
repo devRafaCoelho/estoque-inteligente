@@ -146,7 +146,7 @@ async function main() {
     const url = await startApi();
     assert.match(docker('logs', api), /Nenhuma migration pendente/);
     assert.equal((await fetch(`${url}/api/docs-json`)).status, 200);
-    assert.equal((await fetch(`${url}/api/nf/coverage`)).status, 200);
+    assert.equal((await fetch(`${url}/api-docs.json`)).status, 200);
     console.log('ok - segunda subida sem migrations; Nest e legado respondem');
 
     await sleep(2000);

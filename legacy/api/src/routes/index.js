@@ -7,7 +7,6 @@ const dashboardRoutes = require("./dashboardRoutes");
 const financeRoutes = require("./financeRoutes");
 const chatRoutes = require("./chatRoutes");
 const shoppingListShareRoutes = require("./shoppingListShareRoutes");
-const nfRoutes = require("./nfRoutes");
 
 function setRoutes(app) {
   app.use("/api/products", productRoutes);
@@ -20,7 +19,6 @@ function setRoutes(app) {
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/finance", financeRoutes);
   app.use("/api/chat", chatRoutes);
-  app.use("/api/nf", nfRoutes);
 }
 
 module.exports = setRoutes;

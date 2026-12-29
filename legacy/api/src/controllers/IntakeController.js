@@ -1,12 +1,6 @@
-const IntakeService = require("../services/IntakeService");
 const IntakeConfirmService = require("../services/IntakeConfirmService");
 
 const IntakeController = {
-  async parseNfQr(req, res) {
-    const intake = await IntakeService.parseNfQr(req.user.id, req.body);
-    return res.status(201).json({ intake });
-  },
-
   async confirm(req, res) {
     const result = await IntakeConfirmService.confirm(req.user.id, req.params.id, req.body);
     return res.status(200).json(result);

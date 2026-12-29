@@ -4,6 +4,7 @@ import {
   IntakeListQuerySchema,
   IntakeListResponseSchema,
   IntakeParseTextRequestSchema,
+  IntakeParseNfRequestSchema,
   IntakeResponseSchema,
   IntakeUpdateRequestSchema,
   type DraftClearResponse,
@@ -11,6 +12,7 @@ import {
   type IntakeListQuery,
   type IntakeListResponse,
   type IntakeParseTextRequest,
+  type IntakeParseNfRequest,
   type IntakeResponse,
   type IntakeUpdateRequest,
 } from '@estoque/contracts';
@@ -35,6 +37,7 @@ import { ContractResponse } from '../../../../../shared/openapi/openapi.js';
 import { DailyLimit } from '../../../../../shared/rate-limit/rate-limit.guard.js';
 import { ParseIntakeText } from '../../../application/use-cases/parse-intake-text.js';
 import { ParseReceiptPhoto } from '../../../application/use-cases/parse-receipt-photo.js';
+import { ParseNfQr } from '../../../application/use-cases/parse-nf-qr.js';
 import { CancelIntake } from '../../../application/use-cases/cancel-intake.js';
 import { ClearIntakeDrafts } from '../../../application/use-cases/clear-intake-drafts.js';
 import { CreateManualIntake } from '../../../application/use-cases/create-manual-intake.js';
@@ -62,6 +65,7 @@ export class IntakesController {
     private readonly cancelIntake: CancelIntake,
     private readonly parseIntakeText: ParseIntakeText,
     private readonly parseReceiptPhoto: ParseReceiptPhoto,
+    private readonly parseNfQr: ParseNfQr,
   ) {}
 
   @Get()
@@ -124,6 +128,15 @@ export class IntakesController {
       requireReceipt(file),
     );
     return { intake: toIntakeDto(intake) };
+  }
+
+  @Post('parse-nf-qr')
+  @ContractResponse(IntakeResponseSchema, { status: 201 })
+  async parseNf(
+    @CurrentScope() scope: HouseholdScope,
+    @Body({ schema: IntakeParseNfRequestSchema }) body: IntakeParseNfRequest,
+  ): Promise<IntakeResponse> {
+    return { intake: toIntakeDto(await this.parseNfQr.execute(scope, body)) };
   }
 
   @Get(':id')

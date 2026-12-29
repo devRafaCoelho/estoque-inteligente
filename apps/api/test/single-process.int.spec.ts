@@ -204,10 +204,10 @@ describe('single process', () => {
         },
       },
     ],
-    ['public route', '/api/nf/coverage', { headers: ORIGIN }],
+    ['public route', '/api-docs.json', { headers: ORIGIN }],
     [
       'blocked origin',
-      '/api/nf/coverage',
+      '/api-docs.json',
       { headers: { Origin: 'https://unknown.test' } },
     ],
     ['missing token', '/api/chat/session', { headers: ORIGIN }],

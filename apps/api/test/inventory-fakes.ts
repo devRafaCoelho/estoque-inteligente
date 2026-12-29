@@ -22,6 +22,14 @@ import { GetIntake } from '../src/modules/inventory/application/use-cases/get-in
 import { ListIntakes } from '../src/modules/inventory/application/use-cases/list-intakes.js';
 import { UpdateIntake } from '../src/modules/inventory/application/use-cases/update-intake.js';
 import { IntakeDrafter } from '../src/modules/inventory/application/intake-drafter.js';
+import { NfCollectionError } from '../src/modules/inventory/domain/errors.js';
+import type { NfCollector } from '../src/modules/inventory/application/ports/nf-collector.js';
+import type {
+  NfAttempt,
+  NfCollectorLog,
+} from '../src/modules/inventory/application/ports/nf-collector-log.js';
+import type { NfCollectorRegistry } from '../src/modules/inventory/application/ports/nf-collector-registry.js';
+import { ParseNfQr } from '../src/modules/inventory/application/use-cases/parse-nf-qr.js';
 import type { Clock } from '../src/modules/inventory/application/ports/clock.js';
 import type {
   LedgerContext,
@@ -388,4 +396,67 @@ export function intakeFakes() {
     cancel: new CancelIntake(uow, intakes, clock),
     clear: new ClearIntakeDrafts(intakes, clock),
   };
+}
+
+export class InMemoryNfLog implements NfCollectorLog {
+  readonly rows: NfAttempt[] = [];
+  broken = false;
+
+  async record(attempt: NfAttempt) {
+    if (this.broken) throw new Error('log down');
+    this.rows.push(attempt);
+  }
+
+  async stats() {
+    return [];
+  }
+}
+
+export function nfFakes() {
+  const f = intakeFakes();
+  const attempts = new InMemoryNfLog();
+  const behavior: { error: Error | null; empty: boolean } = {
+    error: null,
+    empty: false,
+  };
+  const seen: boolean[] = [];
+  const collector: NfCollector = {
+    info: { code: 'SP', label: 'São Paulo', portal: '', notes: '' },
+    collect: async () => {
+      seen.push(f.uow.open);
+      if (behavior.error) throw behavior.error;
+      return {
+        items: behavior.empty
+          ? []
+          : [
+              {
+                name: 'Arroz',
+                quantity: 1,
+                unit: 'kg',
+                unitPrice: 5,
+                sortOrder: 0,
+              },
+            ],
+        storeName: 'Mercado',
+        consultaUrl: 'https://portal.test/1',
+        collector: 'SP',
+      };
+    },
+  };
+  const registry: NfCollectorRegistry = {
+    forState: (stateCode) => {
+      if (stateCode === 'SP') return collector;
+      throw new NfCollectionError('nf_uf_unsupported', 'sem suporte', {
+        stateCode,
+        supported: ['SP'],
+      });
+    },
+    coverage: () => ({
+      priorityStates: ['SP'],
+      supportedStates: ['SP'],
+      states: [],
+    }),
+  };
+  const parseNf = new ParseNfQr(registry, attempts, f.drafter, f.logger);
+  return { ...f, attempts, behavior, seen, parseNf };
 }

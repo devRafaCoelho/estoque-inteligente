@@ -34,6 +34,25 @@ import {
   type ReceiptParser,
 } from './application/ports/receipt-parser.js';
 import { ParseReceiptPhoto } from './application/use-cases/parse-receipt-photo.js';
+import { NfController } from './adapters/in/http/nf.controller.js';
+import { NfCollectorFactory } from './adapters/out/nf/nf-collector-factory.js';
+import { portalCollectors } from './adapters/out/nf/nf-collectors.js';
+import {
+  PORTAL_FETCH,
+  type FetchLike,
+} from './adapters/out/nf/portal-client.js';
+import { PrismaNfCollectorLog } from './adapters/out/persistence/prisma-nf-collector-log.js';
+import {
+  NF_COLLECTOR_LOG,
+  type NfCollectorLog,
+} from './application/ports/nf-collector-log.js';
+import {
+  NF_COLLECTOR_REGISTRY,
+  type NfCollectorRegistry,
+} from './application/ports/nf-collector-registry.js';
+import { GetNfCoverage } from './application/use-cases/get-nf-coverage.js';
+import { GetNfStats } from './application/use-cases/get-nf-stats.js';
+import { ParseNfQr } from './application/use-cases/parse-nf-qr.js';
 import { IntakesController } from './adapters/in/http/intakes.controller.js';
 import { registerInventoryErrors } from './adapters/in/http/inventory-errors.js';
 import { CatalogAdapter } from './adapters/out/catalog/catalog-adapter.js';
@@ -106,10 +125,12 @@ const logger = dep<InventoryLogger>(INVENTORY_LOGGER);
 const matcher = dep<ProductMatcher>(PRODUCT_MATCHER);
 const drafter = dep<IntakeDrafter>(IntakeDrafter);
 const config = dep<AppConfig>(APP_CONFIG);
+const registry = dep<NfCollectorRegistry>(NF_COLLECTOR_REGISTRY);
+const attempts = dep<NfCollectorLog>(NF_COLLECTOR_LOG);
 const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
 
 @Module({
-  controllers: [IntakesController],
+  controllers: [IntakesController, NfController],
   providers: [
     provide(
       INTAKE_REPOSITORY,
@@ -156,6 +177,24 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       drafter,
     ),
     ReceiptUploadInterceptor,
+    {
+      provide: PORTAL_FETCH,
+      useValue: ((url, init) => fetch(url, init)) satisfies FetchLike,
+    },
+    provide(
+      NF_COLLECTOR_REGISTRY,
+      [config, dep<FetchLike>(PORTAL_FETCH)],
+      ({ nf }, fetcher) =>
+        new NfCollectorFactory(portalCollectors(fetcher), nf),
+    ),
+    provide(
+      NF_COLLECTOR_LOG,
+      [dep<TransactionRunner>(TransactionRunner)],
+      (tx) => new PrismaNfCollectorLog(tx),
+    ),
+    useCase(ParseNfQr, registry, attempts, drafter, logger),
+    useCase(GetNfCoverage, registry),
+    useCase(GetNfStats, attempts),
     useCase(
       IntakeDraftsFacade,
       dep<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER),
