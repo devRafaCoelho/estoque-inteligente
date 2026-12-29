@@ -97,6 +97,8 @@ Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, 
 
 A [spec 008](./specs/008-dominio-inventory/spec.md) criou a base hexagonal do módulo `inventory`: domínio, razão de estoque e estimativa de consumo. `InventoryLedgerModule` não depende do catálogo e fornece a ele o `ProductStock`; outros módulos consultam estimativas por `InventoryDirectory`. A tabela `products` é dividida por colunas ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)): `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days`, e `catalog` grava as demais. Toda alteração de saldo é auditada em `stock_balance_audits`.
 
+A [spec 009](./specs/009-entrada-texto-foto-nf/spec.md) trouxe as primeiras rotas de `inventory`: os rascunhos em `/api/intakes` (texto, foto, nota fiscal, criação manual, consulta, edição e cancelamento) e as consultas em `/api/nf`. `InventoryModule` liga esses casos de uso aos adapters de IA, de notas fiscais e do catálogo, este pelo serviço público `CatalogDirectoryService`. Cada UF tem um `NfCollector`, escolhido por `NfCollectorFactory`, e `PortalClient` só acessa os portais oficiais daquela UF. O limite diário de IA ficou em `shared/rate-limit`. `POST /api/intakes/:id/confirm` continua no legado até a [spec 011](./specs/011-confirmacao-idempotente/spec.md).
+
 ### Estrutura de pastas
 
 Módulo em camadas:
@@ -185,7 +187,7 @@ sequenceDiagram
 
 Durante as Etapas 2 a 6, a API Nest é a **única porta de entrada**. Rotas já migradas são atendidas pelo Nest; as demais caem no Express legado montado como fallback **no mesmo processo** (um deploy só, cabe no Render free). Os dois usam o mesmo banco. Detalhes e riscos no [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md).
 
-Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Em `legacy-bridge/compat/` ficam as implementações transitórias de contextos ainda não migrados. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
+Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Em `legacy-bridge/compat/` ficam as implementações transitórias de contextos ainda não migrados. No sentido contrário, `legacy-bridge/intake-drafts.ts` entrega ao assistente legado uma função que cria rascunhos de entrada por `IntakeDraftsFacade`, de `inventory`; essa ponte sai na Etapa 6. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
 
 ## Contratos (`packages/contracts`)
 

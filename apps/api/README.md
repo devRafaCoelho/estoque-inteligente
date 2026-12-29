@@ -2,7 +2,7 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory` (este ainda sem rotas). O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory` (deste, os rascunhos de entrada). O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
 
 ## Como rodar
 
@@ -30,7 +30,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/legacy-bridge`          | Único acesso ao legado e escolha de quem atende         |
 | `src/legacy-bridge/compat`   | Implementações transitórias de contextos legados        |
 | `src/modules`                | Módulos de negócio em camadas                           |
-| `src/modules/inventory`      | Estoque em hexagonal: saldo, razão e estimativa         |
+| `src/modules/inventory`      | Estoque em hexagonal: saldo, razão e rascunhos          |
 | `src/shared/config`          | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
 | `src/shared/database`        | `PrismaService`, `TransactionRunner` e seed             |
 | `src/shared/logging`         | Logs pino e `X-Request-Id`                              |
@@ -38,6 +38,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/shared/validation`      | Validação global com os contratos                       |
 | `src/shared/auth`            | Guard JWT, `@Public()`, `@CurrentUser()`, `TokenIssuer` |
 | `src/shared/household-scope` | `HouseholdScope`, `@Scoped()` e `@CurrentScope()`       |
+| `src/shared/rate-limit`      | Limite diário em memória e `@DailyLimit()`              |
 | `src/shared/pagination`      | Cursor opaco para paginação                             |
 | `src/shared/email`           | Envio de e-mail (`SafeEmail`), hoje só prévia           |
 | `src/shared/health`          | `GET /health`                                           |
@@ -51,13 +52,26 @@ Rotas que acessam dados da casa usam `@Scoped()` e `@CurrentScope()`. Os reposit
 
 ## Estoque
 
-O módulo `inventory` segue a arquitetura hexagonal. `domain/` e `application/` não conhecem Nest nem Prisma; `inventory-ledger.module.ts` liga as portas aos adapters com `useFactory`. Outros módulos consultam estimativas por `InventoryDirectory`.
+O módulo `inventory` segue a arquitetura hexagonal. `domain/` e `application/` não conhecem Nest nem Prisma; `inventory-ledger.module.ts` e `inventory.module.ts` ligam as portas aos adapters com `useFactory`. Outros módulos consultam estimativas por `InventoryDirectory` e criam rascunhos de entrada por `IntakeDraftsFacade`.
 
 Em `products`, `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days` ([ADR-0025](../../docs/adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). Altere o saldo só por `ApplyStockChanges`, dentro de uma transação. Uma trigger registra cada alteração em `stock_balance_audits`.
+
+### Rascunhos de entrada
+
+`inventory` atende `/api/intakes` e `/api/nf`. Só `POST /api/intakes/:id/confirm` continua no legado. Os rascunhos nascem de texto (`parse-text`), foto (`parse-image`), nota fiscal (`parse-nf-qr`) ou preenchimento manual.
+
+- `adapters/out/ai/`: se a IA falhar ou não estiver configurada, o texto passa pelo leitor heurístico. A foto fica só em memória.
+- `adapters/out/nf/`: um leitor por UF. Para incluir outra, crie um `NfCollector` registre-o em `nf-collectors.ts` e habilite a UF em `NF_PRIORITY_STATES`. `PortalClient` só acessa os domínios oficiais da UF. `NF_MOCK_COLLECTOR=true` devolve uma nota fictícia.
+- `adapters/out/catalog/`: consulta e casamento de produtos pelo serviço público do catálogo.
+- `parse-text` e `parse-image` usam `@DailyLimit('parse')`, controlado por `AI_PARSE_DAILY_LIMIT`.
+
+Os eventos `inventory.intake_drafted`, `inventory.parse_fallback`, `inventory.receipt_failed` e `inventory.nf_collected` não registram o conteúdo enviado. Erros `5xx` vão para o log, então guarde em campos privados qualquer dado vindo de fora.
 
 ## Convivência com o legado
 
 Uma rota registrada num controller do Nest passa a ser atendida por ele automaticamente. Antes de criar uma rota com parâmetro, confira se ela não captura um caminho fixo do legado. O despachante aceita segmentos fixos e parâmetros simples (`:id`).
+
+O assistente legado cria rascunhos de entrada pela ponte `src/legacy-bridge/intake-drafts.ts`, que chama `IntakeDraftsFacade`.
 
 ## Imagem Docker
 
