@@ -24,3 +24,6 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0016](./0016-fluxo-spec-plano-execucao.md) | Fluxo spec → plano → execução com modos pair e agente | aceita |
 | [0017](./0017-branches-curtas-pr-ci-obrigatorio.md) | Branches curtas com pull request e CI obrigatório | aceita |
 | [0018](./0018-email-adiado-ate-dominio-proprio.md) | E-mail em produção adiado até existir domínio próprio (complementa o 0011) | aceita |
+| [0019](./0019-validacao-zod-nativa-do-nest.md) | Validar e documentar com o suporte nativo do Nest a Standard Schema | aceita |
+| [0020](./0020-erros-rfc-9457-compativeis-com-web-legado.md) | Erros RFC 9457 com campos de compatibilidade para o web legado | aceita |
+| [0021](./0021-migrations-na-subida-do-container.md) | Aplicar migrations na subida do container (complementa o 0008) | aceita |
