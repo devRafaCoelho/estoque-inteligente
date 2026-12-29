@@ -1,4 +1,4 @@
-undefined[#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50)undefined[#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49)# 008 — Tasks: Domínio do estoque
+# 008 — Tasks: Domínio do estoque
 
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
@@ -30,8 +30,8 @@ undefined[#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50)unde
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-096-inventory-domain` | EI-096, EI-097, EI-098, EI-099, EI-100 | *(execução)* |
-| `feat/ei-101-stock-ledger` | EI-101, EI-102 | *(execução)* |
+| `feat/ei-096-inventory-domain` | EI-096, EI-097, EI-098, EI-099, EI-100 | [#49](https://github.com/devRafaCoelho/estoque-inteligente/pull/49) |
+| `feat/ei-101-stock-ledger` | EI-101, EI-102 | [#50](https://github.com/devRafaCoelho/estoque-inteligente/pull/50) |
 | `feat/ei-103-inventory-product-stock` | EI-103, EI-104, EI-105 | *(execução)* |
 | `docs/ei-106-close-inventory-domain` | EI-106 | *(execução)* |
 
