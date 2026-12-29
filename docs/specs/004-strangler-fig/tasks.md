@@ -33,7 +33,7 @@
 |--------|-------|----|
 | `docs/ei-040-strangler-spike` | EI-040 | [#22](https://github.com/devRafaCoelho/estoque-inteligente/pull/22) |
 | `feat/ei-041-one-process` | EI-041, EI-042, EI-043, EI-044, EI-045 | [#24](https://github.com/devRafaCoelho/estoque-inteligente/pull/24) |
-| `feat/ei-046-container-lifecycle` | EI-046, EI-047 | |
+| `feat/ei-046-container-lifecycle` | EI-046, EI-047 | [#25](https://github.com/devRafaCoelho/estoque-inteligente/pull/25) |
 | `feat/ei-048-docker-image` | EI-048, EI-049 | |
 | `docs/ei-050-production-cutover` | EI-050, EI-051, EI-052 | |
 
@@ -163,7 +163,7 @@
 
 ## Ciclo de vida do container
 
-- [ ] **EI-046. Aplicar migrations pendentes na subida**
+- [x] **EI-046. Aplicar migrations pendentes na subida**
   - **Atende:** CA-12 (RF-09)
   - **Camada:** api
   - **Modo:** agente
@@ -179,11 +179,11 @@
     1. Dado uma URL com pooler do Neon quando derivo então obtenho a URL direta.
     2. Dado um banco vazio quando subo então migrations e seed são aplicados; na segunda subida a CLI não roda.
     3. Dado uma migration com erro quando subo então o processo encerra com erro.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `src/startup/migrate.ts`, `src/container.ts` e `DIRECT_DATABASE_URL`. `pg` e `prisma` passaram a dependências de produção.
+  - **Resultado:** pass — Banco vazio migrado e semeado antes de `/health`; na segunda subida a CLI não rodou; migration com erro encerrou o processo com código 1. Gate: `pnpm verify` passou.
+  - **Achados:** A CLI recebe uma configuração temporária, o que dispensa `prisma.config.ts` na imagem e permite testar uma migration quebrada.
 
-- [ ] **EI-047. Desligar o servidor de forma graciosa**
+- [x] **EI-047. Desligar o servidor de forma graciosa**
   - **Atende:** CA-13 (RF-10, RNF-02)
   - **Camada:** api
   - **Modo:** pair
@@ -198,10 +198,10 @@
   - **Teste:** `apps/api/src/startup/shutdown.spec.ts` (criar):
     1. Dado uma requisição em andamento quando desligo então ela termina antes do fechamento.
     2. Dado uma conexão presa quando o limite passa então ela é encerrada à força.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `src/startup/shutdown.ts` e `src/bootstrap.ts`.
+  - **Resultado:** pass — A requisição em andamento terminou antes do fechamento e a conexão presa foi encerrada após o prazo. Gate: `pnpm verify` passou.
+  - **Achados:** O dependency-cruiser passou a ignorar `apps/api/dist/`, que acusava a ponte compilada.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 
 ## Imagem Docker

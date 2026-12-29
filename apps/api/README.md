@@ -13,17 +13,19 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 - Saúde: http://localhost:3001/health
 - OpenAPI: http://localhost:3001/api/docs (documento em `/api/docs-json`)
 
-| Comando                            | O que faz                                      |
-| ---------------------------------- | ---------------------------------------------- |
-| `pnpm --filter @estoque/api dev`   | Sobe só esta API e reinicia a cada mudança     |
-| `pnpm --filter @estoque/api build` | Gera o cliente Prisma e compila para `dist/`   |
-| `pnpm --filter @estoque/api test`  | Roda os testes sem banco                       |
-| `pnpm test:e2e` (na raiz)          | Roda os testes de integração (`*.int.spec.ts`) |
+| Comando                                      | O que faz                                      |
+| -------------------------------------------- | ---------------------------------------------- |
+| `pnpm --filter @estoque/api dev`             | Sobe só esta API e reinicia a cada mudança     |
+| `pnpm --filter @estoque/api build`           | Gera o cliente Prisma e compila para `dist/`   |
+| `pnpm --filter @estoque/api start:container` | Aplica migrations pendentes e sobe o build     |
+| `pnpm --filter @estoque/api test`            | Roda os testes sem banco                       |
+| `pnpm test:e2e` (na raiz)                    | Roda os testes de integração (`*.int.spec.ts`) |
 
 ## Organização
 
 | Pasta                   | Responsabilidade                                        |
 | ----------------------- | ------------------------------------------------------- |
+| `src/startup`           | Migrations na subida do container e desligamento        |
 | `src/server.ts`         | Servidor HTTP único, com log e despachante              |
 | `src/legacy-bridge`     | Único acesso ao legado e escolha de quem atende         |
 | `src/shared/config`     | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
