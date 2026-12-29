@@ -6,7 +6,7 @@ Cada etapa tem objetivo, entregas, conceitos praticados e critério de pronto. A
 
 - O app continua **usável em casa** durante toda a reestruturação.
 - Cada conceito entra onde resolve um problema real; o motivo fica no `design.md` ou em ADR.
-- Conceito novo = pelo menos uma task `pair` (você escreve o código). Ver [06-aprendizado.md](./06-aprendizado.md).
+- O agente implementa as tasks e registra onde cada conceito foi aplicado. Ver [06-aprendizado.md](./06-aprendizado.md).
 - Uma etapa só começa quando a anterior estiver pronta (exceto onde indicado).
 
 Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local indicada em `.study-material.local` (fora do git).
@@ -95,7 +95,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** camadas e quando não usar hexagonal (`04-arquitetura.md` §3–4); Strategy (`04-arquitetura.md` §2 O/C, §7); recursos, status e paginação (`06-api-rest.md` §2, §4, §6); segurança e autenticação (`06-api-rest.md` §8); índices (`07-banco-de-dados.md` §5).
 **Pronto quando:** essas rotas atendidas só pelo Nest, com contratos e testes; o web legado funciona sem mudança.
-**Specs sugeridas:** `005-modulo-account`, `006-modulo-household`, `007-modulo-catalog`.
+**Specs sugeridas:** [`005-modulo-account`](./specs/005-modulo-account/spec.md), [`006-modulo-household`](./specs/006-modulo-household/spec.md), [`007-modulo-catalog`](./specs/007-modulo-catalog/spec.md).
 
 ## Etapa 4 — Núcleo do estoque: entrada e baixa
 

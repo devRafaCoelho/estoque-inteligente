@@ -25,7 +25,6 @@
 - [ ] **EI-<NNN>. <Título curto orientado a resultado>**
   - **Atende:** CA-01 (RF-01)
   - **Camada:** contracts | api | web | infra | mobile
-  - **Modo:** pair | agente
   - **Depende de:** — | EI-<NNN>
   - **Problema:** o que falta (1–2 frases).
   - **Onde:** `caminho/arquivo.ts` (novo | alterar, linhas se existir).
@@ -40,7 +39,7 @@
   - **Done:** *(execução)*
   - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
   - **Achados:** *(— | …)*
-  - **Aprendizado:** *(pair: 1–2 linhas do que foi praticado e o que ficou difícil)*
+  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
 
 ---
 
@@ -68,8 +67,8 @@
 
 - [ ] Spec com status `aprovada`
 - [ ] Todo CA coberto por pelo menos um card (tabela Cobertura)
-- [ ] Todo card com Atende, Camada, Modo, Onde, Fix, Aceite, Validação e Teste
-- [ ] Todo conceito do design com pelo menos uma task `pair`
+- [ ] Todo card com Atende, Camada, Onde, Fix, Aceite, Validação e Teste
+- [ ] Todo conceito do design em pelo menos uma task
 - [ ] Dependências em ordem (nenhuma task depende de outra posterior)
 - [ ] Toda task em exatamente um PR curto, e cada PR deixa a `main` funcionando
 - [ ] Decisões e Fora de escopo preenchidos

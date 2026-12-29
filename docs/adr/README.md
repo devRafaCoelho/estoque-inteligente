@@ -21,9 +21,12 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0013](./0013-observabilidade.md) | Observabilidade com pino, OpenTelemetry, Grafana Cloud e Sentry | aceita |
 | [0014](./0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md) | Sem GraphQL, BFF, microsserviços e Kubernetes em produção | aceita |
 | [0015](./0015-idioma-codigo-ingles-docs-portugues.md) | Código em inglês, documentação em português | aceita |
-| [0016](./0016-fluxo-spec-plano-execucao.md) | Fluxo spec → plano → execução com modos pair e agente | aceita |
+| [0016](./0016-fluxo-spec-plano-execucao.md) | Fluxo spec → plano → execução com modos pair e agente | substituída por ADR-0024 |
 | [0017](./0017-branches-curtas-pr-ci-obrigatorio.md) | Branches curtas com pull request e CI obrigatório | aceita |
 | [0018](./0018-email-adiado-ate-dominio-proprio.md) | E-mail em produção adiado até existir domínio próprio (complementa o 0011) | aceita |
 | [0019](./0019-validacao-zod-nativa-do-nest.md) | Validar e documentar com o suporte nativo do Nest a Standard Schema | aceita |
 | [0020](./0020-erros-rfc-9457-compativeis-com-web-legado.md) | Erros RFC 9457 com campos de compatibilidade para o web legado | aceita |
 | [0021](./0021-migrations-na-subida-do-container.md) | Aplicar migrations na subida do container (complementa o 0008) | aceita |
+| [0022](./0022-efeitos-entre-contextos-antes-do-outbox.md) | Efeitos entre contextos antes do outbox (complementa o 0010) | aceita |
+| [0023](./0023-saldo-no-cadastro-de-produto-durante-a-migracao.md) | Saldo no cadastro e na edição de produto enquanto o web legado existir | aceita |
+| [0024](./0024-agente-escreve-todo-o-codigo.md) | O agente escreve todo o código no fluxo spec → plano → execução | aceita |

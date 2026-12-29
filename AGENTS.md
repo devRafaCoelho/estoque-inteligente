@@ -6,7 +6,7 @@ App de estoque doméstico (uso pessoal) em **reestruturação por etapas**, com 
 
 1. Ler `docs/00-status-atual.md` (etapa atual) e, para o tema da tarefa, `docs/02-arquitetura.md` e o ADR relacionado em `docs/adr/`.
 2. Implementação só a partir de uma task de `docs/specs/<NNN>-<slug>/tasks.md`. Pedido sem spec → sugerir `especificar-feature` antes de codar.
-3. Respeitar o **modo** da task: em `pair`, não escrever a implementação central (ver `docs/06-aprendizado.md`).
+3. O agente escreve todo o código; o usuário aprova specs, revisa e decide merges (ADR-0024).
 
 ## Fluxo e skills do projeto
 

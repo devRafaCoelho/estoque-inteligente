@@ -6,7 +6,7 @@ Cada feature ou parte de etapa do [roadmap](../05-roadmap.md) tem uma pasta `NNN
 |---------|-----------|----------|
 | `spec.md` | `especificar-feature` | Problema, requisitos (RF), regras (RN), critérios de aceite (CA) em Dado/Quando/Então, fora de escopo |
 | `design.md` | `especificar-feature` | Estilo arquitetural justificado, domínio, contratos, banco, testes, conceitos aplicados |
-| `tasks.md` | `planejar-feature` | Cards `EI-NNN` com modo, validação, conceito, resultado e aprendizado |
+| `tasks.md` | `planejar-feature` | Cards `EI-NNN` com validação, conceito, resultado e aprendizado |
 
 Status da spec: `rascunho` → `aprovada` → `em execução` → `concluída`.
 
@@ -20,3 +20,6 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [002 — Fundação do monorepo e CI](./002-monorepo-e-ci/spec.md) | 1 | concluída |
 | [003 — Esqueleto da API Nest e migrations](./003-api-nest-esqueleto/spec.md) | 2 | concluída |
 | [004 — Strangler Fig e deploy em container](./004-strangler-fig/spec.md) | 2 | concluída |
+| [005 — Módulo de conta](./005-modulo-account/spec.md) | 3 | aprovada |
+| [006 — Módulo de casa e escopo de acesso](./006-modulo-household/spec.md) | 3 | aprovada |
+| [007 — Módulo de catálogo](./007-modulo-catalog/spec.md) | 3 | aprovada |

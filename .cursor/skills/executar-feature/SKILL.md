@@ -2,10 +2,8 @@
 name: executar-feature
 description: >-
   Executa as tasks do tasks.md de uma spec do Estoque Inteligente
-  (docs/specs/<NNN>-<slug>/tasks.md). No modo pair, guia o usuário a escrever o
-  código do conceito (testes primeiro, dicas progressivas, revisão); no modo
-  agente, implementa com loop de verificação (gate + validação, até 3
-  rodadas). Registra Resultado, Aprendizado, commits e ADRs. Use ao executar,
+  (docs/specs/<NNN>-<slug>/tasks.md). O agente implementa
+  com loop de verificação (gate + validação, até 3 rodadas). Registra Resultado, Aprendizado, commits e ADRs. Use ao executar,
   implementar ou continuar tasks EI-xxx do Estoque Inteligente; neste projeto,
   preferir esta skill a executar-tasks (que é para trabalho com Jira).
 ---
@@ -19,23 +17,11 @@ Terceira etapa: **especificar-feature → planejar-feature → executar-feature*
 1. Ler `tasks.md`, `design.md` e a task em foco (número pedido ou próxima `[ ]` cujas dependências estejam `[x]`).
 2. Git (ADR-0017): usar a branch do grupo da task na tabela **Pull requests**. Se ainda não existir, criá-la a partir de `main` atualizada. Se a task depender de um PR ainda aberto, pedir ao usuário que faça o merge antes. Nunca commitar direto na `main`.
 3. Marcar a task como `[~]`.
-4. Seguir o fluxo do **Modo** do card.
+4. Seguir o loop de verificação abaixo.
 
-## Modo `pair` — o usuário escreve o código central
+## Loop de verificação
 
-Objetivo: o usuário praticar o conceito. O agente **não escreve a implementação central** sem pedido explícito.
-
-1. **Contexto (curto).** Explicar o conceito aplicado a esta task em até ~10 linhas e apontar a seção do material citada em **Conceito**. Não reescrever o material.
-2. **Preparar o terreno.** Criar os testes a partir dos cenários do card (devem falhar) e, se ajudar, as assinaturas vazias (interfaces, portas, DTOs). Se o usuário preferir escrever os testes, só listar os cenários.
-3. **Usuário implementa.** Quando ele pedir ajuda, dar dicas em degraus: pergunta que guia → pista concreta (arquivo, API, padrão) → trecho mínimo. Subir um degrau por pedido.
-4. **Verificar e revisar** quando o usuário disser que terminou:
-   - rodar gate + validação do card;
-   - revisar contra o design e as rules: correção, fronteiras entre camadas, nomes, SOLID, tratamento de erro, testes;
-   - feedback em dois níveis: **corrigir** (bloqueia o aceite) e **sugestão** (melhoria opcional), cada um com o porquê;
-   - o usuário ajusta; repetir até passar ou o usuário encerrar.
-5. **Aprendizado.** Registrar no card 1–2 linhas: o que foi praticado e onde houve dificuldade (perguntar ao usuário se não estiver claro).
-
-## Modo `agente` — loop de verificação
+O agente escreve todo o código (ADR-0024).
 
 1. Implementar o mínimo para o aceite, seguindo o **Precedente** do card.
 2. Rodar gate + validação do card.
@@ -60,8 +46,8 @@ Se ainda não existir, rodar os scripts disponíveis (`typecheck`, `lint`, `test
 
 ## Fechar a task
 
-1. Atualizar o card: status, Done, Resultado, Achados, Aprendizado (pair).
-2. Commit no padrão Conventional Commits com o ID: `feat(intake): confirm intake with idempotency key [EI-012]` (tipos: feat, fix, refactor, test, chore, docs). Em `pair`, commitar só depois que o usuário confirmar.
+1. Atualizar o card: status, Done, Resultado, Achados, Aprendizado (se houver Conceito: onde aparece no código e por que foi aplicado assim; senão, —).
+2. Commit no padrão Conventional Commits com o ID: `feat(intake): confirm intake with idempotency key [EI-012]` (tipos: feat, fix, refactor, test, chore, docs).
 3. Decisão nova de arquitetura durante a task → criar ADR com o template de `especificar-feature/references/templates.md` e linkar no card.
 4. Bug fora do escopo → Achados + Follow-up `[>]`; corrigir só se bloquear o aceite.
 5. Tasks do grupo `[x]` → perguntar ao usuário se abre o PR para `main`. Registrar o link na tabela **Pull requests**. O merge é decisão do usuário e só acontece com o CI verde.

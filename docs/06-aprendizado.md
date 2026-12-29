@@ -1,28 +1,22 @@
 # 06 — Aprendizado
 
-O projeto serve para praticar arquitetura, banco, API, cloud e observabilidade num sistema real e usado. Este documento define **como** o aprendizado acontece e **onde** cada conceito aparece.
+O projeto serve para estudar arquitetura, banco, API, cloud e observabilidade num sistema real e usado. Este documento define **como** o aprendizado acontece e **onde** cada conceito aparece.
 
 Material de estudo: pasta local indicada em `.study-material.local`, na raiz do workspace (fora do git).
 
 ## Como funciona
 
 1. Cada etapa do [roadmap](./05-roadmap.md) vira specs (`especificar-feature`). O `design.md` lista os **conceitos aplicados** e justifica a escolha de estilo — inclusive por que não usar a opção mais complexa.
-2. O plano (`planejar-feature`) define o **modo** de cada task:
-
-| Modo | Quando | Quem escreve o código central | Papel do agente |
-|------|--------|-------------------------------|-----------------|
-| `pair` | A task pratica um conceito novo | Você | Explica o conceito aplicado ao caso, escreve os testes antes (que falham), dá dicas em degraus (pergunta → pista → trecho), revisa e aponta o que corrigir |
-| `agente` | Trabalho mecânico ou padrão já praticado | O agente | Implementa e roda a verificação (até 3 tentativas), sem enfraquecer testes ou lint; você revisa o resultado |
-
-3. A execução (`executar-feature`) registra no card um **Aprendizado**: o que foi praticado e onde houve dificuldade.
+2. O plano (`planejar-feature`) liga cada conceito do design a pelo menos uma task.
+3. O agente escreve todo o código ([ADR-0024](./adr/0024-agente-escreve-todo-o-codigo.md)). Na execução (`executar-feature`), registra no campo **Aprendizado** do card onde o conceito aparece e por que foi aplicado assim. Você revisa o resultado.
 4. Decisões viram **ADRs** — o melhor material para explicar escolhas numa entrevista.
 
-**Verificação automática** (typecheck, lint, lint de arquitetura e testes via `pnpm verify`) vale nos dois modos. Não é um loop autônomo: é a forma objetiva de saber se a task está pronta.
+**Verificação automática** (typecheck, lint, lint de arquitetura e testes via `pnpm verify`) é a forma objetiva de saber se a task está pronta.
 
 ## Como estudar cada etapa
 
 1. Antes de começar, ler as seções do material citadas na etapa.
-2. Durante as tasks `pair`, escrever o código sem copiar exemplo pronto; pedir dica só quando travar.
+2. Depois da implementação, ler o código indicado nos cards e relacioná-lo ao conceito.
 3. Ao final, responder em voz alta as "perguntas prováveis" do material usando o **próprio projeto** como exemplo.
 4. Ler os ADRs da etapa e conseguir explicar cada um em 30 segundos (contexto → decisão → custo aceito).
 
@@ -69,7 +63,7 @@ Ao citar um conceito num design ou card, usar o formato `<Conceito> — <arquivo
 
 ## Registro de aprendizado
 
-Ao concluir uma etapa, adicionar uma linha (detalhes ficam nos cards `pair`).
+Ao concluir uma etapa, adicionar uma linha (detalhes ficam nos cards com conceito).
 
 | Etapa | Conceitos praticados | O que ficou difícil | Revisar |
 |-------|----------------------|---------------------|---------|
