@@ -35,7 +35,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 3 do [roadmap](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo).
-2. Planejar e executar a [006](./specs/006-modulo-household/spec.md), com `planejar-feature` e `executar-feature`.
+2. Seguir com a EI-079 em [`tasks.md`](./specs/006-modulo-household/tasks.md), com `executar-feature`.
 3. Depois da 006, planejar a 007 com `planejar-feature`.
 
 ### Pendências que não bloqueiam
