@@ -387,7 +387,6 @@ model StockIntake {
   rawPayload       Json              @default("{}") @map("raw_payload")
   accessKey        String?           @map("access_key") @db.VarChar(44)
   stateCode        String?           @map("state_code") @db.Char(2)
-  mediaUrl         String?           @map("media_url")
   errorMessage     String?           @map("error_message")
   confirmedAt      DateTime?         @map("confirmed_at") @db.Timestamptz(6)
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)

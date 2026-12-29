@@ -86,7 +86,7 @@ describe('POST /api/intakes/parse-image', () => {
       const row = await app
         .get(PrismaService)
         .stockIntake.findUniqueOrThrow({ where: { id: intake.id } });
-      expect(row.mediaUrl).toBeNull();
+      expect(row).not.toHaveProperty('mediaUrl');
       expect(row.rawPayload).toEqual({
         parser: 'vision',
         action: 'add',
