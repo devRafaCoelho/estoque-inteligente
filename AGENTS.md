@@ -25,7 +25,7 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 | `docs/` | Documentação (fonte da verdade do plano) | Atual |
 | `legacy/api/` | API legada (Express, JS) | Legado — só muda por task |
 | `apps/web/` | Web app (React + Vite, JS legado) | Atual; conversão para TypeScript na Etapa 7 |
-| `apps/api/` | API NestJS | Reservada para a Etapa 2 |
+| `apps/api/` | API NestJS com Prisma | Base pronta, só local; vai para produção na spec 004 |
 | `packages/contracts/`, `packages/config/` | Contratos Zod e configurações compartilhadas | Atual |
 | `infra/` | Infraestrutura na AWS | Reservada para a Etapa 9 |
 | `tools/` | Scripts da raiz | Atual |

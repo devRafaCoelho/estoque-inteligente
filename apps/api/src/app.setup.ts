@@ -7,6 +7,7 @@ import {
 } from './shared/logging/logger.js';
 
 import { REQUEST_ID_HEADER } from './shared/logging/request-id.js';
+import { setupOpenApi } from './shared/openapi/openapi.js';
 
 /** Configuração HTTP comum à execução e aos testes. */
 export function setupApp(
@@ -22,6 +23,7 @@ export function setupApp(
     origin: corsOrigins,
     exposedHeaders: [REQUEST_ID_HEADER],
   });
+  setupOpenApi(app);
   app.enableShutdownHooks();
   return app;
 }

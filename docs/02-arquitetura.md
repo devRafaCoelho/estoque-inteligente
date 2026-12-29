@@ -93,7 +93,7 @@ Monolito modular: um deploy, fronteiras fortes entre módulos. O estilo de cada 
 | `notifications` | Notificações | **Hexagonal (saída)** | Vários canais: in-app, Web Push, FCM, e-mail |
 | `assistant` | Assistente | Hexagonal (porta de LLM) | Provedor de IA trocável; ferramentas chamam casos de uso de outros módulos |
 
-Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade.
+Código transversal em `apps/api/src/shared/`: configuração validada, Prisma, erros, logger, autenticação (guards), escopo da casa, idempotência, outbox, rate limit, observabilidade. Configuração, Prisma, erros, logger, autenticação, validação, `/health` e OpenAPI já existem desde a [spec 003](./specs/003-api-nest-esqueleto/spec.md).
 
 ### Estrutura de pastas
 
@@ -169,7 +169,7 @@ sequenceDiagram
 | Rotas | Mantêm o caminho do legado (`/api/<recurso>`) durante a migração = contrato v1 implícito. Quebra de contrato → `/api/v2/...` |
 | Recursos | Substantivos no plural, kebab-case (`/api/stock-outs`) |
 | Validação | Schemas Zod de `packages/contracts` passados direto aos decorators do Nest 12 (`StandardSchemaValidationPipe` e `StandardSchemaSerializerInterceptor`, [ADR-0019](./adr/0019-validacao-zod-nativa-do-nest.md)) |
-| Erros | RFC 9457 (Problem Details) num filtro global: `type`, `title`, `status`, `detail`, `instance`, `errors[]` |
+| Erros | RFC 9457 (Problem Details) num filtro global: `type`, `title`, `status`, `detail`, `instance`, `errors[]`, mais `error` e `details` enquanto o web legado existir ([ADR-0020](./adr/0020-erros-rfc-9457-compativeis-com-web-legado.md)) |
 | Idempotência | `Idempotency-Key` obrigatório em `confirm` de entrada e baixa; resposta repetida para a mesma chave |
 | Paginação | Por cursor (`?cursor=&limit=`) nas listagens que crescem (movimentações, notificações, mensagens) |
 | Autenticação | JWT no header `Authorization: Bearer` (sem cookie), compatível com web e app |

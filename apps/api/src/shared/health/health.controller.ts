@@ -1,13 +1,14 @@
 import { HealthResponseSchema, type HealthResponse } from '@estoque/contracts';
-import { Controller, Get, SerializeOptions } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { Public } from '../auth/auth.decorators.js';
+import { ContractResponse } from '../openapi/openapi.js';
 
 @Controller('health')
 export class HealthController {
   /** Não consulta o banco, para não manter o Neon acordado. */
   @Public()
   @Get()
-  @SerializeOptions({ schema: HealthResponseSchema })
+  @ContractResponse(HealthResponseSchema, { description: 'A API está no ar' })
   check(): HealthResponse {
     return { status: 'ok' };
   }

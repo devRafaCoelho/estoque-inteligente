@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container) e GitHub Actions
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -37,7 +37,7 @@
 | `feat/ei-032-api-logging` | EI-032 | [#18](https://github.com/devRafaCoelho/estoque-inteligente/pull/18) |
 | `feat/ei-033-api-errors` | EI-033, EI-034 | [#19](https://github.com/devRafaCoelho/estoque-inteligente/pull/19) |
 | `feat/ei-035-api-health-auth` | EI-035, EI-036, EI-037 | [#20](https://github.com/devRafaCoelho/estoque-inteligente/pull/20) |
-| `feat/ei-038-api-openapi` | EI-038, EI-039 | |
+| `feat/ei-038-api-openapi` | EI-038, EI-039 | [#21](https://github.com/devRafaCoelho/estoque-inteligente/pull/21) |
 
 ---
 
@@ -171,7 +171,7 @@
   - **Teste:** `apps/api/prisma/updated-at.int.spec.ts` (criar):
     1. Dado uma linha em cada uma das oito tabelas quando atualizo sem informar `updated_at` então a data avança.
     2. Dado o schema migrado quando listo as colunas `updated_at` então nenhuma ficou sem trigger.
-  - **Done:** Migration `20261229150000_add_updated_at_triggers` com a função `set_updated_at()` e oito triggers `BEFORE UPDATE`.
+  - **Done:** Migration `20261229140000_add_updated_at_triggers` com a função `set_updated_at()` e oito triggers `BEFORE UPDATE`.
   - **Resultado:** pass — `pnpm test:e2e` — `prisma/updated-at.int.spec.ts` (9/9). Gate: `pnpm verify` passou.
   - **Achados:** —
   - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
@@ -366,7 +366,7 @@
 
 ## Documentação e fechamento
 
-- [ ] **EI-038. Publicar o OpenAPI em `/api/docs`**
+- [x] **EI-038. Publicar o OpenAPI em `/api/docs`**
   - **Atende:** CA-16 (RF-14)
   - **Camada:** api
   - **Modo:** agente
@@ -381,11 +381,11 @@
   - **Teste:** `apps/api/src/shared/openapi/openapi.spec.ts` (criar):
     1. Dado a API no ar quando busco `/api/docs-json` então `/health` aparece com o schema.
     2. Dado a API no ar quando busco `/api/docs` então recebo a página.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `setupOpenApi()` em `/api/docs` com autenticação Bearer e o decorator `@ContractResponse()`, que valida e documenta a resposta.
+  - **Resultado:** pass — `vitest run src/shared/openapi/openapi.spec.ts` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
 
-- [ ] **EI-039. Documentar e conferir o fechamento**
+- [x] **EI-039. Documentar e conferir o fechamento**
   - **Atende:** CA-01, CA-17, CA-18 (RF-01, RNF-03, RF-15, RNF-04, RN-02, RNF-05)
   - **Camada:** infra
   - **Modo:** agente
@@ -401,9 +401,9 @@
     1. Dado um clone limpo quando sigo o README então `/health` responde na porta 3002.
     2. Dado o CI do PR quando termina então levou menos de 10 minutos.
     3. Dado a produção quando confiro então o legado segue no ar e não existe `_prisma_migrations`.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** `README.md`, `AGENTS.md`, `apps/api/README.md` e `docs/00`, `02` e `03` atualizados.
+  - **Resultado:** pass — Num clone limpo seguindo o README, `/health` respondeu `{"status":"ok"}` na porta 3002. Os CIs da spec levaram cerca de 1 minuto. O Render segue com o legado no runtime Node e plano Free, e o banco de produção não tem `_prisma_migrations`. Gate: `pnpm verify` passou.
+  - **Achados:** A migration das triggers foi renomeada para `20261229140000_add_updated_at_triggers`, porque o horário original estava no futuro e uma migration nova ficaria antes dela. Ela só tinha sido aplicada em bancos locais.
 
 ---
 

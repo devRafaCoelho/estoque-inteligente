@@ -1,10 +1,10 @@
 # 03 — Banco de dados
 
-## Estado atual (versão legada)
+## Estado atual
 
-**Fonte da verdade hoje:** `legacy/api/database.sql` (DDL único, sem migrations). Catálogos (categorias, unidades, UFs) são preenchidos pela API no boot (`legacy/api/src/bootstrap/ensureReferenceData.js`). Acesso via `pg` com SQL escrito à mão nos repositórios.
+**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e a seguinte cria a trigger `set_updated_at`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
 
-No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` carrega o schema.
+No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` aplica migrations e seed. O banco de produção ainda não tem histórico de migrations; a adoção acontece na [spec 004](./specs/004-strangler-fig/spec.md).
 
 | Convenção | Valor |
 |-----------|-------|
@@ -63,9 +63,9 @@ Enums principais: `product_category`, `stock_unit`, `intake_source` (natural_lan
 | Problema | Onde | Tratamento planejado |
 |----------|------|----------------------|
 | **Lost update no saldo:** a aplicação calcula a nova quantidade e grava o valor absoluto (`SET quantity = $1`). Duas confirmações simultâneas (dois membros da casa) podem sobrescrever uma à outra | `ProductRepository.setQuantity` e `applyIntake` | Atualização atômica relativa (`quantity = GREATEST(quantity - $1, 0)`) ou `SELECT … FOR UPDATE` no agregado; teste de integração com duas transações concorrentes (Etapa 4) |
-| `updated_at` mantido à mão em cada `UPDATE` | Repositórios | Trigger `set_updated_at` genérica (Etapa 2) |
+| `updated_at` mantido à mão em cada `UPDATE` | Repositórios | Trigger `set_updated_at` criada na spec 003 |
 | `media_url` guardava o caminho da foto do cupom | `stock_intakes.media_url` | Não é mais preenchido desde a Etapa 0; remover coluna (Etapa 4) |
-| Sem histórico de schema | `database.sql` | Prisma Migrate com migration baseline (Etapa 2) |
+| Sem histórico de schema | `database.sql` | Prisma Migrate com `0_baseline` criado na spec 003 |
 | Efeitos da confirmação acoplados (estoque + financeiro + lista no mesmo serviço) | `IntakeConfirmService` | Outbox (Etapa 5) |
 
 ## Estado alvo
@@ -77,13 +77,14 @@ Enums principais: `product_category`, `stock_unit`, `intake_source` (natural_lan
 - **Nomes:** tabelas e colunas continuam em `snake_case` no banco; modelos Prisma em `PascalCase`/`camelCase` com `@@map`/`@map`.
 - **Durante o Strangler Fig** (legado e Nest no mesmo banco), mudanças seguem **expand/contract**: primeiro adiciona (coluna/tabela nova, legado continua funcionando), migra o uso, só depois remove o antigo.
 - **SQL direto** (`$queryRaw` tipado) onde o Prisma não ajuda: busca com `pg_trgm`, consultas agregadas do financeiro/painel, atualizações atômicas de saldo.
-- **Catálogos** passam a ser populados por seed idempotente (`prisma db seed`), não no boot da API.
+- **Catálogos** passam a ser populados por seed idempotente (`prisma db seed`), não no boot da API. Os modelos se chamam `ProductCategoryOption`, `StockUnitOption` e `BrazilianState`.
+- **O que fica só no SQL:** constraints `CHECK` e triggers não aparecem no `schema.prisma`. Revise toda migration gerada.
 
 ### Novas estruturas planejadas
 
 | Estrutura | Para quê | Etapa |
 |-----------|----------|-------|
-| Trigger `set_updated_at()` | `updated_at` automático em todas as tabelas que têm a coluna | 2 |
+| Trigger `set_updated_at()` | `updated_at` automático em todas as tabelas que têm a coluna (criada) | 2 |
 | `idempotency_keys` (`key`, `user_id`, `request_hash`, `response`, `created_at`) | Repetir a resposta de `confirm` para a mesma `Idempotency-Key`; expira em 24 h | 4 |
 | Trigger de auditoria em `stock_movements` / `products.quantity` | Registro imutável de quem alterou o saldo e quando | 4 |
 | `outbox_events` (`id`, `type`, `payload`, `occurred_at`, `processed_at`, `attempts`) | Eventos gravados na mesma transação da escrita | 5 |
