@@ -1,6 +1,6 @@
 # 002 — Fundação do monorepo e CI
 
-**Status:** em execução
+**Status:** concluída (login do CA-12 validado com conta temporária; ver EI-020)
 **Contexto (módulo):** plataforma
 **Etapa:** [1](../../05-roadmap.md#etapa-1--fundação-do-monorepo)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0003](../../adr/0003-monorepo-com-contratos-compartilhados.md), [ADR-0004](../../adr/0004-api-nestjs-monolito-modular.md), [ADR-0008](../../adr/0008-postgres-neon-prisma-migrations.md), [ADR-0011](../../adr/0011-hospedagem-custo-zero-uso-pessoal.md), [ADR-0015](../../adr/0015-idioma-codigo-ingles-docs-portugues.md), [ADR-0017](../../adr/0017-branches-curtas-pr-ci-obrigatorio.md)

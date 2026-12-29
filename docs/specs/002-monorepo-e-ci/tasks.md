@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Windows), GitHub Actions e produção pessoal
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -38,7 +38,7 @@
 | `chore/ei-018-protect-main` | EI-018 | [#9](https://github.com/devRafaCoelho/estoque-inteligente/pull/9) |
 | `chore/ei-019-switch-deploys` | EI-019, EI-020 | [#10](https://github.com/devRafaCoelho/estoque-inteligente/pull/10) |
 | `docs/ei-021-monorepo-docs` | EI-021 | [#11](https://github.com/devRafaCoelho/estoque-inteligente/pull/11) |
-| `chore/ei-022-archive-legacy-repos` | EI-022 | |
+| `chore/ei-022-archive-legacy-repos` | EI-022 | [#12](https://github.com/devRafaCoelho/estoque-inteligente/pull/12) |
 
 ---
 
@@ -333,7 +333,7 @@
     - O clone de teste usou um projeto do Compose separado, para validar a primeira carga sem tocar nos dados locais.
     - A regra `legado.mdc` vale para o JavaScript de `apps/web`; `web.mdc` continua cobrindo a pasta inteira.
 
-- [ ] **EI-022. Arquivar os repositórios antigos**
+- [x] **EI-022. Arquivar os repositórios antigos**
   - **Atende:** CA-15 (RF-13, RNF-06)
   - **Camada:** infra
   - **Modo:** agente
@@ -347,9 +347,9 @@
   - **Validação:** manual
   - **Teste:** `gh repo view --json isArchived`:
     1. Dado cada repositório antigo quando consulto então `isArchived` é `true`.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** repositórios `estoque-inteligente-service-api` e `estoque-inteligente-client` arquivados no GitHub com `gh repo archive`, com autorização prévia do usuário. As pastas locais antigas foram mantidas, ignoradas pelo git. A landing page não foi tocada.
+  - **Resultado:** pass — `gh repo view --json isArchived` → `true` nos dois repositórios; `/health` da API e o web em produção respondem `200`. Gate: `pnpm verify` no CI.
+  - **Achados:** as cópias locais estavam limpas e sem commits pendentes. Foram preservadas porque o design exige confirmação específica para removê-las.
 
 ---
 
@@ -366,4 +366,6 @@
 - Landing page, AWS, e-mail e ping em `/health`.
 
 ## Follow-ups
-- —
+- [>] **`nestjs-zod` na Etapa 2** — reavaliar a escolha, porque a biblioteca declara suporte só até o Nest 11 (EI-012).
+- [>] **Portas transversais** — decidir na Etapa 4 como `application-isolated` trata portas em `shared/` (EI-013).
+- [>] **Pastas locais antigas** — `estoque-inteligente-service-api/` e `estoque-inteligente-client/` continuam no workspace, ignoradas; remover quando o usuário quiser (EI-022).

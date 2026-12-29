@@ -1,9 +1,9 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 1](./05-roadmap.md#etapa-1--fundação-do-monorepo) — em andamento; [spec 002](./specs/002-monorepo-e-ci/tasks.md) em execução.
+**Etapa atual:** [Etapa 2](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig) — ainda não iniciada.
 
-## O que existe hoje (versão legada)
+## O que existe hoje
 
 | Peça | Pasta | Stack | Hospedagem |
 |------|-------|-------|------------|
@@ -12,7 +12,7 @@
 | Web app | `apps/web/` | React 18 + Vite, JavaScript, MUI, PWA | [Vercel](https://estoque-inteligente-client.vercel.app) |
 | Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo e do monorepo) |
 
-API, web, `docs/` e `.cursor/` vivem no monorepo pnpm [devRafaCoelho/estoque-inteligente](https://github.com/devRafaCoelho/estoque-inteligente). O [README](../README.md) explica como rodar o projeto.
+API, web, `docs/` e `.cursor/` vivem no monorepo pnpm [devRafaCoelho/estoque-inteligente](https://github.com/devRafaCoelho/estoque-inteligente). O [README](../README.md) explica como rodar o projeto. Os repositórios antigos da API e do web estão arquivados no GitHub.
 
 A `main` só aceita mudanças por PR com CI verde. O Render publica depois que o CI passa, e os previews da Vercel não acessam a API de produção. O banco de produção começou vazio em 2026-11-12. As URLs do Neon ficam em `~/.estoque-inteligente-secrets/`, fora do workspace.
 
@@ -33,30 +33,19 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 
 ## Próximos passos
 
-1. Ler as seções do material citadas na Etapa 1 do [roadmap](./05-roadmap.md#etapa-1--fundação-do-monorepo).
-2. Seguir com a EI-022 em [`tasks.md`](./specs/002-monorepo-e-ci/tasks.md), com `executar-feature`.
-
-### Preparação para a Etapa 1
-
-Conferido em 2026-12-29:
-
-| Item | Situação |
-|------|----------|
-| Git e `gh` | Disponíveis e autenticados; repositórios legados limpos e iguais ao remoto |
-| Node.js | v26.15.1 (LTS) ativo no nvm-windows |
-| pnpm | 12.31.0 instalado |
-| Docker e WSL | Docker Desktop 4.103.0 com WSL 2 funcionando |
-| Fluxo de branches | Decidido no [ADR-0017](./adr/0017-branches-curtas-pr-ci-obrigatorio.md); skills já ajustadas |
+1. Ler as seções do material citadas na Etapa 2 do [roadmap](./05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
+2. Especificar `003-api-nest-esqueleto` com `especificar-feature`.
 
 ### Pendências que não bloqueiam
 
 - Conferir baixa e lista de compras no celular (EI-007). Conta e entrada por foto já funcionaram em produção.
 - Decidir se vale um ping em `/health` para manter a API acordada.
 - Religar o e-mail quando houver domínio próprio.
+- Remover as pastas locais antigas (`estoque-inteligente-service-api/` e `estoque-inteligente-client/`), se desejar.
 
 ## Histórico de etapas
 
 | Etapa | Início | Fim | Specs |
 |-------|--------|-----|-------|
 | 0 | 2026-11-12 | 2026-12-29 | [001](./specs/001-custo-zero-legado/spec.md) |
-| 1 | 2026-12-29 | — | [002](./specs/002-monorepo-e-ci/spec.md) |
+| 1 | 2026-12-29 | 2026-12-29 | [002](./specs/002-monorepo-e-ci/spec.md) |
