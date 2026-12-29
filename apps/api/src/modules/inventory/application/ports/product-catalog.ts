@@ -25,6 +25,17 @@ export interface ProductView {
   readonly active: boolean;
 }
 
+export interface IntakeProductDetails {
+  readonly unit: StockUnit;
+  readonly category: ProductCategory;
+  readonly unitPrice: number | null;
+}
+
+export interface IntakeProductRequest extends IntakeProductDetails {
+  readonly productId: string | null;
+  readonly name: string;
+}
+
 /** Consulta de produtos, sempre restrita ao escopo. */
 export interface ProductCatalog {
   /** Produtos fora do escopo ficam de fora do resultado. */
@@ -34,6 +45,19 @@ export interface ProductCatalog {
   ): Promise<CatalogProduct[]>;
   /** Representações completas, sem ordem garantida. */
   views(scope: InventoryScope, ids: readonly string[]): Promise<ProductView[]>;
+  /**
+   * Id do produto de cada item, por vínculo ou nome, criando os ausentes.
+   * `null` indica vínculo desconhecido. Exige unidade de trabalho.
+   */
+  prepareIntake(
+    scope: InventoryScope,
+    items: readonly IntakeProductRequest[],
+  ): Promise<(string | null)[]>;
+  /** Atualiza os produtos já travados; preço nulo mantém o atual. */
+  applyIntakeDetails(
+    scope: InventoryScope,
+    details: readonly (IntakeProductDetails & { productId: string })[],
+  ): Promise<void>;
   /** Nomes de produtos conhecidos, para orientar a leitura. */
   hints(scope: InventoryScope): Promise<string[]>;
 }

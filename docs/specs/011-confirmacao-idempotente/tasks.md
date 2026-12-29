@@ -30,7 +30,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-140-idempotency` | EI-140, EI-141 | [#71](https://github.com/devRafaCoelho/estoque-inteligente/pull/71) |
-| `feat/ei-142-confirmation-ports` | EI-142, EI-143, EI-144 | *(execução)* |
+| `feat/ei-142-confirmation-ports` | EI-142, EI-143, EI-144 | [#72](https://github.com/devRafaCoelho/estoque-inteligente/pull/72) |
 | `feat/ei-145-confirm-stock-out` | EI-145, EI-146 | *(execução)* |
 | `feat/ei-147-confirm-intake` | EI-147, EI-148 | *(execução)* |
 | `chore/ei-149-drop-media-url` | EI-149 | *(execução)* |
@@ -81,7 +81,7 @@
 
 ## Portas e adapters
 
-- [ ] **EI-142. Preparar os produtos de uma entrada no catálogo**
+- [x] **EI-142. Preparar os produtos de uma entrada no catálogo**
   - **Atende:** CA-01, CA-02, CA-06 (RF-02, RN-05, RNF-02)
   - **Camada:** api
   - **Depende de:** —
@@ -95,12 +95,12 @@
   - **Teste:** `apps/api/test/catalog-intake.int.spec.ts` (criar) + cenários:
     1. Dado "Granola" em duas transações paralelas então surge um produto.
     2. Dado um item sem preço então o preço atual é mantido.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `prepareIntake` e `applyIntakeDetails` em `CatalogDirectoryService`, com consultas em lote.
+  - **Resultado:** pass — `vitest run catalog-intake` (3/3). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** O lock consultivo de nomes do catálogo serializa a resolução dentro da transação, então duas entradas paralelas não criam o mesmo produto.
 
-- [ ] **EI-143. Gravar o gasto da entrada por uma porta transitória**
+- [x] **EI-143. Gravar o gasto da entrada por uma porta transitória**
   - **Atende:** CA-03 (RF-03, RN-04)
   - **Camada:** api
   - **Depende de:** —
@@ -114,12 +114,12 @@
   - **Teste:** `apps/api/src/legacy-bridge/compat/purchase-recorder.int.spec.ts` (criar) + cenários:
     1. Dado um item de 2 × 4,50 e outro sem preço então o total é 9.
     2. Dado uma falha na transação então nenhum gasto fica.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `purchaseOf` deriva o gasto de `IntakeConfirmed`; `CompatPurchaseRecorder` grava na transação corrente.
+  - **Resultado:** pass — `vitest run domain/events` (2/2) e `purchase-recorder` (2/2). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Montar o gasto só a partir de `IntakeConfirmed` deixa o caminho pronto para entregar o mesmo evento por outbox na Etapa 5.
 
-- [ ] **EI-144. Ligar idempotência, catálogo e repositórios à confirmação**
+- [x] **EI-144. Ligar idempotência, catálogo e repositórios à confirmação**
   - **Atende:** CA-07, CA-08, CA-10 (RF-05, RN-02, RN-09)
   - **Camada:** api
   - **Depende de:** EI-141, EI-142
@@ -132,10 +132,10 @@
   - **Validação:** integration
   - **Teste:** `adapters/out/persistence/prisma-intake-repository.int.spec.ts` e `prisma-stock-out-repository.int.spec.ts` (estender) + cenários:
     1. Dado um rascunho já confirmado então gravar outra confirmação falha.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `IdempotencyGuard`, `SharedIdempotencyGuard`, novas operações em `ProductCatalog`, `Intake.review` e gravação condicionada a `status = 'draft'`.
+  - **Resultado:** pass — `vitest run prisma-intake-repository prisma-stock-out-repository` (12/12). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ## Confirmação de baixa
 

@@ -23,7 +23,10 @@ export interface IntakeRepository {
   find(userId: string, id: string): Promise<Intake | null>;
   /** Busca e trava a entrada até o fim da unidade de trabalho. */
   lock(userId: string, id: string): Promise<Intake | null>;
-  /** Grava estado, loja e itens e devolve o que ficou gravado. */
+  /**
+   * Grava estado e itens e devolve o que ficou gravado.
+   * Recusa se o registro gravado já não for rascunho.
+   */
   save(intake: Intake): Promise<Intake>;
   cancelDrafts(userId: string, now: Date): Promise<number>;
   /** Mais recentes primeiro. Recusa um cursor inválido. */

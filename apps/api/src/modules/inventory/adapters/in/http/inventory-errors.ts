@@ -3,6 +3,7 @@ import type { Problem } from '../../../../../shared/errors/problem.js';
 import {
   InsufficientStockError,
   IntakeNotDraftError,
+  LinkedProductNotFoundError,
   IntakeNotFoundError,
   InventoryError,
   InvalidCursorError,
@@ -67,6 +68,7 @@ export function toProblem(error: InventoryError): Problem {
   }
   if (
     error instanceof IntakeNotFoundError ||
+    error instanceof LinkedProductNotFoundError ||
     error instanceof StockOutNotFoundError ||
     error instanceof StockProductNotFoundError
   ) {

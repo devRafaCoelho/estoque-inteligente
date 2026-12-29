@@ -18,6 +18,7 @@ import {
   type StockUnit,
 } from '../../../domain/quantity.js';
 
+import { IntakeNotDraftError } from '../../../domain/errors.js';
 import {
   afterCursor,
   draftPage,
@@ -158,11 +159,23 @@ export class PrismaIntakeRepository implements IntakeRepository {
   save(intake: Intake): Promise<Intake> {
     const s = intake.snapshot();
     return this.db.run(async () => {
-      await this.db.client.$executeRaw`
+      // Só rascunhos mudam: a transição acontece uma única vez.
+      const updated = await this.db.client.$executeRaw`
         UPDATE stock_intakes SET status = ${s.status}::intake_status,
           raw_payload = ${storedPayload(s)}::jsonb,
           confirmed_at = ${s.confirmedAt}, updated_at = ${s.updatedAt}
-        WHERE id = ${s.id}::uuid AND user_id = ${s.userId}::uuid`;
+        WHERE id = ${s.id}::uuid AND user_id = ${s.userId}::uuid
+          AND status = 'draft'`;
+      if (!updated) {
+        throw new IntakeNotDraftError(
+          s.id,
+          s.status === 'confirmed'
+            ? 'confirm'
+            : s.status === 'cancelled'
+              ? 'cancel'
+              : 'edit',
+        );
+      }
       if (s.status !== 'cancelled') {
         await this.db.client.$executeRaw`
           DELETE FROM stock_intake_items WHERE intake_id = ${s.id}::uuid`;

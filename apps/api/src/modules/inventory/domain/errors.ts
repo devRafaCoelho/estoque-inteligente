@@ -243,3 +243,15 @@ export class NoMatchingProductsError extends InventoryError {
     );
   }
 }
+
+export class LinkedProductNotFoundError extends InventoryError {
+  constructor(readonly itemName: string) {
+    super(`Produto vinculado não encontrado: ${itemName}`);
+  }
+}
+
+export class IdempotencyKeyReusedError extends InventoryError {
+  constructor() {
+    super('Esta Idempotency-Key já foi usada com outra requisição');
+  }
+}
