@@ -32,7 +32,7 @@
 |--------|-------|----|
 | `chore/ei-023-api-skeleton` | EI-023, EI-024 | [#14](https://github.com/devRafaCoelho/estoque-inteligente/pull/14) |
 | `feat/ei-025-api-config` | EI-025 | [#15](https://github.com/devRafaCoelho/estoque-inteligente/pull/15) |
-| `feat/ei-026-prisma-baseline` | EI-026, EI-027 | |
+| `feat/ei-026-prisma-baseline` | EI-026, EI-027 | [#16](https://github.com/devRafaCoelho/estoque-inteligente/pull/16) |
 | `feat/ei-028-triggers-and-seed` | EI-028, EI-029, EI-030, EI-031 | |
 | `feat/ei-032-api-logging` | EI-032 | |
 | `feat/ei-033-api-errors` | EI-033, EI-034 | |
@@ -110,7 +110,7 @@
 
 ## Persistência
 
-- [ ] **EI-026. Preparar o Prisma e os testes de integração**
+- [x] **EI-026. Preparar o Prisma e os testes de integração**
   - **Atende:** CA-03, CA-17 (RF-03, RF-04, RN-01, RF-15, RNF-04)
   - **Camada:** infra
   - **Modo:** agente
@@ -125,11 +125,11 @@
   - **Teste:** Comandos locais e CI do PR:
     1. Dado um teste de integração falhando quando rodo `pnpm test:e2e` então o comando falha.
     2. Dado nenhum banco disponível quando rodo `pnpm verify` então passa.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
+  - **Done:** Prisma 7.10.1 fixado, `prisma.config.ts`, `vitest.int.config.ts` e `test/database.ts`; `tools/run-e2e.mjs` roda `*.int.spec.ts` e remove os bancos criados.
+  - **Resultado:** pass — Um teste de integração temporário falhando fez `pnpm test:e2e` sair com 1 e nenhum banco `it_*` sobrou; `pnpm verify` roda sem banco. Gate: `pnpm verify` passou.
+  - **Achados:** `tools/run-e2e.mjs` também compila `@estoque/contracts`, porque o job `e2e` do CI não faz build.
 
-- [ ] **EI-027. Mapear o schema e criar a baseline**
+- [x] **EI-027. Mapear o schema e criar a baseline**
   - **Atende:** CA-03, CA-04 (RF-03, RF-04, RN-01)
   - **Camada:** api
   - **Modo:** pair
@@ -145,10 +145,13 @@
     1. Dado um banco vazio quando aplico a baseline então o catálogo do Postgres é igual ao de um banco criado por `database.sql`.
     2. Dado um banco existente com dados quando adoto a baseline então os dados permanecem.
     3. Dado o banco migrado quando consulto cada modelo então nenhuma consulta falha.
-  - **Done:**
-  - **Resultado:**
+  - **Done:** `prisma/schema.prisma` com 27 modelos e 13 enums; `prisma/migrations/0_baseline/migration.sql` idêntico a `database.sql`.
+  - **Resultado:** pass — `pnpm test:e2e` — `prisma/baseline.int.spec.ts` (4/4), incluindo `prisma migrate diff` vazio entre o banco migrado e o schema. Gate: `pnpm verify` passou.
   - **Achados:**
-  - **Aprendizado:**
+    - Os modelos de catálogo se chamam `ProductCategoryOption` e `StockUnitOption`, porque os enums já usam `ProductCategory` e `StockUnit`.
+    - O `db pull` tratava o índice único parcial de `shopping_lists` como relação um para um; virou `@@unique` com `where` para manter a relação um para muitos.
+    - Os índices parciais exigem `previewFeatures = ["partialIndexes"]`.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 
 ## Triggers, seed e acesso ao banco

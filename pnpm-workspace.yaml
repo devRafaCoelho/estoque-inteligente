@@ -8,6 +8,9 @@ allowBuilds:
   '@scarf/scarf': false
   # Usado pelo Vite
   esbuild: true
+  # Baixam o motor de migrations do Prisma
+  prisma: true
+  '@prisma/engines': true
 
 minimumReleaseAgeExclude:
   - '@nestjs/common@12.8.0'

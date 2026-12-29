@@ -10,6 +10,7 @@ export default defineConfig(
     'apps/web/',
     'estoque-inteligente-*/',
     'tools/arch-fixtures/',
+    'apps/api/src/generated/',
   ]),
   config,
   {

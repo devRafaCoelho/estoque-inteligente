@@ -69,6 +69,8 @@ module.exports = {
     ),
   ],
   options: {
+    // Cliente gerado pelo Prisma.
+    exclude: { path: '^apps/api/src/generated/' },
     // Não analisa o interior das bibliotecas instaladas.
     doNotFollow: { path: 'node_modules' },
     // Considera também os imports só de tipo (`import type`).

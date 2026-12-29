@@ -1,4 +1,5 @@
-// Sobe a API contra um banco local descartável e roda o teste de fluxo.
+// Roda os testes de integração da API Nest e o teste de fluxo do legado,
+// sempre contra bancos locais descartáveis.
 // Uso: pnpm test:e2e
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -20,14 +21,19 @@ const apiDir = fileURLToPath(new URL('../legacy/api', import.meta.url));
 const apiPackage = createRequire(path.join(apiDir, 'package.json'))(
   './package.json',
 );
+const nestDir = fileURLToPath(new URL('../apps/api', import.meta.url));
+const contractsDir = fileURLToPath(
+  new URL('../packages/contracts', import.meta.url),
+);
 const READY_TIMEOUT_MS = 30_000;
 const TEST_TIMEOUT_MS = 120_000;
+const INTEGRATION_TIMEOUT_MS = 300_000;
 
 async function admin(connectionString, sql) {
   const client = new pg.Client({ connectionString });
   await client.connect();
   try {
-    await client.query(sql);
+    return (await client.query(sql)).rows;
   } finally {
     await client.end();
   }
@@ -63,9 +69,72 @@ async function waitUntilReady(server, output) {
   throw new Error('A API não ficou pronta para o teste.');
 }
 
+// Cada teste de integração cria bancos com o prefixo recebido.
+async function runIntegrationTests(baseUrl) {
+  assertLocalDatabase(baseUrl);
+  const prefix = `it_${randomBytes(4).toString('hex')}_`;
+  try {
+    const run = spawn(
+      process.execPath,
+      [
+        path.join(nestDir, 'node_modules', 'prisma', 'build', 'index.js'),
+        'generate',
+      ],
+      { cwd: nestDir, stdio: 'ignore' },
+    );
+    if ((await exited(run)) !== 0) {
+      throw new Error('Falha ao gerar o cliente Prisma.');
+    }
+    const contracts = spawn(
+      process.execPath,
+      [
+        path.join(contractsDir, 'node_modules', 'typescript', 'bin', 'tsc'),
+        '-p',
+        'tsconfig.build.json',
+      ],
+      { cwd: contractsDir, stdio: 'inherit' },
+    );
+    if ((await exited(contracts)) !== 0) {
+      throw new Error('Falha ao compilar os contratos.');
+    }
+    const tests = spawn(
+      process.execPath,
+      [
+        path.join(nestDir, 'node_modules', 'vitest', 'vitest.mjs'),
+        'run',
+        '--config',
+        'vitest.int.config.ts',
+      ],
+      {
+        cwd: nestDir,
+        env: {
+          ...process.env,
+          NODE_ENV: 'test',
+          TEST_DATABASE_URL: baseUrl,
+          TEST_DATABASE_PREFIX: prefix,
+        },
+        stdio: 'inherit',
+        timeout: INTEGRATION_TIMEOUT_MS,
+      },
+    );
+    return (await exited(tests)) ?? 1;
+  } finally {
+    const leftovers = await admin(
+      baseUrl,
+      `SELECT datname FROM pg_database WHERE starts_with(datname, '${prefix}')`,
+    );
+    for (const { datname } of leftovers) {
+      await admin(baseUrl, `DROP DATABASE IF EXISTS ${datname} WITH (FORCE)`);
+    }
+  }
+}
+
 async function main() {
   const baseUrl = readDatabaseUrl();
   assertLocalDatabase(baseUrl);
+
+  const integrationCode = await runIntegrationTests(baseUrl);
+  if (integrationCode !== 0) return integrationCode;
 
   const dbName = `e2e_${randomBytes(4).toString('hex')}`;
   const testUrl = new URL(baseUrl);
