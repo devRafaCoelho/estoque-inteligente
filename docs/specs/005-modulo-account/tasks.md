@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e `pnpm dev`) e produção pessoal
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29 (parte manual da EI-075 adiada)
 
 ## Cobertura
 | CA | Tasks |
@@ -40,7 +40,7 @@
 | `feat/ei-067-oauth` | EI-067, EI-068, EI-069 | [#35](https://github.com/devRafaCoelho/estoque-inteligente/pull/35) |
 | `feat/ei-070-profile-routes` | EI-070, EI-071 | [#36](https://github.com/devRafaCoelho/estoque-inteligente/pull/36) |
 | `chore/ei-072-account-cleanup` | EI-072, EI-073, EI-074 | [#37](https://github.com/devRafaCoelho/estoque-inteligente/pull/37) |
-| `docs/ei-075-close-account` | EI-075 | *(execução)* |
+| `docs/ei-075-close-account` | EI-075 | [#38](https://github.com/devRafaCoelho/estoque-inteligente/pull/38) |
 
 ---
 
@@ -480,7 +480,7 @@
 
 ## Fechamento
 
-- [ ] **EI-075. Conferir em produção e fechar a spec**
+- [>] **EI-075. Conferir em produção e fechar a spec**
   - **Atende:** CA-20 (RN-01, RNF-05)
   - **Camada:** api
   - **Depende de:** EI-073, EI-074
@@ -493,10 +493,10 @@
   - **Validação:** manual
   - **Teste:** App em produção e logs do Render:
     1. Dado o deploy concluído quando entro com Google então o painel carrega e o log mostra `upstream: nest`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Documentação atualizada e spec fechada. O deploy foi conferido sem credenciais; o login real com Google virou follow-up, já que o usuário pediu para seguir sem perguntas e o CA-20 foi comprovado na EI-074.
+  - **Resultado:** parcial — em 2026-12-29 o Render publicou sem variável nova: `/health` respondeu `200`, as 13 rotas constavam em `/api/docs-json` e os erros vinham em `application/problem+json`. Um token Google inválido recebeu `401` (o `GOOGLE_CLIENT_ID` está configurado) e login e redefinição inexistentes receberam `401` e `400`, o que confirma o acesso ao banco. Faltaram o login real com Google, a sessão anterior e os logs do Render. Gate: `pnpm verify` passou.
+  - **Achados:** O agente não tem acesso à conta Google, a uma sessão de produção nem aos logs do Render.
+  - **Aprendizado:** —
 
 ---
 
@@ -514,3 +514,4 @@
 
 ## Follow-ups
 - [>] **Substituir a leitura transitória de `push_subscriptions`** — Etapa 6 (origem EI-071).
+- [>] **Entrar com Google em produção e conferir `upstream: nest` nos logs do Render** — depende da conta do usuário (origem EI-075).

@@ -7,8 +7,8 @@
 
 | Peça | Pasta | Stack | Hospedagem |
 |------|-------|-------|------------|
-| API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; porta de entrada única, ainda sem módulos de negócio | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
-| API legada | `legacy/api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston; atende todas as rotas de negócio | No mesmo processo da API |
+| API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; porta de entrada única; atende as rotas de conta (módulo `account`) | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
+| API legada | `legacy/api/` | Node + Express, JavaScript, `pg` puro, Joi, Winston; atende as rotas de negócio ainda não migradas | No mesmo processo da API |
 | Banco | `apps/api/prisma/migrations/` | PostgreSQL 17 com migrations do Prisma | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
 | Web app | `apps/web/` | React 18 + Vite, JavaScript, MUI, PWA | [Vercel](https://estoque-inteligente-client.vercel.app) |
 | Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo e do monorepo) |
@@ -35,11 +35,12 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 3 do [roadmap](./05-roadmap.md#etapa-3--módulos-em-camadas-conta-casa-catálogo).
-2. Seguir com a EI-075 em [`tasks.md`](./specs/005-modulo-account/tasks.md), com `executar-feature`.
-3. Depois da 005, planejar a 006 e então a 007 com `planejar-feature`.
+2. Planejar e executar a [006](./specs/006-modulo-household/spec.md), com `planejar-feature` e `executar-feature`.
+3. Depois da 006, planejar a 007 com `planejar-feature`.
 
 ### Pendências que não bloqueiam
 
+- Entrar com Google em produção depois da migração da conta (EI-075).
 - Conferir baixa e lista de compras no celular (EI-007). Conta e entrada por foto já funcionaram em produção.
 - Decidir se vale um ping em `/health` para manter a API acordada.
 - Religar o e-mail quando houver domínio próprio.
