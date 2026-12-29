@@ -67,14 +67,23 @@ export class ApplyStockChanges {
         return change;
       });
 
-      await this.ledger.save(scope, changes, context);
-      await this.estimates.refresh(
-        scope,
-        changes.flatMap(({ movement }) =>
-          movement?.type === 'out' ? [movement.productId] : [],
-        ),
-      );
+      await this.record(scope, changes, context);
       return changes;
     });
+  }
+
+  /** Grava variações já decididas sobre saldos travados nesta transação. */
+  async record(
+    scope: InventoryScope,
+    changes: readonly StockChange[],
+    context: LedgerContext,
+  ): Promise<void> {
+    await this.ledger.save(scope, changes, context);
+    await this.estimates.refresh(
+      scope,
+      changes.flatMap(({ movement }) =>
+        movement?.type === 'out' ? [movement.productId] : [],
+      ),
+    );
   }
 }

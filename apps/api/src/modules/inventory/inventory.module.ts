@@ -115,6 +115,14 @@ import {
   type StockAlerts,
 } from './application/ports/stock-alerts.js';
 import { QuickStockOutController } from './adapters/in/http/quick-stock-out.controller.js';
+import { Confirmer } from './application/confirmation.js';
+import { ConfirmStockOut } from './application/use-cases/confirm-stock-out.js';
+import {
+  IDEMPOTENCY_GUARD,
+  type IdempotencyGuard,
+} from './application/ports/idempotency-guard.js';
+import { SharedIdempotencyGuard } from './adapters/out/shared-idempotency-guard.js';
+import { IdempotencyStore } from '../../shared/idempotency/idempotency.store.js';
 import { InventoryLedgerModule } from './inventory-ledger.module.js';
 
 /** Dependência declarada com o tipo que o token entrega. */
@@ -161,6 +169,9 @@ const ledger = dep<StockLedger>(STOCK_LEDGER);
 const parser = dep<TextParser>(TEXT_PARSER);
 const estimates = dep<EstimateConsumption>(EstimateConsumption);
 const outDrafter = dep<StockOutDrafter>(StockOutDrafter);
+const apply = dep<ApplyStockChanges>(ApplyStockChanges);
+const alerts = dep<StockAlerts>(STOCK_ALERTS);
+const confirmer = dep<Confirmer>(Confirmer);
 const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
 
 @Module({
@@ -247,16 +258,31 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
     useCase(UpdateStockOut, uow, stockOuts, ledger, clock),
     useCase(CancelStockOut, uow, stockOuts, clock),
     useCase(ClearStockOutDrafts, stockOuts, clock),
-    useCase(
-      QuickStockOut,
-      uow,
-      dep<ApplyStockChanges>(ApplyStockChanges),
-      catalog,
-      dep<StockAlerts>(STOCK_ALERTS),
-      logger,
-    ),
+    useCase(QuickStockOut, uow, apply, catalog, alerts, logger),
     useCase(QuickConsume, dep<QuickStockOut>(QuickStockOut)),
     useCase(QuickMarkOut, dep<QuickStockOut>(QuickStockOut)),
+    provide(
+      IDEMPOTENCY_GUARD,
+      [dep<IdempotencyStore>(IdempotencyStore)],
+      (store) => new SharedIdempotencyGuard(store),
+    ),
+    useCase(
+      Confirmer,
+      uow,
+      dep<IdempotencyGuard>(IDEMPOTENCY_GUARD),
+      alerts,
+      logger,
+    ),
+    useCase(
+      ConfirmStockOut,
+      confirmer,
+      stockOuts,
+      ledger,
+      apply,
+      catalog,
+      clock,
+      logger,
+    ),
     useCase(
       IntakeDraftsFacade,
       dep<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER),

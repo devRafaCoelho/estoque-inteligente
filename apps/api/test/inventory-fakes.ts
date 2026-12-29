@@ -1,3 +1,5 @@
+import { Confirmer } from '../src/modules/inventory/application/confirmation.js';
+import { ConfirmStockOut } from '../src/modules/inventory/application/use-cases/confirm-stock-out.js';
 import type {
   IdempotencyClaim,
   IdempotencyGuard,
@@ -467,6 +469,9 @@ export class RecordingLogger implements InventoryLogger {
   alertsFailed(f: object) {
     this.record('alertsFailed', f);
   }
+  stockOutConfirmed(f: object) {
+    this.record('stockOutConfirmed', f);
+  }
   nfLogFailed(f: object) {
     this.record('nfLogFailed', f);
   }
@@ -661,6 +666,12 @@ export function stockOutFakes() {
   const stockOutDrafter = new StockOutDrafter(uow, stockOuts, clock, logger);
   catalog.ledger = ledger;
   const alerts = new FakeStockAlerts();
+  const confirmer = new Confirmer(
+    uow,
+    new InMemoryIdempotencyGuard(),
+    alerts,
+    logger,
+  );
   const quick = new QuickStockOut(uow, f.apply, catalog, alerts, logger);
   return {
     ...f,
@@ -669,6 +680,16 @@ export function stockOutFakes() {
     logger,
     stockOutDrafter,
     alerts,
+    confirmer,
+    confirmOut: new ConfirmStockOut(
+      confirmer,
+      stockOuts,
+      ledger,
+      f.apply,
+      catalog,
+      clock,
+      logger,
+    ),
     consume: new QuickConsume(quick),
     markOut: new QuickMarkOut(quick),
     product: (

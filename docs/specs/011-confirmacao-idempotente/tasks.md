@@ -31,7 +31,7 @@
 |--------|-------|----|
 | `feat/ei-140-idempotency` | EI-140, EI-141 | [#71](https://github.com/devRafaCoelho/estoque-inteligente/pull/71) |
 | `feat/ei-142-confirmation-ports` | EI-142, EI-143, EI-144 | [#72](https://github.com/devRafaCoelho/estoque-inteligente/pull/72) |
-| `feat/ei-145-confirm-stock-out` | EI-145, EI-146 | *(execução)* |
+| `feat/ei-145-confirm-stock-out` | EI-145, EI-146 | [#73](https://github.com/devRafaCoelho/estoque-inteligente/pull/73) |
 | `feat/ei-147-confirm-intake` | EI-147, EI-148 | *(execução)* |
 | `chore/ei-149-drop-media-url` | EI-149 | *(execução)* |
 | `docs/ei-150-close-stage-4` | EI-150, EI-151 | *(execução)* |
@@ -139,7 +139,7 @@
 
 ## Confirmação de baixa
 
-- [ ] **EI-145. Implementar `ConfirmStockOut`**
+- [x] **EI-145. Implementar `ConfirmStockOut`**
   - **Atende:** CA-04, CA-05, CA-06, CA-08, CA-13 (RF-04, RF-06, RN-03, RN-04, RN-06, RN-10)
   - **Camada:** api
   - **Depende de:** EI-144
@@ -153,12 +153,12 @@
   - **Teste:** `application/use-cases/confirm-stock-out.spec.ts` (criar) + cenários:
     1. Dado saldo 5 e baixa de 8 então só com autorização o saldo zera.
     2. Dado uma repetição com a mesma chave então os alertas não são reavaliados.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `ConfirmStockOut`, `Confirmer` e `ApplyStockChanges.record`.
+  - **Resultado:** pass — `vitest run confirm-stock-out` (5/5). Gate: `pnpm verify` passou.
+  - **Achados:** A nota da movimentação segue a origem da baixa; a de texto continua "Baixa por texto".
+  - **Aprendizado:** Travar sempre na mesma ordem (chave, rascunho, produtos por id) impede deadlock, e a transação única garante que uma falha no meio não deixe nada gravado.
 
-- [ ] **EI-146. Migrar a confirmação de baixa**
+- [x] **EI-146. Migrar a confirmação de baixa**
   - **Atende:** CA-04, CA-05, CA-06, CA-07, CA-08, CA-09, CA-10, CA-11, CA-12, CA-13, CA-14, CA-16 (RF-08, RN-01, RN-07)
   - **Camada:** api
   - **Depende de:** EI-140, EI-145
@@ -173,10 +173,10 @@
     1. Dado duas confirmações simultâneas sem chave então uma recebe `200` e a outra `400`.
     2. Dado dois produtos em ordens opostas então ambas as confirmações terminam.
     3. Dado a conta excluída então suas chaves somem.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `POST /api/stock-outs/:id/confirm` no Nest com `Idempotency-Key` opcional; todo o código de baixa saiu do legado.
+  - **Resultado:** pass — `vitest run confirm-stock-out` (8/8). Gate: `pnpm verify` passou.
+  - **Achados:** Itens excluídos perdem vínculos novos com produtos fora do escopo, que antes podiam causar erro de chave estrangeira.
+  - **Aprendizado:** A repetição devolve o mesmo `200` da primeira execução, sinalizado por `Idempotent-Replayed`. Reusar a chave com outro conteúdo é `422`, porque a requisição é válida na forma mas contradiz o uso anterior.
 
 ## Confirmação de entrada
 

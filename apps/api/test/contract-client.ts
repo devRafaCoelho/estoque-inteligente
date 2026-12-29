@@ -25,11 +25,17 @@ export async function startContractApp(
   const call = (
     method: string,
     path: string,
-    options: { token?: string; body?: unknown; base?: string } = {},
+    options: {
+      token?: string;
+      body?: unknown;
+      base?: string;
+      headers?: Record<string, string>;
+    } = {},
   ) =>
     fetch((options.base ?? s.url) + path, {
       method,
       headers: {
+        ...options.headers,
         ...(options.token && { Authorization: `Bearer ${options.token}` }),
         ...(options.body !== undefined && {
           'Content-Type': 'application/json',

@@ -28,6 +28,11 @@ export interface InventoryLogger {
     userId: string;
   }): void;
   alertsFailed(event: { userId: string; reason: string }): void;
+  stockOutConfirmed(event: {
+    stockOutId: string;
+    userId: string;
+    itemCount: number;
+  }): void;
   nfLogFailed(event: { stateCode: string }): void;
 }
 export const INVENTORY_LOGGER = Symbol('INVENTORY_LOGGER');

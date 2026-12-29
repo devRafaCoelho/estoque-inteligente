@@ -6,6 +6,7 @@ import {
   type AppLogger,
 } from './shared/logging/logger.js';
 
+import { REPLAYED_HEADER } from './shared/idempotency/idempotency.http.js';
 import { REQUEST_ID_HEADER } from './shared/logging/request-id.js';
 import { setupOpenApi } from './shared/openapi/openapi.js';
 
@@ -23,7 +24,7 @@ export function setupApp(
   app.enableCors({
     // Requisições sem `Origin` passam; origem desconhecida fica sem liberação.
     origin: corsOrigins,
-    exposedHeaders: [REQUEST_ID_HEADER],
+    exposedHeaders: [REQUEST_ID_HEADER, REPLAYED_HEADER],
   });
   setupOpenApi(app);
   if (standalone) app.enableShutdownHooks();

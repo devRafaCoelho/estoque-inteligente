@@ -1,5 +1,4 @@
 const intakeRoutes = require("./intakeRoutes");
-const stockOutRoutes = require("./stockOutRoutes");
 const shoppingListRoutes = require("./shoppingListRoutes");
 const notificationRoutes = require("./notificationRoutes");
 const dashboardRoutes = require("./dashboardRoutes");
@@ -9,7 +8,6 @@ const shoppingListShareRoutes = require("./shoppingListShareRoutes");
 
 function setRoutes(app) {
   app.use("/api/intakes", intakeRoutes);
-  app.use("/api/stock-outs", stockOutRoutes);
   // shares antes de shopping-lists: o router da lista aplica auth em todo /shopping-lists/*
   app.use("/api/shopping-lists/shares", shoppingListShareRoutes);
   app.use("/api/shopping-lists", shoppingListRoutes);
