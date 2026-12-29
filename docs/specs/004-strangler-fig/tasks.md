@@ -34,7 +34,7 @@
 | `docs/ei-040-strangler-spike` | EI-040 | [#22](https://github.com/devRafaCoelho/estoque-inteligente/pull/22) |
 | `feat/ei-041-one-process` | EI-041, EI-042, EI-043, EI-044, EI-045 | [#24](https://github.com/devRafaCoelho/estoque-inteligente/pull/24) |
 | `feat/ei-046-container-lifecycle` | EI-046, EI-047 | [#25](https://github.com/devRafaCoelho/estoque-inteligente/pull/25) |
-| `feat/ei-048-docker-image` | EI-048, EI-049 | |
+| `feat/ei-048-docker-image` | EI-048, EI-049 | [#26](https://github.com/devRafaCoelho/estoque-inteligente/pull/26) |
 | `docs/ei-050-production-cutover` | EI-050, EI-051, EI-052 | |
 
 ---
@@ -206,7 +206,7 @@
 
 ## Imagem Docker
 
-- [ ] **EI-048. Criar a imagem Docker da API**
+- [x] **EI-048. Criar a imagem Docker da API**
   - **Atende:** CA-11, CA-13 (RF-08, RNF-03, RNF-04, RF-10, RNF-02)
   - **Camada:** infra
   - **Modo:** pair
@@ -221,10 +221,10 @@
   - **Teste:** `tools/smoke-image.mjs` (criar):
     1. Dado a imagem quando inspeciono então o usuário não é root e não há `.env` nem código do web.
     2. Dado o container no ar quando envio `SIGTERM` então sai com 0 em até 25 segundos.
-  - **Done:**
-  - **Resultado:**
-  - **Achados:**
-  - **Aprendizado:**
+  - **Done:** `apps/api/Dockerfile`, `.dockerignore` e `tools/smoke-image.mjs`.
+  - **Resultado:** pass — Imagem roda como `node`, sem `.env` nem web, com cerca de 124 MB em repouso. No `SIGTERM`, a requisição em andamento terminou e o container saiu com 0 em menos de 1 segundo. Gate: `pnpm verify` passou.
+  - **Achados:** A imagem tem cerca de 200 MB comprimida. O OpenSSL foi instalado para o motor de migrations do Prisma.
+  - **Aprendizado:** não houve prática; a pedido do usuário, o agente fez a implementação.
 
 - [ ] **EI-049. Testar a imagem no CI**
   - **Atende:** CA-14 (RF-11, RNF-08)

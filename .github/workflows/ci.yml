@@ -60,6 +60,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:e2e
+      # Dentro de um job obrigatório, para uma imagem quebrada bloquear o merge.
+      - run: docker build -f apps/api/Dockerfile -t estoque-api .
+      - run: pnpm test:image estoque-api
 
   commits:
     if: github.event_name == 'pull_request'
