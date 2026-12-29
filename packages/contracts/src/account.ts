@@ -187,3 +187,8 @@ export const PasswordChangeResponseSchema = z.object({
 export type PasswordChangeResponse = z.infer<
   typeof PasswordChangeResponseSchema
 >;
+
+export const AccountDeleteResponseSchema = z.object({
+  deleted: z.literal(true),
+});
+export type AccountDeleteResponse = z.infer<typeof AccountDeleteResponseSchema>;

@@ -1,6 +1,7 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { CompatModule } from './legacy-bridge/compat/compat.module.js';
 import { AccountModule } from './modules/account/account.module.js';
+import { HouseholdModule } from './modules/household/household.module.js';
 import { AuthModule } from './shared/auth/auth.module.js';
 import type { AppConfig } from './shared/config/config.js';
 import { ConfigModule } from './shared/config/config.module.js';
@@ -8,6 +9,7 @@ import { DatabaseModule } from './shared/database/database.module.js';
 import { EmailModule } from './shared/email/email.module.js';
 import { ErrorsModule } from './shared/errors/errors.module.js';
 import { HealthModule } from './shared/health/health.module.js';
+import { HouseholdScopeModule } from './shared/household-scope/household-scope.module.js';
 import { createLogger, type AppLogger } from './shared/logging/logger.js';
 import { loggingModule } from './shared/logging/logging.module.js';
 import { ValidationModule } from './shared/validation/validation.module.js';
@@ -30,6 +32,7 @@ export class AppModule {
         EmailModule,
         HealthModule,
         AccountModule.withCompat(CompatModule),
+        HouseholdScopeModule.forRoot(HouseholdModule),
       ],
     };
   }
