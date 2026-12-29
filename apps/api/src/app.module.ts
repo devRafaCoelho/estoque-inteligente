@@ -1,4 +1,5 @@
 import { Module, type DynamicModule } from '@nestjs/common';
+import { CompatModule } from './legacy-bridge/compat/compat.module.js';
 import { AccountModule } from './modules/account/account.module.js';
 import { AuthModule } from './shared/auth/auth.module.js';
 import type { AppConfig } from './shared/config/config.js';
@@ -28,7 +29,7 @@ export class AppModule {
         AuthModule,
         EmailModule,
         HealthModule,
-        AccountModule,
+        AccountModule.withCompat(CompatModule),
       ],
     };
   }

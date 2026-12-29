@@ -1,4 +1,9 @@
-import { Module, type OnModuleInit } from '@nestjs/common';
+import {
+  Module,
+  type DynamicModule,
+  type OnModuleInit,
+  type Type,
+} from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../shared/config/config.js';
 import { DomainErrorRegistry } from '../../shared/errors/domain-error.registry.js';
 import { AccountDirectoryService } from './account-directory.service.js';
@@ -14,10 +19,12 @@ import { PasswordHasher } from './password-hasher.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { PasswordResetRepository } from './password-reset.repository.js';
 import { PreferencesRepository } from './preferences.repository.js';
+import { ProfileService } from './profile.service.js';
+import { UsersController } from './users.controller.js';
 import { UserRepository } from './user.repository.js';
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, UsersController],
   providers: [
     UserRepository,
     AuthIdentityRepository,
@@ -27,6 +34,7 @@ import { UserRepository } from './user.repository.js';
     AuthService,
     PasswordResetService,
     OAuthService,
+    ProfileService,
     {
       provide: OAUTH_PROVIDERS,
       inject: [APP_CONFIG],
@@ -40,6 +48,11 @@ import { UserRepository } from './user.repository.js';
   exports: [AccountDirectoryService],
 })
 export class AccountModule implements OnModuleInit {
+  /** `compat` fornece as implementações das interfaces de outros contextos. */
+  static withCompat(compat: Type): DynamicModule {
+    return { module: AccountModule, imports: [compat] };
+  }
+
   constructor(private readonly errors: DomainErrorRegistry) {}
 
   onModuleInit(): void {
