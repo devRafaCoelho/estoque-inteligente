@@ -40,3 +40,4 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0032](./0032-encerramento-das-excecoes-da-migracao.md) | Fim das exceções da migração: erros só RFC 9457, saldo só por rascunho e `Idempotency-Key` obrigatória (substitui 0020, 0023, 0026 e 0027) | aceita |
 | [0033](./0033-telemetria-explicita-e-opcional.md) | Telemetria explícita e opcional, correlação pelo trace id e painel como código (complementa o 0013) | aceita |
 | [0034](./0034-aws-agendamento-fila-e-segredos.md) | Agendamento e fila na AWS com troca gradual | aceita |
+| [0035](./0035-app-android-e-push-fcm.md) | App Android com Capacitor 8 e push FCM | aceita |
