@@ -32,5 +32,12 @@ services:
       - '127.0.0.1:${GRAFANA_PORT:-3000}:3000'
       - '127.0.0.1:4318:4318'
 
+  # Opcional, para ensaiar a fila: docker compose --profile aws up -d sqs
+  sqs:
+    image: softwaremill/elasticmq-native:1.7.1
+    profiles: [aws]
+    ports:
+      - '127.0.0.1:9324:9324'
+
 volumes:
   postgres-data:

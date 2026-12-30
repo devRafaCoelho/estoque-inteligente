@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (síntese do CDK, SQS emulado em container e API local)
-**Status geral:** em planejamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -15,13 +15,13 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-226-aws-serverless` | EI-226, EI-227 | *(execução)* |
+| `feat/ei-226-aws-serverless` | EI-226, EI-227 | [#104](https://github.com/devRafaCoelho/estoque-inteligente/pull/104) |
 
 ---
 
 ## Implementação
 
-- [ ] **EI-226. Criar o app CDK e o orçamento**
+- [x] **EI-226. Criar o app CDK e o orçamento**
   - **Atende:** CA-01 (RF-01, RF-02)
   - **Camada:** infra
   - **Depende de:** —
@@ -34,12 +34,12 @@
   - **Validação:** unit
   - **Teste:** `infra/test/stacks.spec.ts` (criar) + cenários:
     1. Dado o app CDK então há um orçamento de US$ 1 com alertas real e previsto
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Pacote `@estoque/infra` e stack `EstoqueBudget`.
+  - **Resultado:** pass — `stacks.spec.ts` passou e `cdk synth` funciona sem credenciais. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Descontar créditos do orçamento revela gastos antes de virarem cobrança.
 
-- [ ] **EI-227. Barrar recursos pagos e documentar**
+- [x] **EI-227. Barrar recursos pagos e documentar**
   - **Atende:** CA-02, CA-03 (RNF-01, RF-03)
   - **Camada:** infra
   - **Depende de:** EI-226
@@ -52,10 +52,10 @@
   - **Validação:** unit
   - **Teste:** `infra/test/guardrails.spec.ts` (criar) + cenários:
     1. Dado um recurso proibido ou permissão com `*` então a síntese falha
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Plugin de validação `guardrails` e README com preparação e deploy.
+  - **Resultado:** pass — `guardrails.spec.ts` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Uma lista de permitidos cobre recursos que ninguém lembrou de proibir.
 
 ---
 

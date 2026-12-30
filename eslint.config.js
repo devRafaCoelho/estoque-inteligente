@@ -9,6 +9,7 @@ export default defineConfig(
   // As pastas `estoque-inteligente-*` são repositórios separados.
   globalIgnores([
     'apps/web/dev-dist/',
+    'infra/cdk.out/',
     'estoque-inteligente-*/',
     'tools/arch-fixtures/',
     'apps/api/src/generated/',

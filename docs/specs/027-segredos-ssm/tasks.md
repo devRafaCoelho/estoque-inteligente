@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (síntese do CDK, SQS emulado em container e API local)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -15,14 +15,14 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-226-aws-serverless` | EI-232 | *(execução)* |
+| `feat/ei-226-aws-serverless` | EI-232 | [#104](https://github.com/devRafaCoelho/estoque-inteligente/pull/104) |
 | `docs/ei-233-close-stage-9` | EI-233 | *(execução)* |
 
 ---
 
 ## Implementação
 
-- [ ] **EI-232. Gerenciar e sincronizar segredos**
+- [x] **EI-232. Gerenciar e sincronizar segredos**
   - **Atende:** CA-01, CA-02 (RF-01, RN-01, RF-02, RN-02)
   - **Camada:** infra
   - **Depende de:** EI-231
@@ -35,10 +35,10 @@
   - **Validação:** unit
   - **Teste:** `infra/test/secrets.spec.ts` (criar) + cenários:
     1. Dado um segredo então vira `SecureString` e o valor não aparece na saída
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Script `secrets` com `set`, `list` e `sync`.
+  - **Resultado:** pass — `secrets.spec.ts` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Mostrar o plano antes de gravar evita trocas acidentais.
 
 - [ ] **EI-233. Encerrar a Etapa 9**
   - **Atende:** CA-03 (RF-03)

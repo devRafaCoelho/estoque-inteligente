@@ -115,7 +115,7 @@ Eventos: `dashboard.alerts_failed`.
 
 `notifications` atende `/api/notifications`. `EvaluateAlerts` roda pelo consumidor `notifications.refresh-alerts`, pelo agendador e antes das leituras. Para um novo canal, implemente `NotificationChannel` e inclua-o em `notifications.module.ts`. O push sai depois do commit.
 
-`POST /internal/jobs/stock-monitor` e `/internal/jobs/email-digest` aceitam `INTERNAL_JOBS_SECRET` ou o token OIDC do workflow `.github/workflows/jobs.yml` ([ADR-0030](../../docs/adr/0030-gatilhos-e-agendamento-dos-alertas.md)).
+`POST /internal/jobs/stock-monitor`, `/internal/jobs/email-digest` e `/internal/jobs/email-digest/recipients[/:userId]` aceitam `INTERNAL_JOBS_SECRET` ou o token OIDC do workflow `.github/workflows/jobs.yml` ([ADR-0030](../../docs/adr/0030-gatilhos-e-agendamento-dos-alertas.md)).
 
 Eventos: `notifications.created`, `notifications.evaluation_failed`, `notifications.push_failed`, `notifications.delivery_failed` e `notifications.job_finished`.
 

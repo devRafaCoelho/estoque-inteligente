@@ -10,3 +10,6 @@ pnpm-lock.yaml
 
 # Cliente gerado pelo Prisma
 apps/api/src/generated/
+
+# Saída do CDK
+infra/cdk.out/

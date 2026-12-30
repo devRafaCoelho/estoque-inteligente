@@ -1,0 +1,30 @@
+{
+  "name": "@estoque/infra",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cdk synth --quiet",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "cdk": "cdk",
+    "secrets": "tsx scripts/secrets.ts",
+    "redrive": "tsx scripts/redrive.ts",
+    "rehearse": "tsx scripts/rehearse.ts"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-sqs": "^3.1198.0",
+    "@aws-sdk/client-ssm": "^3.1198.0",
+    "@estoque/config": "workspace:*",
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1152.0",
+    "aws-cdk-lib": "^2.280.0",
+    "constructs": "^10.8.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
