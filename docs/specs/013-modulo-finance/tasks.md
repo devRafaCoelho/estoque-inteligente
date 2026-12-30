@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em planejamento
+**Status geral:** em execução
 
 ## Cobertura
 | CA | Tasks |
@@ -31,7 +31,7 @@
 
 ## Fundação
 
-- [ ] **EI-159. Definir os contratos do financeiro**
+- [x] **EI-159. Definir os contratos do financeiro**
   - **Atende:** CA-05, CA-11 (RF-07)
   - **Camada:** contracts
   - **Depende de:** —
@@ -44,12 +44,12 @@
   - **Validação:** unit
   - **Teste:** `packages/contracts/src/finance.spec.ts` (criar) + cenários:
     1. Dado uma resposta no formato legado então é aceita.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Contratos em `packages/contracts/src/finance.ts`.
+  - **Resultado:** pass — `pnpm --filter @estoque/contracts test`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-160. Calcular períodos, tendências e dicas**
+- [x] **EI-160. Calcular períodos, tendências e dicas**
   - **Atende:** CA-02, CA-04, CA-05, CA-06 (RF-02, RF-05, RN-04)
   - **Camada:** api
   - **Depende de:** EI-159
@@ -63,12 +63,12 @@
   - **Teste:** `apps/api/src/modules/finance/queries/*.spec.ts` (criar) + cenários:
     1. Dado mês 13 então vale o mês corrente.
     2. Dado os cenários legados então as dicas coincidem.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `finance-period.ts` e `finance-tips.ts`.
+  - **Resultado:** pass — `vitest run src/modules/finance`. Gate: `pnpm verify` passou.
+  - **Achados:** O limite do ano ficou em 9998, porque o fim de dezembro de 9999 sai do formato ISO de quatro dígitos.
+  - **Aprendizado:** —
 
-- [ ] **EI-161. Criar o gasto a partir do evento**
+- [x] **EI-161. Criar o gasto a partir do evento**
   - **Atende:** CA-01 (RF-01, RN-02)
   - **Camada:** api
   - **Depende de:** EI-160
@@ -81,12 +81,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/src/modules/finance/finance.int.spec.ts` (criar) + cenários:
     1. Dado entrega repetida então há um gasto.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `PurchaseConsumer` e `PurchaseRepository` substituem `CompatPurchaseRecorder`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts finance`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Eventos de domínio: o consumidor mantém o nome `finance.record-purchase` e grava com `ON CONFLICT DO NOTHING`, então repetir a entrega não duplica o gasto.
 
-- [ ] **EI-162. Ler gastos por views**
+- [x] **EI-162. Ler gastos por views**
   - **Atende:** CA-02, CA-03, CA-07, CA-08, CA-09 (RNF-01, RNF-02)
   - **Camada:** api
   - **Depende de:** EI-161
@@ -99,10 +99,10 @@
   - **Validação:** integration
   - **Teste:** `apps/api/src/modules/finance/finance.int.spec.ts` (estender) + cenários:
     1. Dado compra no limite do mês então cai no mês UTC certo.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Três views, `FinanceQueries` e `FinanceReader`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts finance` (6 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** CQRS: a leitura fica em `queries/`, separada da gravação. Views: as agregações mensais em UTC moram no banco. N+1: cada rota usa um número fixo de consultas agregadas.
 
 ---
 

@@ -5,7 +5,6 @@ import {
   PRODUCT_LIST_CLEANUP,
   STOCK_ALERTS,
 } from '../../modules/catalog/catalog.collaborators.js';
-import { CompatPurchaseRecorder } from './purchase-recorder.js';
 import { CompatProductListCleanup } from './product-list-cleanup.js';
 import { CompatPushSubscriptionsReader } from './push-subscriptions.reader.js';
 import { CompatPushSubscriptionsRemover } from './push-subscriptions.remover.js';
@@ -17,7 +16,6 @@ import { CompatStockAlerts } from './stock-alerts.js';
   providers: [
     { provide: PRODUCT_LIST_CLEANUP, useClass: CompatProductListCleanup },
     { provide: STOCK_ALERTS, useClass: CompatStockAlerts },
-    CompatPurchaseRecorder,
     {
       provide: PUSH_SUBSCRIPTIONS_READER,
       useClass: CompatPushSubscriptionsReader,

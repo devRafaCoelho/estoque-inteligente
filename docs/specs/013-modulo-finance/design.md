@@ -67,7 +67,7 @@ Saem rotas, controller, `FinanceService`, `PurchaseRepository`, `financeTips`, `
 
 ## Decisões
 1. **UTC explícito** — é o fuso do servidor em produção, e uma data sem hora continua no mesmo dia.
-2. **Parâmetros tolerantes** — `year` e `month` inválidos caem no padrão, como no legado. Anos fora de 1970–9999 também.
+2. **Parâmetros tolerantes** — `year` e `month` inválidos caem no padrão, como no legado. Anos fora de 1970–9998 também.
 3. **Desempate por nome da categoria** quando os totais são iguais.
 4. **Dicas sem compras recentes** — a consulta das dicas busca só os totais de que precisa.
 5. **Views fora do Prisma Client**, porque o suporte a views do Prisma é experimental e as consultas são SQL.
