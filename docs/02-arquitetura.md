@@ -42,7 +42,7 @@ flowchart LR
 | API | NestJS + TypeScript, monolito modular | [ADR-0004](./adr/0004-api-nestjs-monolito-modular.md) |
 | Estilo por módulo | Camadas, hexagonal ou CQRS conforme o problema | [ADR-0005](./adr/0005-estilo-arquitetural-por-modulo.md) |
 | Web | React + Vite + TypeScript, MUI, PWA | [ADR-0006](./adr/0006-web-react-vite-typescript-sem-next.md) |
-| App nativo | Capacitor com bundle local | [ADR-0007](./adr/0007-app-nativo-com-capacitor.md) |
+| App nativo | Capacitor com bundle local | [ADR-0007](./adr/0007-app-nativo-com-capacitor.md), [ADR-0035](./adr/0035-app-android-e-push-fcm.md) |
 | Banco | PostgreSQL no Neon, Prisma, migrations versionadas | [ADR-0008](./adr/0008-postgres-neon-prisma-migrations.md) |
 | Efeitos entre módulos | Eventos de domínio + outbox transacional | [ADR-0010](./adr/0010-eventos-de-dominio-com-outbox.md) |
 | Jobs e agendamento | AWS serverless (Scheduler, Lambda, SQS), infra em CDK | [ADR-0012](./adr/0012-aws-serverless-always-free.md), [ADR-0034](./adr/0034-aws-agendamento-fila-e-segredos.md) |
@@ -58,7 +58,7 @@ Ferramentas de base: Node.js LTS, pnpm, TypeScript `strict`, Zod, Vitest (API e 
 estoque-inteligente/
 ├── apps/
 │   ├── api/                 # NestJS
-│   └── web/                 # React + Vite + Capacitor (android/ e ios/ aqui dentro)
+│   └── web/                 # React + Vite + Capacitor (android/ aqui dentro)
 ├── packages/
 │   ├── contracts/           # Schemas Zod + tipos da API (fonte única do contrato)
 │   └── config/              # tsconfig, eslint e prettier compartilhados
@@ -235,15 +235,16 @@ O código das features **nunca** chama API do navegador ou plugin do Capacitor d
 
 | Recurso | Web | Nativo (Capacitor) |
 |---------|-----|--------------------|
-| `storage` (token, preferências) | `sessionStorage`/`localStorage` | `@capacitor/preferences` |
-| `camera` / leitura de QR | input de arquivo + `@zxing/browser` | plugin de câmera + leitor de código nativo |
-| `voice` | Web Speech API | plugin nativo de reconhecimento de fala |
+| `storage` (token, preferências) | `sessionStorage` | `@capacitor/preferences` |
+| `camera` / leitura de QR | input de arquivo + `@zxing/browser` | `@capacitor/camera` + `@capacitor/barcode-scanner` |
+| `voice` | Web Speech API | `@capacitor-community/speech-recognition` |
 | `push` | Web Push (service worker) | `@capacitor/push-notifications` (FCM) |
 | `socialAuth` | Google Identity Services | `@capgo/capacitor-social-login` (Google bloqueia login em WebView) |
+| `share` | Clipboard e Web Share | `@capacitor/clipboard`, `@capacitor/share` e `@capacitor/browser` |
 
-- O service worker do PWA só é registrado na web.
-- CORS da API aceita a origem do web e as do Capacitor (`capacitor://localhost`, `https://localhost`).
-- O app carrega o bundle local (`webDir: dist`), não um site remoto ([ADR-0007](./adr/0007-app-nativo-com-capacitor.md)).
+- O service worker do PWA só é registrado na web. As implementações nativas só entram no build Android.
+- CORS da API aceita a origem do web e, sempre, as do Capacitor (`capacitor://localhost`, `https://localhost`).
+- O app carrega o bundle local (`webDir: dist-android`), não um site remoto ([ADR-0007](./adr/0007-app-nativo-com-capacitor.md)).
 
 ## Infra e operação
 

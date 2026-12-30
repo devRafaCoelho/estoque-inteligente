@@ -76,13 +76,14 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | `DATABASE_URL` | API | URL com pooler do Neon, `sslmode=verify-full` |
 | `DIRECT_DATABASE_URL` | API | Opcional. Conexão das migrations; sem ela, é derivada removendo `-pooler` do host do Neon |
 | `JWT_SECRET`, `JWT_EXPIRATION` | API | Segredo forte e único por ambiente |
-| `CORS_ORIGIN` | API | Origem do web + `capacitor://localhost`, `https://localhost` |
+| `CORS_ORIGIN` | API | Origem do web. `capacitor://localhost` e `https://localhost` são sempre aceitas |
 | `APP_URL` | API | URL pública do web (links de convite e reset) |
-| `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` | API / web | Mesmo Client ID; o app nativo tem IDs próprios por plataforma |
+| `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` | API / web | Mesmo Client ID web, também no app. O Android exige ainda um Client ID próprio no Google Cloud |
 | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | API | Gemini, lidas por `inventory` e `assistant`. Sem chave, o texto e o chat usam regras fixas e a leitura de foto fica indisponível |
 | `AI_PARSE_DAILY_LIMIT`, `AI_CHAT_DAILY_LIMIT` | API | Limite diário por usuário, em memória. `AI_PARSE_DAILY_LIMIT` (padrão 50; `0` desliga) é compartilhado por texto e foto de entrada e texto de baixa em `inventory`; `AI_CHAT_DAILY_LIMIT` (padrão 40; `0` desliga) vale para o chat |
 | `UPLOAD_MAX_MB` | API | Tamanho máximo da foto do cupom, de 1 a 20 MB (padrão 8). A imagem fica só em memória |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | API | Web Push; sem chaves, fica desligado. O web obtém a chave pública pela API |
+| `FCM_SERVICE_ACCOUNT` | API | JSON da conta de serviço do Firebase, puro ou em base64. Sem ele, o push nativo fica desligado |
 | `INTERNAL_JOBS_SECRET` | API e Lambda | Opcional, mínimo de 32 caracteres. Protege `/internal/*`. No GitHub, é um secret opcional do workflow de jobs |
 | `INTERNAL_JOBS_GITHUB_REPOSITORY_ID` | API | Id do repositório cujo workflow de jobs é aceito por OIDC. Já definido no `Dockerfile` |
 | `JOBS_SCHEDULER` | GitHub (variable) | `aws` desliga o cron do GitHub; o disparo manual continua |
@@ -110,11 +111,11 @@ A `main` é a única branch permanente. As branches `production` e `dev` do Neon
 | API | Merge na `main` → Render espera o CI passar → build de `apps/api/Dockerfile` → o container aplica migrations pendentes → sobe ([configuração](../apps/api/README.md#deploy-no-render), [reversão](../apps/api/README.md#reverter-o-deploy)). Desligamento gracioso ao receber `SIGTERM` |
 | Web | Merge na `main` → Vercel build de `apps/web` ([configuração](../apps/web/README.md#deploy-na-vercel)). Só a `main` gera deploy, para poupar a cota diária |
 | Infra AWS | Manual e consciente: `pnpm --filter @estoque/infra cdk diff` e depois `cdk deploy` ([guia](../infra/README.md)) |
-| Android | `pnpm --filter @estoque/web build` → `npx cap sync android` → build no Android Studio → instalar o APK |
+| Android | `pnpm --filter @estoque/web build:android` → instalar o APK ([guia](../apps/web/ANDROID.md)) |
 
 ## Android (Capacitor)
 
-- Build no Windows com Android Studio; instalação do APK direto no celular (sem Play Store).
+- Build pela linha de comando ([guia](../apps/web/ANDROID.md)); instalação do APK direto no celular (sem Play Store).
 - Login Google nativo exige um Client ID Android (SHA-1 da chave de assinatura) no Google Cloud.
 - Push nativo exige um projeto Firebase (FCM, gratuito).
 - iOS: exige Mac com Xcode; com conta Apple gratuita o app instalado expira em 7 dias. Fica opcional.

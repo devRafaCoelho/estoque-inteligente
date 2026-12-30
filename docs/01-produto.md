@@ -11,7 +11,7 @@ O **Estoque Inteligente** é um assistente de estoque doméstico, pensado para o
 | Superfície | Situação |
 |------------|----------|
 | Web app (PWA, mobile-first) | Existe |
-| App Android (Capacitor) | Planejado — [Etapa 10](./05-roadmap.md) |
+| App Android (Capacitor) | Pronto — APK instalado direto ([guia](../apps/web/ANDROID.md)) |
 | App iOS (Capacitor) | Opcional; exige Mac + conta Apple Developer |
 
 ## Princípios

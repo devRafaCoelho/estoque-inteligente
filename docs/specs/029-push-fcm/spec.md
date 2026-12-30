@@ -1,6 +1,6 @@
 # 029 — Push nativo com FCM
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** notifications, web (platform)
 **Etapa:** [10](../../05-roadmap.md#etapa-10--app-android-com-capacitor)
 **ADRs relacionados:** [ADR-0007](../../adr/0007-app-nativo-com-capacitor.md), [ADR-0035](../../adr/0035-app-android-e-push-fcm.md)

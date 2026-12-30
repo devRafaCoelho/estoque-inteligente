@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 10](./05-roadmap.md#etapa-10--app-android-com-capacitor) — em andamento (specs 028 e 029).
+**Etapa atual:** [Etapa 11](./05-roadmap.md#etapa-11--offline-parcial-opcional) — próxima.
 
 ## O que existe hoje
 
@@ -11,6 +11,7 @@
 | Jobs | `.github/workflows/jobs.yml` | Monitor de estoque e digest, duas vezes por dia | GitHub Actions, chamando `/internal/jobs/*` |
 | Banco | `apps/api/prisma/migrations/` | PostgreSQL 17 com migrations do Prisma | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
 | Web app | `apps/web/` | React 18 + Vite 8, TypeScript, MUI, PWA; organizada por feature, com cliente HTTP tipado e camada `platform/` | [Vercel](https://estoque-inteligente-client.vercel.app) |
+| App Android | `apps/web/android/` | Capacitor 8 com o mesmo código do web | APK gerado localmente ([guia](../apps/web/ANDROID.md)) |
 | Infra AWS | `infra/` | CDK: Scheduler, Lambda, SQS com DLQ e SSM | Pronta, aguardando conta AWS e deploy |
 | Observabilidade | `observability/` | OpenTelemetry, painel e alertas do Grafana, Sentry | Local no Docker Compose; Grafana Cloud e Sentry aguardam contas |
 | Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo e do monorepo) |
@@ -32,15 +33,16 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 - ~~**Cupom em disco:** a foto era gravada em `uploads/` e não era apagada após o parse.~~ Resolvido na Etapa 0 (processada só em memória).
 - ~~**Acoplamento:** regras de negócio misturadas com SQL.~~ Resolvido na Etapa 6 (API legada removida).
 - **Rate limit de IA em memória**, atrás da porta `RateLimiter`. Os jobs já rodam por agendamento desde a Etapa 6.
-- **Token em `sessionStorage`:** funciona no navegador, mas no app nativo exigiria login a cada abertura.
+- ~~**Token em `sessionStorage`:** funciona no navegador, mas no app nativo exigiria login a cada abertura.~~ Resolvido na Etapa 10 (Preferences no Android).
 
 ## Próximos passos
 
-1. Ler os conceitos da [Etapa 10](./05-roadmap.md#etapa-10--app-android-com-capacitor) do roadmap.
-2. Especificar a Etapa 10, começando pelo Capacitor no Android.
+1. Ler os conceitos da [Etapa 11](./05-roadmap.md#etapa-11--offline-parcial-opcional) do roadmap.
+2. Especificar a Etapa 11.
 
 ### Pendências que não bloqueiam
 
+- Instalar o APK no celular, criar o Client ID Android do Google e o projeto Firebase, e definir `FCM_SERVICE_ACCOUNT` no Render ([guia](../apps/web/ANDROID.md)).
 - Criar a conta AWS, publicar `infra/` e definir `JOBS_SCHEDULER=aws` no GitHub ([guia](../infra/README.md)). Até lá, o cron do GitHub segue ativo.
 - Criar as contas gratuitas no Grafana Cloud e no Sentry e definir `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` e `SENTRY_DSN` no Render e `VITE_SENTRY_DSN` na Vercel ([guia](../observability/README.md)).
 - Conferir a leitura de nota fiscal com uma nota real. Os leitores de `inventory` foram testados com páginas de exemplo sintéticas.
@@ -63,3 +65,4 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 | 7 | 2026-12-29 | 2026-12-29 | [019](./specs/019-web-typescript-base/spec.md), [020](./specs/020-web-platform-layer/spec.md), [021](./specs/021-web-conversao-das-features/spec.md), [022](./specs/022-fim-das-excecoes-da-migracao/spec.md) |
 | 8 | 2026-12-29 | 2026-12-29 | [023](./specs/023-opentelemetry/spec.md), [024](./specs/024-metricas-e-slos/spec.md) |
 | 9 | 2026-12-29 | 2026-12-29 | [025](./specs/025-aws-base-cdk/spec.md), [026](./specs/026-agendamento-e-fila-digest/spec.md), [027](./specs/027-segredos-ssm/spec.md) |
+| 10 | 2026-12-29 | 2026-12-29 | [028](./specs/028-capacitor-android/spec.md), [029](./specs/029-push-fcm/spec.md) |

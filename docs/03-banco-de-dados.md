@@ -25,7 +25,7 @@ No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` a
 | Estoque | `stock_intakes`, `stock_intake_items`, `stock_outs`, `stock_out_items`, `stock_movements`, `stock_balance_audits` |
 | Financeiro | `purchases`, `purchase_items` |
 | Lista | `shopping_lists`, `shopping_list_items`, `shopping_list_shares` |
-| Notificações | `notifications`, `push_subscriptions` |
+| Notificações | `notifications`, `push_subscriptions`, `push_devices` |
 | Assistente | `chat_sessions`, `chat_messages` |
 | Operação | `nf_collector_logs` |
 

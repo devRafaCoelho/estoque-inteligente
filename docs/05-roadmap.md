@@ -213,7 +213,10 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** Adapter e inversão de dependência aplicados ao front; diferenças web × nativo.
 **Pronto quando:** fluxos de login, entrada por foto/QR, baixa por voz e recebimento de push funcionam no Android.
-**Specs sugeridas:** `027-capacitor-android`, `028-push-fcm`.
+
+**Specs:** [`028-capacitor-android`](./specs/028-capacitor-android/spec.md), [`029-push-fcm`](./specs/029-push-fcm/spec.md).
+
+**Situação:** código concluído em 2026-12-29 e validado num emulador ([ADR-0035](./adr/0035-app-android-e-push-fcm.md)). A instalação no celular, o login Google completo e a entrega real de push aguardam configuração externa.
 
 ## Etapa 11 — Offline parcial (opcional)
 
