@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 8](./05-roadmap.md#etapa-8--observabilidade-completa) — próxima a ser especificada.
+**Etapa atual:** [Etapa 8](./05-roadmap.md#etapa-8--observabilidade-completa) — em andamento (specs 023 e 024).
 
 ## O que existe hoje
 
