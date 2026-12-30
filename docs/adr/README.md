@@ -33,3 +33,5 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0025](./0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md) | Colunas de `products` divididas entre catálogo e estoque e efeitos da confirmação até o outbox (complementa o 0010 e o 0022) | aceita |
 | [0026](./0026-atalhos-de-baixa-durante-a-migracao.md) | Atalhos de baixa imediata mantidos enquanto o web legado existir (complementa o 0023) | aceita |
 | [0027](./0027-idempotency-key-opcional-durante-a-migracao.md) | `Idempotency-Key` opcional enquanto o web legado existir | aceita |
+| [0028](./0028-entrega-do-outbox-e-campo-purchase.md) | Entrega do outbox sob demanda, `purchase` mantido e atalhos com evento (complementa o 0010, o 0025 e o 0026) | aceita |
+| [0029](./0029-consultas-de-leitura-entre-contextos.md) | Consultas de leitura entre contextos e reavaliação de alertas antes do painel (complementa o 0005 e o 0022) | aceita |
