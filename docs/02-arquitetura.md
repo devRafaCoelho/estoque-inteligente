@@ -99,9 +99,11 @@ A [spec 008](./specs/008-dominio-inventory/spec.md) criou a base hexagonal do m�
 
 A [spec 009](./specs/009-entrada-texto-foto-nf/spec.md) trouxe as primeiras rotas de `inventory`: os rascunhos em `/api/intakes` (texto, foto, nota fiscal, criação manual, consulta, edição e cancelamento) e as consultas em `/api/nf`. `InventoryModule` liga esses casos de uso aos adapters de IA, de notas fiscais e do catálogo, este pelo serviço público `CatalogDirectoryService`. Cada UF tem um `NfCollector`, escolhido por `NfCollectorFactory`, e `PortalClient` só acessa os portais oficiais daquela UF. O limite diário de IA ficou em `shared/rate-limit`.
 
-A [spec 010](./specs/010-baixa/spec.md) trouxe os rascunhos em `/api/stock-outs`, que reutilizam o leitor de texto e o casamento de produtos, e os atalhos `POST /api/products/:id/consume` e `/mark-out`, mantidos até a Etapa 7 ([ADR-0026](./adr/0026-atalhos-de-baixa-durante-a-migracao.md)). Os atalhos travam o produto e, depois do commit, reavaliam alertas pela porta `StockAlerts`.
+A [spec 010](./specs/010-baixa/spec.md) trouxe os rascunhos em `/api/stock-outs`, que reutilizam o leitor de texto e o casamento de produtos, e os atalhos `POST /api/products/:id/consume` e `/mark-out`, mantidos até a Etapa 7 ([ADR-0026](./adr/0026-atalhos-de-baixa-durante-a-migracao.md)). Os atalhos travam o produto e, quando o saldo muda, publicam `StockOutConfirmed`.
 
-A [spec 011](./specs/011-confirmacao-idempotente/spec.md) trouxe `ConfirmIntake` e `ConfirmStockOut` e encerrou a Etapa 4: toda escrita de estoque passa por `inventory`. Cada confirmação roda numa transação que trava, nesta ordem, a chave de idempotência, o rascunho, os nomes do catálogo e os produtos por id. O catálogo resolve e cria produtos por `CatalogDirectoryService.prepareIntake`. O gasto nasce de `IntakeConfirmed` e, até o outbox, é gravado na mesma transação por `CompatPurchaseRecorder`. A idempotência fica em `shared/idempotency` e chega aos casos de uso pela porta `IdempotencyGuard`.
+A [spec 011](./specs/011-confirmacao-idempotente/spec.md) trouxe `ConfirmIntake` e `ConfirmStockOut` e encerrou a Etapa 4: toda escrita de estoque passa por `inventory`. Cada confirmação roda numa transação que trava, nesta ordem, a chave de idempotência, o rascunho, os nomes do catálogo e os produtos por id. O catálogo resolve e cria produtos por `CatalogDirectoryService.prepareIntake`. A idempotência fica em `shared/idempotency` e chega aos casos de uso pela porta `IdempotencyGuard`.
+
+A [spec 012](./specs/012-outbox/spec.md) trouxe o outbox em `shared/outbox`. `inventory` publica `IntakeConfirmed` e `StockOutConfirmed` pela porta `EventPublisher`, e a regra `inventory-no-consumers` do lint de arquitetura impede que ele importe `finance` ou `shopping`. O gasto e a reavaliação de alertas são consumidores desses eventos. O campo `purchase` da resposta usa um id reservado na confirmação ([ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md)).
 
 ### Estrutura de pastas
 
@@ -168,8 +170,8 @@ sequenceDiagram
 
 - O evento é gravado **na mesma transação** da escrita (outbox), então não se perde.
 - Consumidores são **idempotentes** (tabela de eventos processados por consumidor).
-- O worker roda dentro da API (polling curto + disparo após commit). Fila externa só se o volume exigir.
-- Enquanto o outbox não existe, e nos efeitos que precisam ser atômicos, o módulo chamador declara uma interface estreita e participa da mesma transação ([ADR-0022](./adr/0022-efeitos-entre-contextos-antes-do-outbox.md)). Os efeitos da confirmação de entrada e de baixa seguem o [ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md).
+- O worker roda dentro da API (na subida, após cada commit e enquanto houver pendências; [ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md)). Fila externa só se o volume exigir.
+- Nos efeitos que precisam ser atômicos, o módulo chamador declara uma interface estreita e participa da mesma transação ([ADR-0022](./adr/0022-efeitos-entre-contextos-antes-do-outbox.md)). Os efeitos da confirmação de entrada e de baixa seguem o [ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md) e o [ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md).
 
 ### Convenções da API
 

@@ -27,7 +27,6 @@ export interface InventoryLogger {
     productId: string;
     userId: string;
   }): void;
-  alertsFailed(event: { userId: string; reason: string }): void;
   stockOutConfirmed(event: {
     stockOutId: string;
     userId: string;

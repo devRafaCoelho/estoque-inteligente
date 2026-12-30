@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   STOCK_ALERTS,
   type StockAlerts,
-} from '../src/modules/inventory/application/ports/stock-alerts.js';
+} from '../src/modules/catalog/catalog.collaborators.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
 
@@ -188,6 +188,7 @@ describe('stock-out confirmation route', () => {
   it('raises alerts without depending on them [CA-13]', async () => {
     const me = await person();
     await ok(me.confirm(await me.draft(), [me.item(5)]));
+    await app.deliver();
     await vi.waitFor(
       async () =>
         expect(
@@ -205,6 +206,7 @@ describe('stock-out confirmation route', () => {
       .mockRejectedValue(new Error('down'));
     try {
       await ok(other.confirm(id, [other.item(1)]));
+      await app.deliver();
       await vi.waitFor(() => expect(spy).toHaveBeenCalled());
     } finally {
       spy.mockRestore();

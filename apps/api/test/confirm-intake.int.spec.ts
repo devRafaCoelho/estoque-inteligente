@@ -141,6 +141,7 @@ describe('intake confirmation route', () => {
       totalAmount: 9,
       storeName: 'Mercado',
     });
+    await app.deliver();
     const line = await prisma.purchaseItem.findFirstOrThrow({
       where: { purchaseId: done.purchase?.id },
     });

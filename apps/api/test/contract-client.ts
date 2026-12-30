@@ -6,6 +6,7 @@ import { expect } from 'vitest';
 import type { ZodType } from 'zod';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { seedCatalogs } from '../src/shared/database/seed-catalogs.js';
+import { OutboxDispatcher } from '../src/shared/outbox/outbox-dispatcher.js';
 import { createMigratedDatabase, query } from './database.js';
 import { readProblem } from './probe.controller.js';
 import { startSingleProcess } from './single-process.js';
@@ -119,6 +120,8 @@ export async function startContractApp(
     signUp,
     upstreamOf,
     expectMigrated,
+    /** Entrega os eventos pendentes do outbox. */
+    deliver: () => s.get(OutboxDispatcher).drain(),
     sql: <T extends pg.QueryResultRow = pg.QueryResultRow>(
       text: string,
       params?: unknown[],

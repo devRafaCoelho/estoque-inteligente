@@ -10,6 +10,7 @@ import {
   type Confirmer,
 } from '../confirmation.js';
 import type { Clock } from '../ports/clock.js';
+import type { EventPublisher } from '../ports/event-publisher.js';
 import type { Guarded } from '../ports/idempotency-guard.js';
 import type { InventoryLogger } from '../ports/inventory-logger.js';
 import type { ProductCatalog, ProductView } from '../ports/product-catalog.js';
@@ -37,6 +38,7 @@ export class ConfirmStockOut {
     private readonly ledger: StockLedger,
     private readonly apply: ApplyStockChanges,
     private readonly catalog: ProductCatalog,
+    private readonly events: EventPublisher,
     private readonly clock: Clock,
     private readonly logger: InventoryLogger,
   ) {}
@@ -90,6 +92,7 @@ export class ConfirmStockOut {
       note: NOTES[saved.snapshot().source],
       stockOutId: saved.id,
     });
+    await this.events.stockOutConfirmed(event);
     return {
       stockOut: saved,
       products: await viewsInOrder(

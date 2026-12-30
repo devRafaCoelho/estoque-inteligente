@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 5](./05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel) — ainda não iniciada.
+**Etapa atual:** [Etapa 5](./05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel) — em andamento ([spec 012](./specs/012-outbox/spec.md) concluída).
 
 ## O que existe hoje
 
@@ -28,14 +28,14 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 - **Sem tipos:** a API legada e o web seguem em JavaScript. A base da API nova já é TypeScript, com contratos em Zod.
 - ~~**Sem migrations:** o schema vivia num único `database.sql`.~~ Resolvido na Etapa 2 (migrations do Prisma, aplicadas na subida do container).
 - ~~**Cupom em disco:** a foto era gravada em `uploads/` e não era apagada após o parse.~~ Resolvido na Etapa 0 (processada só em memória).
-- **Acoplamento:** o gasto de uma compra ainda é gravado na mesma transação da confirmação, por uma porta transitória, até o outbox da Etapa 5. No que resta do legado, regras de negócio seguem misturadas com SQL.
+- **Acoplamento:** os efeitos da confirmação já passam pelo outbox, mas no que resta do legado, regras de negócio seguem misturadas com SQL.
 - **Rate limit de IA em memória** e jobs (digest, monitor) dependentes de script manual.
 - **Token em `sessionStorage`:** funciona no navegador, mas no app nativo exigiria login a cada abertura.
 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 5 do [roadmap](./05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel).
-2. Especificar `012-outbox` com `especificar-feature`, começando em EI-152. Na Etapa 5, substituir `CompatPurchaseRecorder` e `CompatProductListCleanup` e decidir o destino do campo `purchase` na resposta da confirmação ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)).
+2. Executar as specs 013 a 015 da Etapa 5.
 
 ### Pendências que não bloqueiam
 

@@ -71,6 +71,12 @@ module.exports = {
       },
     ),
     forbid(
+      'inventory-no-consumers',
+      'O estoque publica eventos; não conhece quem os consome (ADR-0010).',
+      { path: `${MODULES}inventory/` },
+      { path: `${MODULES}(finance|shopping)/` },
+    ),
+    forbid(
       'shared-independent',
       'O código compartilhado não depende de módulos.',
       { path: '^apps/api/src/shared/' },

@@ -83,7 +83,11 @@ export async function createApiServer(
         });
       }),
     closeApps: async () => {
-      const results = await Promise.allSettled([app.close(), legacy.close()]);
+      // O Nest fecha antes: o outbox ainda pode usar o monitor legado.
+      const results = [
+        ...(await Promise.allSettled([app.close()])),
+        ...(await Promise.allSettled([legacy.close()])),
+      ];
       for (const result of results) {
         if (result.status === 'rejected') throw result.reason;
       }

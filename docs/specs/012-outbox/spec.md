@@ -1,6 +1,6 @@
 # 012 — Outbox de eventos
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** plataforma
 **Etapa:** [5](../../05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel)
 **ADRs relacionados:** [ADR-0005](../../adr/0005-estilo-arquitetural-por-modulo.md), [ADR-0010](../../adr/0010-eventos-de-dominio-com-outbox.md), [ADR-0022](../../adr/0022-efeitos-entre-contextos-antes-do-outbox.md), [ADR-0025](../../adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md), [ADR-0026](../../adr/0026-atalhos-de-baixa-durante-a-migracao.md), [ADR-0028](../../adr/0028-entrega-do-outbox-e-campo-purchase.md)

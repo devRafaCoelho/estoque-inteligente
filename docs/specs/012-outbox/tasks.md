@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -25,7 +25,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-152-outbox` | EI-152, EI-153, EI-154, EI-155 | *(execução)* |
+| `feat/ei-152-outbox` | EI-152, EI-153, EI-154, EI-155 | [#78](https://github.com/devRafaCoelho/estoque-inteligente/pull/78) |
 | `feat/ei-156-inventory-events` | EI-156, EI-157, EI-158 | *(execução)* |
 
 ---
@@ -112,7 +112,7 @@
 
 ## Publicação pelo estoque
 
-- [ ] **EI-156. Publicar os eventos de confirmação e dos atalhos**
+- [x] **EI-156. Publicar os eventos de confirmação e dos atalhos**
   - **Atende:** CA-01, CA-02, CA-03, CA-04 (RF-01, RF-02, RN-02, RN-05)
   - **Camada:** api
   - **Depende de:** EI-155
@@ -126,12 +126,12 @@
   - **Teste:** `apps/api/src/modules/inventory/application/use-cases/*.spec.ts` (estender) + cenários:
     1. Dado uma confirmação então um evento é publicado.
     2. Dado repetição com a mesma chave então nada novo é publicado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `EventPublisher` e `OutboxEventPublisher` substituem `PurchaseRecorder` e `StockAlerts`; gasto e alertas viraram consumidores transitórios.
+  - **Resultado:** pass — `vitest run src/modules/inventory`. Gate: `pnpm verify` passou.
+  - **Achados:** Os testes unitários de falha nos alertas saíram porque a falha deixou de existir no caso de uso; o comportamento continua coberto nos testes de integração. O consumidor de gasto aceita produto apagado antes da entrega.
+  - **Aprendizado:** Eventos de domínio: os casos de uso só publicam o fato, e `OutboxEventPublisher` o traduz para o contrato público. Novos efeitos não exigem mudar `inventory`.
 
-- [ ] **EI-157. Isolar `inventory` dos consumidores no lint**
+- [x] **EI-157. Isolar `inventory` dos consumidores no lint**
   - **Atende:** CA-13 (RNF-06)
   - **Camada:** api
   - **Depende de:** EI-156
@@ -144,12 +144,12 @@
   - **Validação:** unit
   - **Teste:** `tools/arch-rules.test.mjs` (estender) + cenários:
     1. Dado o import proibido então a regra acusa.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Regra `inventory-no-consumers` com exemplos inválidos.
+  - **Resultado:** pass — `node --test tools/arch-rules.test.mjs`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Monolito modular: a regra impede até o import de serviços públicos dos consumidores, mantendo a dependência num só sentido.
 
-- [ ] **EI-158. Provar os efeitos entregues no processo único**
+- [x] **EI-158. Provar os efeitos entregues no processo único**
   - **Atende:** CA-01, CA-03, CA-04, CA-05, CA-10 (RF-04, RF-05)
   - **Camada:** api
   - **Depende de:** EI-157
@@ -162,10 +162,10 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/outbox.int.spec.ts` (criar) + cenários:
     1. Dado o worker automático então o gasto aparece em até 5 s.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `test/outbox.int.spec.ts`, `app.deliver()` e documentação do outbox.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts outbox confirm- quick-stock-out` (33 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 
