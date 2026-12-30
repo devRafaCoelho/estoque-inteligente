@@ -25,7 +25,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-159-finance-foundation` | EI-159, EI-160, EI-161, EI-162 | [#80](https://github.com/devRafaCoelho/estoque-inteligente/pull/80) |
-| `feat/ei-163-finance-routes` | EI-163, EI-164 | *(execução)* |
+| `feat/ei-163-finance-routes` | EI-163, EI-164 | [#81](https://github.com/devRafaCoelho/estoque-inteligente/pull/81) |
 
 ---
 

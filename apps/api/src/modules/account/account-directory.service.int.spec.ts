@@ -3,6 +3,7 @@ import { createTestDb, type TestDb } from '../../../test/test-db.js';
 import { AccountDeletionHooks } from './account-deletion.hook.js';
 import { AccountDirectoryService } from './account-directory.service.js';
 import { AccountModule } from './account.module.js';
+import { PreferencesRepository } from './preferences.repository.js';
 import { UserRepository } from './user.repository.js';
 
 describe('AccountDirectoryService', () => {
@@ -11,7 +12,10 @@ describe('AccountDirectoryService', () => {
 
   beforeAll(async () => {
     db = await createTestDb();
-    directory = new AccountDirectoryService(new UserRepository(db.tx));
+    directory = new AccountDirectoryService(
+      new UserRepository(db.tx),
+      new PreferencesRepository(db.tx),
+    );
   });
   afterAll(() => db.close());
 
@@ -49,5 +53,12 @@ describe('AccountDirectoryService', () => {
       AccountDirectoryService,
       AccountDeletionHooks,
     ]);
+  });
+
+  it('stores the shopping view mode', async () => {
+    const { id } = await db.createUser();
+    expect(await directory.shoppingViewMode(id)).toBe('paper');
+    await directory.setShoppingViewMode(id, 'list');
+    expect(await directory.shoppingViewMode(id)).toBe('list');
   });
 });

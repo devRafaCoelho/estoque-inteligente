@@ -94,4 +94,17 @@ describe('CatalogDirectoryService', () => {
       ),
     ).not.toBeNull();
   });
+
+  it('lists only active products of the scope', async () => {
+    const { user } = await app.signUp();
+    await prisma.product.createMany({
+      data: [
+        { userId: user.id, name: 'Ativo' },
+        { userId: user.id, name: 'Inativo', active: false },
+      ],
+    });
+    expect(
+      await directory.listActive(householdScope(user.id, null)),
+    ).toMatchObject([{ name: 'Ativo' }]);
+  });
 });

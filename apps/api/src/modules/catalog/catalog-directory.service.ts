@@ -36,6 +36,7 @@ export class CatalogDirectoryService implements HouseholdDataAttacher {
     @Inject(ProductRepository)
     private readonly products: Pick<
       ProductRepository,
+      | 'list'
       | 'findById'
       | 'findManyByIds'
       | 'findSimilar'
@@ -60,6 +61,11 @@ export class CatalogDirectoryService implements HouseholdDataAttacher {
   ): Promise<Product[]> {
     if (!ids.length) return [];
     return (await this.products.findManyByIds(scope, ids)).map(toProduct);
+  }
+
+  /** Produtos ativos do escopo, em ordem de nome. */
+  async listActive(scope: HouseholdScope): Promise<Product[]> {
+    return (await this.products.list(scope, { active: true })).map(toProduct);
   }
 
   async findSimilar(

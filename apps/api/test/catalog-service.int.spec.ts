@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CompatProductListCleanup } from '../src/legacy-bridge/compat/product-list-cleanup.js';
+import { ShoppingDataService } from '../src/modules/shopping/shopping-data.service.js';
+import { ShoppingListRepository } from '../src/modules/shopping/shopping-list.repository.js';
 import type {
   ProductListCleanup,
   ProductStock,
@@ -38,7 +39,7 @@ describe('ProductService transactions', () => {
         recentMovements: (...a) => real.recentMovements(...a),
         ...stock,
       },
-      lists ?? new CompatProductListCleanup(db.tx),
+      lists ?? new ShoppingDataService(new ShoppingListRepository(db.tx)),
       { evaluate: async () => {} },
       db.tx,
       { info: () => {}, warn: () => {} },

@@ -1,3 +1,4 @@
+import { PreferencesRepository } from '../src/modules/account/preferences.repository.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CatalogDirectoryService } from '../src/modules/catalog/catalog-directory.service.js';
 import { ProductRepository } from '../src/modules/catalog/product.repository.js';
@@ -15,7 +16,10 @@ describe('HouseholdService transaction', () => {
     new HouseholdService(
       new HouseholdRepository(db.tx),
       new MemberRepository(db.tx),
-      new AccountDirectoryService(new UserRepository(db.tx)),
+      new AccountDirectoryService(
+        new UserRepository(db.tx),
+        new PreferencesRepository(db.tx),
+      ),
       [new CatalogDirectoryService(new ProductRepository(db.tx)), ...attachers],
       db.tx,
       { info: () => {}, warn: () => {} },
