@@ -22,6 +22,8 @@ export interface AppConfig {
     model: string;
     /** Interpretações por pessoa e dia; 0 desliga o limite. */
     parseDailyLimit: number;
+    /** Mensagens ao assistente por pessoa e dia; 0 desliga o limite. */
+    chatDailyLimit: number;
   };
   uploadMaxMb: number;
   nf: { priorityStates: string[]; mockCollector: boolean };
@@ -95,6 +97,7 @@ const EnvSchema = z.object({
     .default('')
     .transform((value) => value || AI_MODEL),
   AI_PARSE_DAILY_LIMIT: integer(0, Number.MAX_SAFE_INTEGER, 50),
+  AI_CHAT_DAILY_LIMIT: integer(0, Number.MAX_SAFE_INTEGER, 40),
   UPLOAD_MAX_MB: integer(1, 20, 8),
   NF_PRIORITY_STATES: z
     .string()
@@ -162,6 +165,7 @@ export function parseConfig(
       baseUrl: env.AI_BASE_URL,
       model: env.AI_MODEL,
       parseDailyLimit: env.AI_PARSE_DAILY_LIMIT,
+      chatDailyLimit: env.AI_CHAT_DAILY_LIMIT,
     },
     uploadMaxMb: env.UPLOAD_MAX_MB,
     nf: {

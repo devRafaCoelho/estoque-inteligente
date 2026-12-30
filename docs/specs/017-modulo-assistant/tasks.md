@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -22,14 +22,14 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-187-assistant-foundation` | EI-187, EI-188, EI-189, EI-190 | *(execução)* |
+| `feat/ei-187-assistant-foundation` | EI-187, EI-188, EI-189, EI-190 | [#90](https://github.com/devRafaCoelho/estoque-inteligente/pull/90) |
 | `feat/ei-191-assistant-routes` | EI-191, EI-192 | *(execução)* |
 
 ---
 
 ## Fundação
 
-- [ ] **EI-187. Definir os contratos do chat**
+- [x] **EI-187. Definir os contratos do chat**
   - **Atende:** CA-02, CA-09 (RF-02, RF-06)
   - **Camada:** contracts
   - **Depende de:** —
@@ -42,12 +42,12 @@
   - **Validação:** unit
   - **Teste:** `packages/contracts/src/chat.spec.ts` (criar) + cenários:
     1. Dado `sessionId` nulo então é aceito.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Schemas `ChatSessionQuery`, `ChatMessageRequest`, `ChatSessionResponse` e `ChatMessageResponse` em `chat.ts`.
+  - **Resultado:** pass — `chat.spec.ts` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-188. Introduzir a porta `RateLimiter`**
+- [x] **EI-188. Introduzir a porta `RateLimiter`**
   - **Atende:** CA-07 (RF-05)
   - **Camada:** api
   - **Depende de:** —
@@ -60,12 +60,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/shared/rate-limit/rate-limit.spec.ts` (estender) + cenários:
     1. Dado cota de chat esgotada então parse segue livre.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Porta `RateLimiter`, `InMemoryRateLimiter`, guard assíncrono e `AI_CHAT_DAILY_LIMIT` na configuração.
+  - **Resultado:** pass — `rate-limit.spec.ts` e `config.spec.ts` passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** A implementação assíncrona reaproveita os contadores de `DailyRateLimiter`, então as cotas continuam únicas.
 
-- [ ] **EI-189. Modelar contexto e ferramentas**
+- [x] **EI-189. Modelar contexto e ferramentas**
   - **Atende:** CA-03, CA-04, CA-05, CA-08 (RF-03)
   - **Camada:** api
   - **Depende de:** —
@@ -78,12 +78,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/modules/assistant/application/assistant.spec.ts` (criar) + cenários:
     1. Dado "comprei 2kg de arroz" então rascunho.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Contexto, heurística e propostas no domínio; cinco ferramentas `AssistantTool`; casos de uso `GetChatSession` e `SendChatMessage`.
+  - **Resultado:** pass — `assistant.spec.ts`: 33 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** O contexto é montado uma vez e repassado às ferramentas.
 
-- [ ] **EI-190. Implementar o adapter de IA**
+- [x] **EI-190. Implementar o adapter de IA**
   - **Atende:** CA-06 (RF-04)
   - **Camada:** api
   - **Depende de:** EI-189
@@ -96,10 +96,10 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/modules/assistant/adapters/out/gemini-llm-provider.spec.ts` (criar) + cenários:
     1. Dado prazo esgotado então falha classificada.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `GeminiLlmProvider` com ferramentas, prazo de 20 segundos e falhas classificadas por código.
+  - **Resultado:** pass — `gemini-llm-provider.spec.ts`: 8 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Ferramenta desconhecida escolhida pelo modelo também cai nas regras fixas.
 
 ---
 

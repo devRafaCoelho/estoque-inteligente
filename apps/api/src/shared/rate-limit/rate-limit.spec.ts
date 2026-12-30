@@ -5,6 +5,7 @@ import { readProblem } from '../../../test/probe.controller.js';
 import { createTestApp, type TestApp } from '../../../test/test-app.js';
 import { DailyRateLimiter } from './daily-rate-limiter.js';
 import { DailyLimit } from './rate-limit.guard.js';
+import { InMemoryRateLimiter, type RateLimiter } from './rate-limiter.js';
 
 @Controller('limited')
 class LimitedController {
@@ -31,6 +32,19 @@ describe('DailyRateLimiter', () => {
     const limiter = new DailyRateLimiter({ parse: 0 });
     expect(limiter.consume('a', 'parse')).toBeNull();
     expect(limiter.used('a', 'parse')).toBe(0);
+  });
+});
+
+describe('InMemoryRateLimiter', () => {
+  it('keeps chat and parse quotas apart [017 CA-07]', async () => {
+    const counters = new DailyRateLimiter({ parse: 1, chat: 1 });
+    const limiter: RateLimiter = new InMemoryRateLimiter(counters);
+    expect((await limiter.consume('a', 'chat'))?.remaining).toBe(0);
+    await expect(limiter.consume('a', 'chat')).rejects.toMatchObject({
+      status: 429,
+    });
+    expect(counters.used('a', 'parse')).toBe(0);
+    expect((await limiter.consume('a', 'parse'))?.used).toBe(1);
   });
 });
 

@@ -37,6 +37,7 @@ describe('parseConfig', () => {
         baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
         model: 'gemini-flash-latest',
         parseDailyLimit: 50,
+        chatDailyLimit: 40,
       },
       uploadMaxMb: 8,
       nf: {
