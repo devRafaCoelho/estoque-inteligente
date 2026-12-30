@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -20,7 +20,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-173-dashboard` | EI-173, EI-174, EI-175 | *(execução)* |
+| `feat/ei-173-dashboard` | EI-173, EI-174, EI-175 | [#84](https://github.com/devRafaCoelho/estoque-inteligente/pull/84) |
 | `docs/ei-176-close-stage-5` | EI-176, EI-177 | *(execução)* |
 
 ---
@@ -85,7 +85,7 @@
 
 ## Encerramento
 
-- [ ] **EI-176. Validar a etapa no navegador**
+- [x] **EI-176. Validar a etapa no navegador**
   - **Atende:** CA-08 (RN-01)
   - **Camada:** web
   - **Depende de:** EI-175
@@ -98,12 +98,12 @@
   - **Validação:** browser
   - **Teste:** Roteiro no navegador:
     1. Dado uma entrada com preço então o gasto aparece no financeiro e o item sai da lista.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Roteiro percorrido no web local sem alterar `apps/web`.
+  - **Resultado:** pass — Painel com contagens, alertas e produto crítico; lista gerada, item adicionado por texto, estimativa de R$ 20 e modo Lista mantido; link público aberto e item marcado; entrada de 3 × R$ 10 confirmada, com R$ 30 no financeiro e o item comprado fora da lista; remoção de item funcionando. Nenhuma resposta de erro no log da API. Gate: `pnpm verify` passou.
+  - **Achados:** Dois defeitos anteriores à etapa: a lista compartilhada mostra "(undefined sem preço)" em estimativas parciais, e duas aberturas simultâneas do painel podem duplicar um alerta no monitor legado.
+  - **Aprendizado:** —
 
-- [ ] **EI-177. Encerrar a Etapa 5**
+- [x] **EI-177. Encerrar a Etapa 5**
   - **Atende:** CA-07, CA-08 (RF-05)
   - **Camada:** api
   - **Depende de:** EI-176
@@ -116,10 +116,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos:
     1. Dado os documentos então a Etapa 5 consta como concluída.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `docs/00`, `02`, `03`, `05` e `06`, `AGENTS.md` e `apps/api/README.md` atualizados.
+  - **Resultado:** pass — Leitura dos documentos: a Etapa 5 consta como encerrada e a Etapa 6 como próxima. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

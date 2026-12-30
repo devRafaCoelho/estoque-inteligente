@@ -30,4 +30,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [012 — Outbox de eventos](./012-outbox/spec.md) | 5 | concluída |
 | [013 — Módulo financeiro](./013-modulo-finance/spec.md) | 5 | concluída |
 | [014 — Módulo da lista de compras](./014-modulo-shopping/spec.md) | 5 | concluída |
-| [015 — Painel com consultas dedicadas](./015-dashboard-cqrs/spec.md) | 5 | aprovada |
+| [015 — Painel com consultas dedicadas](./015-dashboard-cqrs/spec.md) | 5 | concluída |

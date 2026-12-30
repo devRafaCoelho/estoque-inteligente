@@ -29,7 +29,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/server.ts`              | Servidor HTTP único, com log e despachante              |
 | `src/legacy-bridge`          | Único acesso ao legado e escolha de quem atende         |
 | `src/legacy-bridge/compat`   | Implementações transitórias de contextos legados        |
-| `src/modules`                | Módulos de negócio em camadas                           |
+| `src/modules`                | Módulos de negócio                                      |
 | `src/modules/inventory`      | Estoque em hexagonal: saldo, rascunhos e confirmações   |
 | `src/shared/config`          | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
 | `src/shared/database`        | `PrismaService`, `TransactionRunner` e seed             |
@@ -103,6 +103,12 @@ Eventos: `finance.purchase_recorded`.
 `shopping` atende `/api/shopping-lists`, inclusive os links públicos. Para uma nova regra de sugestão, implemente `SuggestionRule` e inclua-a em `defaultGenerator()`. O consumidor `shopping.sync-list` atualiza a lista após entradas e baixas.
 
 Eventos: `shopping.list_generated`, `shopping.list_synced`, `shopping.share_created` e `shopping.share_revoked`.
+
+### Painel
+
+`dashboard` atende `GET /api/dashboard/stats` com `DashboardStatsQuery`. Antes da leitura, `DashboardAlertsRefresh` reavalia os alertas; uma falha só gera log.
+
+Eventos: `dashboard.alerts_failed`.
 
 ## Convivência com o legado
 

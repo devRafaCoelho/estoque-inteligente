@@ -130,7 +130,9 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** arquitetura orientada a eventos e outbox (`04-arquitetura.md` §7, `07-banco-de-dados.md` §3); CQRS níveis 1–2 (`04-arquitetura.md` §5); views (`07-banco-de-dados.md` §1); N+1 (`07-banco-de-dados.md` §4).
 **Pronto quando:** `inventory` não importa `finance` nem `shopping`; derrubar o worker e reiniciar não perde nem duplica efeitos; painel e financeiro vêm de consultas dedicadas.
-**Specs sugeridas:** `012-outbox`, `013-modulo-finance`, `014-modulo-shopping`, `015-dashboard-cqrs`.
+**Specs sugeridas:** [`012-outbox`](./specs/012-outbox/spec.md), [`013-modulo-finance`](./specs/013-modulo-finance/spec.md), [`014-modulo-shopping`](./specs/014-modulo-shopping/spec.md), [`015-dashboard-cqrs`](./specs/015-dashboard-cqrs/spec.md).
+
+**Situação:** encerrada em 2026-12-29. O painel ainda reavalia alertas antes da leitura até a Etapa 6 ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
 
 ## Etapa 6 — Notificações e assistente; desligar o legado
 
