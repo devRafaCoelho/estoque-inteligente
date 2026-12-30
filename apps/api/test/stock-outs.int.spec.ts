@@ -217,18 +217,14 @@ describe('stock-out draft routes', () => {
   });
 
   it('moves the routes out of legacy [CA-14]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated(
-      [
-        ['GET', BASE],
-        ['POST', BASE],
-        ['POST', `${BASE}/clear-drafts`],
-        ['POST', `${BASE}/parse-text`],
-        ['GET', `${BASE}/:id`],
-        ['PATCH', `${BASE}/:id`],
-        ['POST', `${BASE}/:id/cancel`],
-      ],
-      token,
-    );
+    await app.expectDocumented([
+      ['GET', BASE],
+      ['POST', BASE],
+      ['POST', `${BASE}/clear-drafts`],
+      ['POST', `${BASE}/parse-text`],
+      ['GET', `${BASE}/:id`],
+      ['PATCH', `${BASE}/:id`],
+      ['POST', `${BASE}/:id/cancel`],
+    ]);
   });
 });

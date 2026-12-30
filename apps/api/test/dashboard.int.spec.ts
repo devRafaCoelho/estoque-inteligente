@@ -87,9 +87,8 @@ describe('dashboard route', () => {
     );
   });
 
-  it('requires auth and left the legacy app [CA-07]', async () => {
-    const me = await stockUser(app);
+  it('requires auth and documents its routes [CA-07]', async () => {
     await app.fail(app.call('GET', PATH), 401);
-    await app.expectMigrated([['GET', PATH]], me.token);
+    await app.expectDocumented([['GET', PATH]]);
   });
 });

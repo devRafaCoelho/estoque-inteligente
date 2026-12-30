@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -23,7 +23,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-187-assistant-foundation` | EI-187, EI-188, EI-189, EI-190 | [#90](https://github.com/devRafaCoelho/estoque-inteligente/pull/90) |
-| `feat/ei-191-assistant-routes` | EI-191, EI-192 | *(execução)* |
+| `feat/ei-191-assistant-routes` | EI-191, EI-192 | [#91](https://github.com/devRafaCoelho/estoque-inteligente/pull/91) |
 
 ---
 
@@ -105,7 +105,7 @@
 
 ## API
 
-- [ ] **EI-191. Persistir conversas**
+- [x] **EI-191. Persistir conversas**
   - **Atende:** CA-01, CA-02 (RF-01, RF-02)
   - **Camada:** api
   - **Depende de:** EI-189
@@ -118,12 +118,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/src/modules/assistant/adapters/out/prisma-chat-repository.int.spec.ts` (criar) + cenários:
     1. Dado aberturas paralelas então uma conversa.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `PrismaChatRepository` com lock consultivo na criação e lock da conversa na gravação.
+  - **Resultado:** pass — `prisma-chat-repository.int.spec.ts`: 5 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** O cursor aponta para a própria mensagem, o que preserva os microssegundos do Postgres.
 
-- [ ] **EI-192. Migrar as rotas do chat**
+- [x] **EI-192. Migrar as rotas do chat**
   - **Atende:** CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-08, CA-09 (RF-01 a RF-06)
   - **Camada:** api
   - **Depende de:** EI-191
@@ -136,15 +136,16 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/assistant.int.spec.ts` (criar) + cenários:
     1. Dado limite atingido então 429.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `AssistantModule`, `ChatController`, `ModulesHomeData` e `InventoryDraftProposals`; pontes do legado removidas.
+  - **Resultado:** pass — `test/assistant.int.spec.ts`: 9 testes. Gate: `pnpm verify` passou.
+  - **Achados:** `ShoppingListService.pendingItems` foi criado para ler a lista sem criá-la.
+  - **Aprendizado:** —
 
 ---
 
 ## Decisões tomadas
 1. **Validação de navegador única** no fim da etapa (EI-197).
+2. **EI-191 e EI-192 no mesmo PR da remoção do legado** (EI-193 a EI-196), para não adaptar testes de paridade que sairiam logo em seguida.
 
 ## Fora de escopo
 - Novas ferramentas — fora da spec.

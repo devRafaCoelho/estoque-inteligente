@@ -8,7 +8,6 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 
 export const API_DIR = fileURLToPath(new URL('..', import.meta.url));
-export const LEGACY_DIR = path.resolve(API_DIR, '../../legacy/api');
 const MIGRATIONS_DIR = path.join(API_DIR, 'prisma', 'migrations');
 const PRISMA_CLI = path.join(
   API_DIR,
@@ -118,7 +117,10 @@ export async function createLegacyDatabase(): Promise<string> {
   const url = await createDatabase();
   await query(
     url,
-    fs.readFileSync(path.join(LEGACY_DIR, 'database.sql'), 'utf8'),
+    fs.readFileSync(
+      path.join(API_DIR, 'test', 'fixtures', 'legacy', 'database.sql'),
+      'utf8',
+    ),
   );
   return url;
 }

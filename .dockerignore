@@ -6,9 +6,6 @@
 !apps/api
 !packages/config
 !packages/contracts
-!legacy/api/package.json
-!legacy/api/src
-!legacy/api/assets
 
 **/node_modules
 **/dist

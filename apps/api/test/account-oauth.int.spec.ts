@@ -80,13 +80,11 @@ describe('oauth routes', () => {
     await app.fail(link(b.token, token), 409);
   });
 
-  it('serves the migrated routes only from Nest [CA-17]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated(
+  it('documents its routes [CA-17]', async () => {
+    await app.expectDocumented(
       ['google', 'apple', 'link/google', 'link/apple'].map(
         (p): [string, string] => ['POST', `/api/auth/${p}`],
       ),
-      token,
     );
   });
 });

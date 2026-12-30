@@ -64,7 +64,6 @@ describe('POST /api/intakes/parse-text', () => {
   });
 
   it('moves the route out of legacy [CA-18]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated([['POST', '/api/intakes/parse-text']], token);
+    await app.expectDocumented([['POST', '/api/intakes/parse-text']]);
   });
 });

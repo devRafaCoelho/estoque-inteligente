@@ -164,15 +164,11 @@ describe('product alias routes', () => {
   });
 
   it('serves the routes from Nest only [CA-16]', async () => {
-    const me = await person();
-    await app.expectMigrated(
-      [
-        ['GET', '/api/products/:id/aliases'],
-        ['POST', '/api/products/:id/aliases'],
-        ['DELETE', '/api/products/:id/aliases/:aliasId'],
-      ],
-      me.token,
-    );
+    await app.expectDocumented([
+      ['GET', '/api/products/:id/aliases'],
+      ['POST', '/api/products/:id/aliases'],
+      ['DELETE', '/api/products/:id/aliases/:aliasId'],
+    ]);
     await app.fail(app.call('GET', '/api/products/x/aliases'), 401);
   });
 });

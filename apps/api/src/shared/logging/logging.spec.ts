@@ -115,7 +115,7 @@ describe('log redaction', () => {
   );
 });
 
-describe('request logging in the single process', () => {
+describe('request logging in the API server', () => {
   let server: ApiServer;
   let url: string;
   const requestLogs = () =>
@@ -130,14 +130,6 @@ describe('request logging in the single process', () => {
     }).compile();
     server = await createApiServer(
       moduleRef.createNestApplication(),
-      {
-        handle: (req, res) => {
-          Object.assign(req, { user: { id: 'legacy-user' } });
-          res.end('legacy');
-        },
-        warmUp: async () => {},
-        close: async () => {},
-      },
       testLogger,
     );
     url = `http://127.0.0.1:${await server.listen(0, '127.0.0.1')}`;
@@ -152,18 +144,16 @@ describe('request logging in the single process', () => {
     '/api/shopping-lists/shares/public/link-secret',
     '/api/shopping-lists/shares/public/link-secret/items/7',
     '/API/Shopping-Lists/Shares/Public/link-secret',
-  ])('logs legacy request %s without the link token [CA-07]', async (path) => {
+  ])('logs unknown request %s without the link token [CA-07]', async (path) => {
     testLogs.length = 0;
 
-    // Método sem rota no Nest, para cair no legado.
     const res = await fetch(`${url}${path}`, { method: 'PUT' });
 
     expect(requestLogs()).toHaveLength(1);
     expect(requestLogs()[0]).toMatchObject({
       requestId: res.headers.get('x-request-id'),
       route: path.replace('link-secret', ':token'),
-      upstream: 'legacy',
-      userId: 'legacy-user',
+      userId: null,
     });
     expect(testLogs.join('')).not.toContain('link-secret');
   });
@@ -176,13 +166,12 @@ describe('request logging in the single process', () => {
     expect(res.status).toBe(404);
     expect(requestLogs()[0]).toMatchObject({
       route: '/api/shopping-lists/shares/public/:token',
-      upstream: 'nest',
     });
     expect(testLogs.join('')).not.toContain('s3cr3t');
     expect(await res.text()).not.toContain('s3cr3t');
   });
 
-  it('logs a Nest request once with its upstream [CA-07]', async () => {
+  it('logs a request once [CA-07]', async () => {
     testLogs.length = 0;
 
     const res = await fetch(`${url}/probe`);
@@ -190,7 +179,6 @@ describe('request logging in the single process', () => {
     expect(requestLogs()).toHaveLength(1);
     expect(requestLogs()[0]).toMatchObject({
       requestId: res.headers.get('x-request-id'),
-      upstream: 'nest',
     });
   });
 });

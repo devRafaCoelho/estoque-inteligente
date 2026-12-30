@@ -55,7 +55,7 @@ const integer = (min: number, max: number, fallback: number) =>
     .pipe(z.number().int().min(min).max(max))
     .default(fallback);
 
-// `z.object` descarta variáveis desconhecidas, usadas só pelo legado.
+// `z.object` descarta variáveis desconhecidas, inclusive as que só o legado usava.
 const EnvSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'test'])

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import {
   AccountDeleteResponseSchema,
   HouseholdInviteCreatedResponseSchema,
@@ -181,9 +180,6 @@ describe('account deletion', () => {
 
   it('serves the route only from Nest [CA-15]', async () => {
     await app.fail(app.call('DELETE', '/api/users/me'), 401);
-    await app.expectMigrated(
-      [['DELETE', '/api/users/me']],
-      app.legacyToken({ id: randomUUID(), email: 'x@example.com' }),
-    );
+    await app.expectDocumented([['DELETE', '/api/users/me']]);
   });
 });

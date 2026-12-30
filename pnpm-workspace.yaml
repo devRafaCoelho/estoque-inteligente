@@ -1,7 +1,6 @@
 packages:
   - apps/*
   - packages/*
-  - legacy/*
 
 allowBuilds:
   # Telemetria de instalação trazida pelo swagger-ui-dist

@@ -113,12 +113,9 @@ describe('quick stock-out routes', () => {
     const other = await person(5);
     await app.fail(me.markOut(other.id), 404, 'Produto não encontrado');
     await app.fail(me.markOut('nope'), 404, 'Produto não encontrado');
-    await app.expectMigrated(
-      [
-        ['POST', '/api/products/:id/consume'],
-        ['POST', '/api/products/:id/mark-out'],
-      ],
-      me.token,
-    );
+    await app.expectDocumented([
+      ['POST', '/api/products/:id/consume'],
+      ['POST', '/api/products/:id/mark-out'],
+    ]);
   });
 });

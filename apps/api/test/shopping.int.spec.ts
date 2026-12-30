@@ -205,8 +205,7 @@ describe('shopping routes', () => {
     });
   });
 
-  it('requires auth and left the legacy app [CA-16]', async () => {
-    const me = await stockUser(app);
+  it('requires auth and documents its routes [CA-16]', async () => {
     await app.fail(app.call('GET', `${BASE}/active`), 401);
     const routes: [string, string][] = [
       ['GET', 'active'],
@@ -223,9 +222,6 @@ describe('shopping routes', () => {
       ['GET', 'shares/public/:token'],
       ['PATCH', 'shares/public/:token/items/:itemId'],
     ];
-    await app.expectMigrated(
-      routes.map(([m, r]) => [m, `${BASE}/${r}`]),
-      me.token,
-    );
+    await app.expectDocumented(routes.map(([m, r]) => [m, `${BASE}/${r}`]));
   });
 });

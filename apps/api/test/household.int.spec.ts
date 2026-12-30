@@ -301,7 +301,7 @@ describe('household routes', () => {
     }
   });
 
-  it('serves the migrated routes only from Nest [CA-15]', async () => {
+  it('documents its routes [CA-15]', async () => {
     await app.fail(app.call('GET', `${base}/me`), 401);
     const routes: [string, string][] = [
       ['POST', ''],
@@ -315,9 +315,8 @@ describe('household routes', () => {
       ['DELETE', '/:id/members/:userId'],
       ['POST', '/:id/leave'],
     ];
-    await app.expectMigrated(
+    await app.expectDocumented(
       routes.map(([method, path]) => [method, base + path]),
-      (await person()).token,
     );
   });
 });

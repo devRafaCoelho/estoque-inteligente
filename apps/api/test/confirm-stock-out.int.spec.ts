@@ -245,10 +245,7 @@ describe('stock-out confirmation route', () => {
       StockOutResponseSchema,
     );
     await ok(me.confirm(id, stockOut.items));
-    await app.expectMigrated(
-      [['POST', '/api/stock-outs/:id/confirm']],
-      me.token,
-    );
+    await app.expectDocumented([['POST', '/api/stock-outs/:id/confirm']]);
     const doc = await (await app.call('GET', '/api/docs-json')).text();
     expect(doc).toContain('Idempotency-Key');
   });

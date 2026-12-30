@@ -16,8 +16,8 @@ export class PrismaService
     super({
       adapter: new PrismaPg({
         connectionString: config.databaseUrl,
-        // Pool pequeno: o do legado convive no mesmo processo.
-        max: 3,
+        // Pool enxuto para o Neon e a única instância do Render.
+        max: 5,
         idleTimeoutMillis: 30_000,
         connectionTimeoutMillis: 10_000,
       }),

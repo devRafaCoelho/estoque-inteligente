@@ -243,20 +243,16 @@ describe('notifications routes', () => {
     ).toBe(0);
   });
 
-  it('requires auth and left the legacy app [CA-14]', async () => {
-    const me = await stockUser(app);
+  it('requires auth and documents its routes [CA-14]', async () => {
     await app.fail(app.call('GET', BASE), 401);
-    await app.expectMigrated(
-      [
-        ['GET', BASE],
-        ['GET', `${BASE}/unread-count`],
-        ['POST', `${BASE}/read-all`],
-        ['POST', `${BASE}/:id/read`],
-        ['GET', `${BASE}/push/config`],
-        ['POST', `${BASE}/push/subscribe`],
-        ['POST', `${BASE}/push/unsubscribe`],
-      ],
-      me.token,
-    );
+    await app.expectDocumented([
+      ['GET', BASE],
+      ['GET', `${BASE}/unread-count`],
+      ['POST', `${BASE}/read-all`],
+      ['POST', `${BASE}/:id/read`],
+      ['GET', `${BASE}/push/config`],
+      ['POST', `${BASE}/push/subscribe`],
+      ['POST', `${BASE}/push/unsubscribe`],
+    ]);
   });
 });

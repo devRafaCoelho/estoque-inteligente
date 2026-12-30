@@ -146,8 +146,8 @@ async function main() {
     const url = await startApi();
     assert.match(docker('logs', api), /Nenhuma migration pendente/);
     assert.equal((await fetch(`${url}/api/docs-json`)).status, 200);
-    assert.equal((await fetch(`${url}/api-docs.json`)).status, 200);
-    console.log('ok - segunda subida sem migrations; Nest e legado respondem');
+    assert.equal((await fetch(`${url}/api/product-categories`)).status, 200);
+    console.log('ok - segunda subida sem migrations; a API responde');
 
     await sleep(2000);
     const memory = memoryMb();

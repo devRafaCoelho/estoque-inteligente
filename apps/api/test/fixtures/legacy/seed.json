@@ -1,0 +1,114 @@
+[
+  [
+    {
+      "code": "beverages",
+      "label": "Bebidas",
+      "sort_order": 60,
+      "active": true
+    },
+    {
+      "code": "cleaning",
+      "label": "Limpeza",
+      "sort_order": 10,
+      "active": true
+    },
+    {
+      "code": "dairy",
+      "label": "Laticínios",
+      "sort_order": 50,
+      "active": true
+    },
+    {
+      "code": "frozen",
+      "label": "Congelados",
+      "sort_order": 70,
+      "active": true
+    },
+    {
+      "code": "grocery",
+      "label": "Mercearia",
+      "sort_order": 40,
+      "active": true
+    },
+    { "code": "household", "label": "Casa", "sort_order": 80, "active": true },
+    { "code": "hygiene", "label": "Higiene", "sort_order": 20, "active": true },
+    { "code": "other", "label": "Outros", "sort_order": 90, "active": true },
+    {
+      "code": "produce",
+      "label": "Hortifruti",
+      "sort_order": 30,
+      "active": true
+    }
+  ],
+  [
+    { "code": "bottle", "label": "garrafa", "sort_order": 80, "active": true },
+    { "code": "box", "label": "cx", "sort_order": 90, "active": true },
+    { "code": "can", "label": "lata", "sort_order": 70, "active": true },
+    { "code": "g", "label": "g", "sort_order": 20, "active": true },
+    { "code": "kg", "label": "kg", "sort_order": 30, "active": true },
+    { "code": "l", "label": "L", "sort_order": 50, "active": true },
+    { "code": "ml", "label": "ml", "sort_order": 40, "active": true },
+    { "code": "other", "label": "outro", "sort_order": 100, "active": true },
+    { "code": "pack", "label": "pct", "sort_order": 60, "active": true },
+    { "code": "un", "label": "un", "sort_order": 10, "active": true }
+  ],
+  [
+    { "code": "AC", "name": "Acre", "sort_order": 1, "active": true },
+    { "code": "AL", "name": "Alagoas", "sort_order": 2, "active": true },
+    { "code": "AM", "name": "Amazonas", "sort_order": 4, "active": true },
+    { "code": "AP", "name": "Amapá", "sort_order": 3, "active": true },
+    { "code": "BA", "name": "Bahia", "sort_order": 5, "active": true },
+    { "code": "CE", "name": "Ceará", "sort_order": 6, "active": true },
+    {
+      "code": "DF",
+      "name": "Distrito Federal",
+      "sort_order": 7,
+      "active": true
+    },
+    { "code": "ES", "name": "Espírito Santo", "sort_order": 8, "active": true },
+    { "code": "GO", "name": "Goiás", "sort_order": 9, "active": true },
+    { "code": "MA", "name": "Maranhão", "sort_order": 10, "active": true },
+    { "code": "MG", "name": "Minas Gerais", "sort_order": 13, "active": true },
+    {
+      "code": "MS",
+      "name": "Mato Grosso do Sul",
+      "sort_order": 12,
+      "active": true
+    },
+    { "code": "MT", "name": "Mato Grosso", "sort_order": 11, "active": true },
+    { "code": "PA", "name": "Pará", "sort_order": 14, "active": true },
+    { "code": "PB", "name": "Paraíba", "sort_order": 15, "active": true },
+    { "code": "PE", "name": "Pernambuco", "sort_order": 17, "active": true },
+    { "code": "PI", "name": "Piauí", "sort_order": 18, "active": true },
+    { "code": "PR", "name": "Paraná", "sort_order": 16, "active": true },
+    {
+      "code": "RJ",
+      "name": "Rio de Janeiro",
+      "sort_order": 19,
+      "active": true
+    },
+    {
+      "code": "RN",
+      "name": "Rio Grande do Norte",
+      "sort_order": 20,
+      "active": true
+    },
+    { "code": "RO", "name": "Rondônia", "sort_order": 22, "active": true },
+    { "code": "RR", "name": "Roraima", "sort_order": 23, "active": true },
+    {
+      "code": "RS",
+      "name": "Rio Grande do Sul",
+      "sort_order": 21,
+      "active": true
+    },
+    {
+      "code": "SC",
+      "name": "Santa Catarina",
+      "sort_order": 24,
+      "active": true
+    },
+    { "code": "SE", "name": "Sergipe", "sort_order": 26, "active": true },
+    { "code": "SP", "name": "São Paulo", "sort_order": 25, "active": true },
+    { "code": "TO", "name": "Tocantins", "sort_order": 27, "active": true }
+  ]
+]

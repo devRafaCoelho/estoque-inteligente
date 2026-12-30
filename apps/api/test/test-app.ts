@@ -1,7 +1,5 @@
 import type { INestApplication, Type } from '@nestjs/common';
-import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createHmac } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/app.setup.js';
@@ -24,56 +22,42 @@ export const TEST_USER = {
   email: 'ana@example.com',
 };
 
-const LEGACY_SIGNER = fileURLToPath(
-  new URL('../../../legacy/api/src/helpers/signToken.js', import.meta.url),
-);
+const b64 = (value: object) =>
+  Buffer.from(JSON.stringify(value)).toString('base64url');
+const hmac = (data: string, secret: string) =>
+  createHmac('sha256', secret).update(data).digest('base64url');
 
-/** Assina um token com o código real da API legada. */
-export function legacyToken(secret = 'test-secret'): string {
-  return execFileSync(
-    process.execPath,
-    [
-      '-e',
-      'process.stdout.write(require(process.argv[1]).signToken(JSON.parse(process.argv[2])))',
-      LEGACY_SIGNER,
-      JSON.stringify({ sub: TEST_USER.id, email: TEST_USER.email }),
-    ],
-    {
-      cwd: path.dirname(LEGACY_SIGNER),
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        NODE_ENV: 'test',
-        DATABASE_URL: 'postgresql://localhost/test',
-        JWT_SECRET: secret,
-        JWT_EXPIRATION: '7d',
-      },
-    },
-  );
+/** Assina um token no formato HS256 que a API legada emitia. */
+export function signLegacyToken(
+  user: { id: string; email: string },
+  secret = 'test-secret',
+): string {
+  const iat = Math.floor(Date.now() / 1000);
+  const data = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({
+    sub: user.id,
+    email: user.email,
+    iat,
+    exp: iat + 7 * 86_400,
+  })}`;
+  return `${data}.${hmac(data, secret)}`;
 }
 
-/** Verifica um token com o código real da API legada. */
+export const legacyToken = (secret = 'test-secret') =>
+  signLegacyToken(TEST_USER, secret);
+
+/** Verifica um token como a API legada fazia. */
 export function legacyVerify(token: string): Record<string, unknown> {
-  const output = execFileSync(
-    process.execPath,
-    [
-      '-e',
-      'process.stdout.write(JSON.stringify(require(process.argv[1]).verifyToken(process.argv[2])))',
-      LEGACY_SIGNER,
-      token,
-    ],
-    {
-      cwd: path.dirname(LEGACY_SIGNER),
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        NODE_ENV: 'test',
-        DATABASE_URL: 'postgresql://localhost/test',
-        JWT_SECRET: 'test-secret',
-      },
-    },
-  );
-  return JSON.parse(output) as Record<string, unknown>;
+  const [header = '', body = '', signature] = token.split('.');
+  const read = (part: string) =>
+    JSON.parse(Buffer.from(part, 'base64url').toString()) as Record<
+      string,
+      unknown
+    >;
+  if (read(header).alg !== 'HS256') throw new Error('Algoritmo inesperado.');
+  if (signature !== hmac(`${header}.${body}`, 'test-secret')) {
+    throw new Error('Assinatura inválida.');
+  }
+  return read(body);
 }
 
 export interface TestApp {

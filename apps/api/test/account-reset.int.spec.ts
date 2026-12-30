@@ -96,14 +96,10 @@ describe('password reset routes', () => {
     }
   });
 
-  it('serves the migrated routes only from Nest [CA-17]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated(
-      [
-        ['POST', '/api/auth/forgot-password'],
-        ['POST', '/api/auth/reset-password'],
-      ],
-      token,
-    );
+  it('documents its routes [CA-17]', async () => {
+    await app.expectDocumented([
+      ['POST', '/api/auth/forgot-password'],
+      ['POST', '/api/auth/reset-password'],
+    ]);
   });
 });
