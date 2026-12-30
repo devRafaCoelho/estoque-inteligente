@@ -27,6 +27,7 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 | `apps/api/` | API NestJS com Prisma | Em produção (Docker); atende todas as rotas, com os módulos `account`, `household`, `catalog`, `inventory`, `finance`, `shopping`, `dashboard`, `notifications` e `assistant` |
 | `packages/contracts/`, `packages/config/` | Contratos Zod e configurações compartilhadas | Atual |
 | `infra/` | Infraestrutura na AWS | Reservada para a Etapa 9 |
+| `observability/` | Painel e alertas do Grafana | Atual |
 | `tools/` | Scripts da raiz | Atual |
 | `estoque-inteligente-lading-page/` | Landing page estática (pasta local, fora do monorepo) | Fora do escopo |
 

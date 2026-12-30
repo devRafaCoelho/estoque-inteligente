@@ -178,7 +178,10 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** os três pilares, OTel, Grafana, SLI/SLO/alertas (`08-observabilidade.md` §2–5, §8, §10–11).
 **Pronto quando:** dado um erro do usuário, é possível achar o trace completo (API → banco → IA) e o log correspondente pelo id de correlação.
-**Specs sugeridas:** `021-opentelemetry`, `022-metricas-e-slos`.
+
+**Specs:** [`023-opentelemetry`](./specs/023-opentelemetry/spec.md), [`024-metricas-e-slos`](./specs/024-metricas-e-slos/spec.md).
+
+**Situação:** encerrada em 2026-12-29. O fluxo foi validado no Grafana local; em produção, a exportação aguarda as contas e as credenciais ([ADR-0033](./adr/0033-telemetria-explicita-e-opcional.md)).
 
 ## Etapa 9 — AWS: agendamento, filas e segredos
 

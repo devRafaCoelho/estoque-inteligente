@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres e Grafana em container)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -19,7 +19,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-221-metrics-and-slos` | EI-221, EI-222, EI-223, EI-224 | [#101](https://github.com/devRafaCoelho/estoque-inteligente/pull/101) |
-| `docs/ei-225-close-stage-8` | EI-225 | *(execução)* |
+| `docs/ei-225-close-stage-8` | EI-225 | [#102](https://github.com/devRafaCoelho/estoque-inteligente/pull/102) |
 
 ---
 
@@ -101,7 +101,7 @@
 
 ## Encerramento
 
-- [ ] **EI-225. Encerrar a Etapa 8**
+- [x] **EI-225. Encerrar a Etapa 8**
   - **Atende:** CA-06 (RF-06)
   - **Camada:** docs
   - **Depende de:** EI-224
@@ -114,10 +114,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos + cenários:
     1. Dado a documentação então a Etapa 8 consta como encerrada
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Status, arquitetura, banco, roadmap, aprendizado, regras e README atualizados.
+  - **Resultado:** pass — Leitura dos documentos confirmou a Etapa 8 encerrada. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

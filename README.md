@@ -13,6 +13,7 @@ O projeto está em reestruturação por etapas. Veja o [status atual](./docs/00-
 | `packages/contracts` | Schemas Zod compartilhados (`@estoque/contracts`)                  |
 | `packages/config`    | Configurações de TypeScript, ESLint e Prettier (`@estoque/config`) |
 | `infra`              | Reservado para a infraestrutura na AWS                             |
+| `observability`      | [Painel e alertas do Grafana](./observability/README.md)           |
 | `tools`              | Scripts da raiz                                                    |
 | `docs`               | Documentação, ADRs e specs                                         |
 
