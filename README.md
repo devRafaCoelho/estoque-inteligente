@@ -14,6 +14,7 @@ O projeto está em reestruturação por etapas. Veja o [status atual](./docs/00-
 | `packages/config`    | Configurações de TypeScript, ESLint e Prettier (`@estoque/config`)                           |
 | `infra`              | [Infraestrutura na AWS com CDK](./infra/README.md)                                           |
 | `observability`      | [Painel e alertas do Grafana](./observability/README.md)                                     |
+| `labs/kubernetes`    | [Laboratório local de Kubernetes](./labs/kubernetes/README.md)                               |
 | `tools`              | Scripts da raiz                                                                              |
 | `docs`               | Documentação, ADRs e specs                                                                   |
 

@@ -233,3 +233,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 ## Laboratório — Kubernetes local (opcional)
 
 Fora do caminho de produção ([ADR-0014](./adr/0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md)). Depois da Etapa 2: subir a imagem da API num cluster `k3d`/`kind` com Deployment, Service, ConfigMap, Secret e probes de liveness/readiness; simular `CrashLoopBackOff` e `ImagePullBackOff` e diagnosticar (`05-docker-kubernetes.md` §5).
+
+**Specs:** [`031-laboratorio-kubernetes`](./specs/031-laboratorio-kubernetes/spec.md).
+
+**Situação:** preparado e validado em 2026-12-29 ([roteiro](../labs/kubernetes/README.md)).
