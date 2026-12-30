@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { traced } from '../../../../../shared/telemetry/tracing.js';
 
 export type AiFailure =
   | 'model_unavailable'
@@ -71,6 +72,25 @@ export class AiClient {
 
   /** O prazo cobre a resposta inteira, inclusive a leitura do corpo. */
   async complete(
+    system: string,
+    content: AiContent,
+    timeoutMs: number,
+  ): Promise<string> {
+    return traced(
+      'ai.complete',
+      {
+        type: 'client',
+        attributes: {
+          'peer.service': 'ai',
+          'gen_ai.request.model': this.config.model,
+        },
+        failure: failureOf,
+      },
+      () => this.send(system, content, timeoutMs),
+    );
+  }
+
+  private async send(
     system: string,
     content: AiContent,
     timeoutMs: number,

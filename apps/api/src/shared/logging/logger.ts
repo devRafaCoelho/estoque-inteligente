@@ -2,6 +2,9 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pino, type DestinationStream, type Logger } from 'pino';
 import { pinoHttp, type HttpLogger } from 'pino-http';
 import type { AppConfig } from '../config/config.js';
+import { requestTrace } from '../telemetry/http-tracing.js';
+import { exportLog } from '../telemetry/log-export.js';
+import { activeTraceIds } from '../telemetry/tracing.js';
 import {
   loggablePath,
   pathOf,
@@ -32,6 +35,8 @@ export function createLogger(
       paths: ['authorization', ...REDACTED.flatMap((key) => [key, `*.${key}`])],
       remove: true,
     },
+    mixin: () => ({ ...activeTraceIds() }),
+    hooks: { streamWrite: exportLog },
   };
   if (destination) return pino(options, destination);
   if (config.env === 'development') {
@@ -52,6 +57,8 @@ export function createRequestLogger(logger: AppLogger): HttpLogger {
     res: ServerResponse,
     durationMs: number,
   ) => ({
+    // O fim da resposta pode ocorrer fora do contexto assíncrono.
+    ...requestTrace(req),
     method: req.method,
     route: routes.get(req),
     status: res.statusCode,
@@ -69,7 +76,10 @@ export function createRequestLogger(logger: AppLogger): HttpLogger {
     quietResLogger: true,
     customAttributeKeys: { reqId: 'requestId', responseTime: 'durationMs' },
     genReqId: (req, res) => {
-      const id = resolveRequestId(req.headers['x-request-id']);
+      const id = resolveRequestId(
+        req.headers['x-request-id'],
+        requestTrace(req)?.traceId,
+      );
       // O Express altera `req.url` dentro dos roteadores.
       routes.set(req, loggablePath(req.url));
       res.setHeader(REQUEST_ID_HEADER, id);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { traced } from '../../../../shared/telemetry/tracing.js';
 import {
   LlmError,
   type LlmOutput,
@@ -113,6 +114,21 @@ export class GeminiLlmProvider implements LlmProvider {
 
   /** O prazo cobre a resposta inteira, inclusive a leitura do corpo. */
   async complete(request: LlmRequest): Promise<LlmOutput> {
+    return traced(
+      'ai.chat',
+      {
+        type: 'client',
+        attributes: {
+          'peer.service': 'ai',
+          'gen_ai.request.model': this.config.model,
+        },
+        failure: (error) => (error instanceof LlmError ? error.code : 'failed'),
+      },
+      () => this.send(request),
+    );
+  }
+
+  private async send(request: LlmRequest): Promise<LlmOutput> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {

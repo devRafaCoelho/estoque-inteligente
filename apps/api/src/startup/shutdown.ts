@@ -4,6 +4,8 @@ import type { AppLogger } from '../shared/logging/logger.js';
 export interface ShutdownOptions {
   http: Server;
   closeApps(): Promise<void>;
+  /** Último passo, depois do log final; falhas são ignoradas. */
+  flush?: () => Promise<void>;
   logger: AppLogger;
   /** Tempo máximo de espera pelas requisições em andamento. */
   timeoutMs?: number;
@@ -29,6 +31,7 @@ async function within(promise: Promise<unknown>, ms: number) {
 export function createShutdown({
   http,
   closeApps,
+  flush,
   logger,
   timeoutMs = 20_000,
   closeTimeoutMs = 3_000,
@@ -57,6 +60,7 @@ export function createShutdown({
       code = 1;
     }
     logger.info({ code }, 'Desligamento concluído');
+    if (flush) await within(flush(), closeTimeoutMs).catch(() => false);
     exit(code);
   }
 

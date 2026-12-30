@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { TransactionRunner } from '../database/transaction-runner.js';
 import type { EventLogger } from '../logging/logger.js';
+import { traced, type SpanControl } from '../telemetry/tracing.js';
 import { EventConsumers, type EventConsumer } from './event-consumers.js';
 import { IntegrationEventSchema, type IntegrationEvent } from './events.js';
 
@@ -24,6 +25,7 @@ interface Claimed {
   type: string;
   payload: unknown;
   attempts: number;
+  traceParent: string | null;
 }
 
 /** Entrega eventos pendentes, pelo menos uma vez, a cada consumidor. */
@@ -44,7 +46,20 @@ export class OutboxDispatcher {
     while (!stopped()) {
       const claimed = await this.claim();
       if (!claimed) break;
-      await this.deliver(claimed);
+      await traced(
+        'outbox.deliver',
+        {
+          type: 'consumer',
+          parent: claimed.traceParent,
+          attributes: {
+            'messaging.system': 'outbox',
+            'messaging.destination.name': claimed.type,
+            'messaging.message.id': claimed.id,
+            'outbox.attempt': claimed.attempts,
+          },
+        },
+        (span) => this.deliver(claimed, span),
+      );
       count += 1;
     }
     if (count) await this.cleanup();
@@ -82,11 +97,12 @@ export class OutboxDispatcher {
         ORDER BY available_at, occurred_at
         LIMIT 1
         FOR UPDATE SKIP LOCKED)
-      RETURNING id::text AS id, type, payload, attempts`;
+      RETURNING id::text AS id, type, payload, attempts,
+        trace_parent AS "traceParent"`;
     return row;
   }
 
-  private async deliver(claimed: Claimed): Promise<void> {
+  private async deliver(claimed: Claimed, span: SpanControl): Promise<void> {
     const { id: eventId, type, attempts } = claimed;
     const fields = { eventId, type, attempts };
     let failure: string | undefined;
@@ -125,6 +141,7 @@ export class OutboxDispatcher {
       );
       return;
     }
+    span.fail(attempts >= MAX_ATTEMPTS ? 'dead' : 'delivery_failed');
     const lastError = failure.slice(0, 200);
     // `attempts` impede que uma reserva vencida sobrescreva a mais nova.
     if (attempts >= MAX_ATTEMPTS) {

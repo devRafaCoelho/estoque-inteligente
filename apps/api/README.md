@@ -125,6 +125,12 @@ Eventos: `notifications.created`, `notifications.evaluation_failed`, `notificati
 
 Eventos: `assistant.replied`, `assistant.llm_fallback` e `assistant.tool_failed`.
 
+## Telemetria
+
+Com `OTEL_EXPORTER_OTLP_ENDPOINT`, a API exporta traces, métricas e logs, e o `X-Request-Id` gerado é o trace id ([ADR-0033](../../docs/adr/0033-telemetria-explicita-e-opcional.md)). Para medir um trecho novo, use `traced()` de `src/shared/telemetry/tracing.ts`, só com atributos de poucos valores e sem dados do usuário. `SENTRY_DSN` liga o envio de erros inesperados.
+
+Eventos: `telemetry.export_failed`.
+
 ## Imagem Docker
 
 Na raiz do repositório:

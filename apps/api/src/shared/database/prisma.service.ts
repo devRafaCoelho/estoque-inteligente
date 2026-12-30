@@ -1,7 +1,7 @@
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../generated/prisma/client.js';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
+import { TracedPrismaPg } from '../telemetry/db-tracing.js';
 
 /**
  * Acesso ao banco para os repositórios. Não chama `$connect` na subida:
@@ -14,7 +14,7 @@ export class PrismaService
 {
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     super({
-      adapter: new PrismaPg({
+      adapter: new TracedPrismaPg({
         connectionString: config.databaseUrl,
         // Pool enxuto para o Neon e a única instância do Render.
         max: 5,

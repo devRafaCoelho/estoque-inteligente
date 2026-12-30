@@ -1,12 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionRunner } from '../database/transaction-runner.js';
+import { currentTraceParent, outsideTrace } from '../telemetry/tracing.js';
 import { IntegrationEventSchema, type IntegrationEvent } from './events.js';
 
 /** Grava eventos junto com a escrita que os originou (ADR-0010). */
 @Injectable()
 export class Outbox {
   private listener: () => void = () => {};
-  private readonly notify = () => this.listener();
+  private readonly notify = () => outsideTrace(() => this.listener());
 
   constructor(
     @Inject(TransactionRunner) private readonly db: TransactionRunner,
@@ -28,6 +29,7 @@ export class Outbox {
         userId: payload.userId,
         payload,
         occurredAt: new Date(payload.occurredAt),
+        traceParent: currentTraceParent(),
       },
       select: { id: true },
     });
