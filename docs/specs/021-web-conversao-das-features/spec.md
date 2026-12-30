@@ -1,6 +1,6 @@
 # 021 — Conversão das features do web
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** web
 **Etapa:** [7](../../05-roadmap.md#etapa-7--web-em-typescript-com-contratos)
 **ADRs relacionados:** [ADR-0006](../../adr/0006-web-react-vite-typescript-sem-next.md), [ADR-0031](../../adr/0031-organizacao-do-web-e-cliente-tipado.md), [ADR-0032](../../adr/0032-encerramento-das-excecoes-da-migracao.md)

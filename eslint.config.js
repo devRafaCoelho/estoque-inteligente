@@ -6,10 +6,8 @@ const PLATFORM = 'Use a camada platform/ (ADR-0007).';
 const API = 'Use o cliente HTTP de shared/api-client.';
 
 export default defineConfig(
-  // O JavaScript do web fica fora do lint até ser convertido (spec 019).
   // As pastas `estoque-inteligente-*` são repositórios separados.
   globalIgnores([
-    'apps/web/**/*.{js,jsx,mjs}',
     'apps/web/dev-dist/',
     'estoque-inteligente-*/',
     'tools/arch-fixtures/',
@@ -17,7 +15,7 @@ export default defineConfig(
   ]),
   config,
   {
-    files: ['tools/**/*.mjs', '*.cjs'],
+    files: ['tools/**/*.mjs', 'apps/web/scripts/**/*.mjs', '*.cjs'],
     languageOptions: { globals: globals.node },
   },
   {

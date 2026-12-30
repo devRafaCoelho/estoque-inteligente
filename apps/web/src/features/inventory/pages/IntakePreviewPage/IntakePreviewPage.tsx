@@ -1,0 +1,507 @@
+import type {
+  Intake,
+  IntakeItem,
+  Product,
+  ReferenceOption,
+} from '@estoque/contracts';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import {
+  cancelIntake,
+  confirmIntake,
+  getIntakeById,
+  updateIntake,
+} from '../../../../shared/api/inventory';
+import {
+  listProductCategories,
+  listProducts,
+  listStockUnits,
+} from '../../../../shared/api/catalog';
+import LoadingButton from '../../../../shared/ui/common/LoadingButton/LoadingButton';
+import ConfirmDialog from '../../../../shared/ui/common/ConfirmDialog/ConfirmDialog';
+import ReviewItemAccordion from '../../../../shared/ui/common/ReviewItemAccordion/ReviewItemAccordion';
+import {
+  reviewItemFieldsSpacing,
+  reviewItemQtyUnitRowProps,
+} from '../../../../shared/ui/common/ReviewItemAccordion/ReviewItemAccordion.styled';
+import MoneyTextField from '../../../../shared/ui/form/MoneyTextField/MoneyTextField';
+import ProductCategorySelectField from '../../../../shared/ui/form/ProductCategorySelectField';
+import StockUnitSelectField from '../../../../shared/ui/form/StockUnitSelectField';
+import { useAppSnackbar } from '../../../../shared/lib/useAppSnackbar';
+import { useExclusiveExpand } from '../../../../shared/lib/useExclusiveExpand';
+import { detailedErrorMessage } from '../../../../shared/api-client';
+import {
+  buildIntakePreviewPayload,
+  type IntakeReviewItem,
+} from '../../lib/intakeForm';
+import { formatQuantity } from '../../../../shared/lib/unitLabels';
+import {
+  isFilled,
+  isPositiveNumber,
+} from '../../../../shared/lib/formValidation';
+import { nonNegativeDecimalInputProps } from '../../../../shared/lib/numberInput';
+import {
+  pageBackHeaderGridSx,
+  pageBackIconCellSx,
+  pageBackSubtitleCellSx,
+  pageBackTitleCellSx,
+  pageLoadingBoxSx,
+  rawInputBoxSx,
+  rawInputOffsetSx,
+} from '../../../../shared/ui/styles/pageStyles';
+import { INTAKE_PREVIEW_PAGE_COPY } from './intakePreviewPageCopy';
+import { INTAKE_PREVIEW_PAGE_CONFIG } from './intakePreviewPageConfig';
+import {
+  actionsBlockSpacing,
+  actionsRowProps,
+  intakePreviewStackSpacing,
+  lockedStackSpacing,
+} from './IntakePreviewPage.styled';
+
+export default function IntakePreviewPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const { success, error } = useAppSnackbar();
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [itemToRemove, setItemToRemove] = useState<IntakeReviewItem | null>(
+    null,
+  );
+  const { setExpandedId, isExpanded, setExpanded } = useExclusiveExpand();
+  const [intake, setIntake] = useState<Intake | null>(null);
+  const [items, setItems] = useState<IntakeReviewItem[]>([]);
+  const [storeName, setStoreName] = useState('');
+  const [productCategories, setProductCategories] = useState<ReferenceOption[]>(
+    [],
+  );
+  const [stockUnits, setStockUnits] = useState<ReferenceOption[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([listProductCategories(), listStockUnits()])
+      .then(([categories, units]) => {
+        if (!active) return;
+        setProductCategories(categories);
+        setStockUnits(units);
+      })
+      .catch(() => {
+        if (!active) return;
+        setProductCategories([]);
+        setStockUnits([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const enrichItemsWithStock = useCallback(
+    (intakeItems: IntakeItem[], catalog: Product[]): IntakeReviewItem[] => {
+      const byId = new Map(
+        catalog.map((product) => [product.id, product] as const),
+      );
+      return intakeItems.map((item) => {
+        const product = item.productId ? byId.get(item.productId) : null;
+        return {
+          ...item,
+          availableQty: product != null ? product.quantity : null,
+        };
+      });
+    },
+    [],
+  );
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [data, catalog] = await Promise.all([
+        getIntakeById(id),
+        listProducts({ active: true }).catch((): { products: Product[] } => ({
+          products: [],
+        })),
+      ]);
+      const nextItems = enrichItemsWithStock(
+        data.intake.items,
+        catalog.products,
+      );
+      setIntake(data.intake);
+      setItems(nextItems);
+      setStoreName(data.intake.storeName || '');
+      setExpandedId(nextItems[0]?.id ?? null);
+    } catch (err) {
+      error(detailedErrorMessage(err, INTAKE_PREVIEW_PAGE_COPY.loadError));
+      navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.entrada);
+    } finally {
+      setLoading(false);
+    }
+  }, [id, error, navigate, enrichItemsWithStock]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const activeCount = items.length;
+  const itemsReady =
+    activeCount > 0 &&
+    items.every(
+      (item) =>
+        isFilled(item.name) &&
+        isPositiveNumber(item.quantity) &&
+        isFilled(item.unit) &&
+        isFilled(item.category),
+    );
+
+  const updateItem = (itemId: string, patch: Partial<IntakeReviewItem>) => {
+    setItems((prev) =>
+      prev.map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
+    );
+  };
+
+  const requestRemoveItem = (item: IntakeReviewItem) => {
+    setItemToRemove(item);
+  };
+
+  const cancelRemoveItem = () => {
+    setItemToRemove(null);
+  };
+
+  const confirmRemoveItem = () => {
+    if (!itemToRemove) return;
+    const removedId = itemToRemove.id;
+    setItems((prev) => {
+      const next = prev.filter((item) => item.id !== removedId);
+      setExpandedId((current) => {
+        if (current !== removedId) return current;
+        return next[0]?.id ?? null;
+      });
+      return next;
+    });
+    setItemToRemove(null);
+  };
+
+  const getPayload = () =>
+    buildIntakePreviewPayload({
+      storeName,
+      items,
+      defaultCategory: INTAKE_PREVIEW_PAGE_CONFIG.defaultCategory,
+    });
+
+  const handleSaveDraft = async () => {
+    if (!itemsReady || activeCount === 0) {
+      error(INTAKE_PREVIEW_PAGE_COPY.selectItemError);
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateIntake(id, getPayload());
+      success(INTAKE_PREVIEW_PAGE_COPY.draftSaved);
+      navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.entrada);
+    } catch (err) {
+      error(detailedErrorMessage(err, INTAKE_PREVIEW_PAGE_COPY.saveDraftError));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!itemsReady || activeCount === 0) {
+      error(INTAKE_PREVIEW_PAGE_COPY.selectItemError);
+      return;
+    }
+    setConfirming(true);
+    try {
+      const data = await confirmIntake(id, getPayload());
+      const count = data.products.length || activeCount;
+      success(
+        data.purchase
+          ? INTAKE_PREVIEW_PAGE_COPY.confirmSuccessWithPurchase(count)
+          : INTAKE_PREVIEW_PAGE_COPY.confirmSuccess(count),
+      );
+      navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.produtos);
+    } catch (err) {
+      error(detailedErrorMessage(err, INTAKE_PREVIEW_PAGE_COPY.confirmError));
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    setCancelling(true);
+    try {
+      await cancelIntake(id);
+      setCancelConfirmOpen(false);
+      success(INTAKE_PREVIEW_PAGE_COPY.cancelled);
+      navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.entrada);
+    } catch (err) {
+      error(detailedErrorMessage(err, INTAKE_PREVIEW_PAGE_COPY.cancelError));
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box sx={pageLoadingBoxSx}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (!intake) return null;
+
+  if (intake.status !== INTAKE_PREVIEW_PAGE_CONFIG.draftStatus) {
+    return (
+      <Stack spacing={lockedStackSpacing}>
+        <Typography variant="h5">
+          {intake.status === INTAKE_PREVIEW_PAGE_CONFIG.confirmedStatus
+            ? INTAKE_PREVIEW_PAGE_COPY.statusConfirmed
+            : INTAKE_PREVIEW_PAGE_COPY.statusCancelled}
+        </Typography>
+        <Typography color="text.secondary">
+          {INTAKE_PREVIEW_PAGE_COPY.statusLocked}
+        </Typography>
+        <Button
+          variant="contained"
+          onClick={() => navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.produtos)}
+        >
+          {INTAKE_PREVIEW_PAGE_COPY.viewProducts}
+        </Button>
+      </Stack>
+    );
+  }
+
+  return (
+    <Stack spacing={intakePreviewStackSpacing}>
+      <Box sx={pageBackHeaderGridSx}>
+        <IconButton
+          onClick={() => navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.entrada)}
+          aria-label={INTAKE_PREVIEW_PAGE_COPY.backAria}
+          sx={pageBackIconCellSx}
+        >
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography variant="h5" sx={pageBackTitleCellSx}>
+          {INTAKE_PREVIEW_PAGE_COPY.title}
+        </Typography>
+        <Typography variant="body2" sx={pageBackSubtitleCellSx} noWrap>
+          {INTAKE_PREVIEW_PAGE_COPY.subtitle}
+        </Typography>
+      </Box>
+
+      {intake.rawInput && (
+        <Box sx={rawInputOffsetSx}>
+          <Box sx={rawInputBoxSx}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+            >
+              {INTAKE_PREVIEW_PAGE_COPY.rawInputLabel}
+            </Typography>
+            <Typography variant="body2">{intake.rawInput}</Typography>
+          </Box>
+        </Box>
+      )}
+
+      <TextField
+        label={INTAKE_PREVIEW_PAGE_COPY.storeLabel}
+        value={storeName}
+        onChange={(e) => setStoreName(e.target.value)}
+        fullWidth
+      />
+
+      <Box>
+        {items.length === 0 ? (
+          <Stack spacing={1.5}>
+            <Typography color="text.secondary">
+              {INTAKE_PREVIEW_PAGE_COPY.emptyItems}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {INTAKE_PREVIEW_PAGE_COPY.emptyItemsPhotoHint}
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap">
+              <Button
+                variant="contained"
+                onClick={() =>
+                  navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.entradaPhoto)
+                }
+              >
+                {INTAKE_PREVIEW_PAGE_COPY.emptyRetryPhoto}
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={() =>
+                  navigate(INTAKE_PREVIEW_PAGE_CONFIG.paths.entradaText)
+                }
+              >
+                {INTAKE_PREVIEW_PAGE_COPY.emptyRetryText}
+              </Button>
+            </Stack>
+          </Stack>
+        ) : (
+          items.map((item) => (
+            <ReviewItemAccordion
+              key={item.id}
+              expanded={isExpanded(item.id)}
+              onExpandedChange={(open) => setExpanded(item.id, open)}
+              title={item.name || INTAKE_PREVIEW_PAGE_COPY.nameLabel}
+              subtitle={formatQuantity(
+                item.quantity,
+                item.unit || INTAKE_PREVIEW_PAGE_CONFIG.defaultUnit,
+                stockUnits,
+              )}
+              chips={
+                item.availableQty != null ? (
+                  <Chip
+                    size="small"
+                    color="default"
+                    variant="outlined"
+                    label={INTAKE_PREVIEW_PAGE_COPY.stockChip(
+                      formatQuantity(item.availableQty, item.unit, stockUnits),
+                    )}
+                  />
+                ) : null
+              }
+              onDelete={() => requestRemoveItem(item)}
+              deleteAriaLabel={INTAKE_PREVIEW_PAGE_COPY.excluirAria}
+              expandAriaLabel={INTAKE_PREVIEW_PAGE_COPY.expandItemAria}
+            >
+              <Stack spacing={reviewItemFieldsSpacing}>
+                <TextField
+                  label={INTAKE_PREVIEW_PAGE_COPY.nameLabel}
+                  value={item.name}
+                  onChange={(e) =>
+                    updateItem(item.id, { name: e.target.value })
+                  }
+                  fullWidth
+                />
+
+                <Stack {...reviewItemQtyUnitRowProps}>
+                  <TextField
+                    label={INTAKE_PREVIEW_PAGE_COPY.qtyLabel}
+                    type="number"
+                    value={item.quantity}
+                    inputProps={nonNegativeDecimalInputProps()}
+                    onChange={(e) =>
+                      updateItem(item.id, { quantity: e.target.value })
+                    }
+                    sx={{ flex: 1, minWidth: 0 }}
+                  />
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <StockUnitSelectField
+                      label={INTAKE_PREVIEW_PAGE_COPY.unitLabel}
+                      value={
+                        item.unit || INTAKE_PREVIEW_PAGE_CONFIG.defaultUnit
+                      }
+                      onChange={(value) => updateItem(item.id, { unit: value })}
+                      stockUnits={stockUnits}
+                    />
+                  </Box>
+                </Stack>
+
+                <ProductCategorySelectField
+                  label={INTAKE_PREVIEW_PAGE_COPY.categoryLabel}
+                  value={
+                    item.category || INTAKE_PREVIEW_PAGE_CONFIG.defaultCategory
+                  }
+                  onChange={(value) => updateItem(item.id, { category: value })}
+                  productCategories={productCategories}
+                />
+
+                <MoneyTextField
+                  label={INTAKE_PREVIEW_PAGE_COPY.unitPriceLabel}
+                  value={item.unitPrice}
+                  onChange={(next) => updateItem(item.id, { unitPrice: next })}
+                />
+              </Stack>
+            </ReviewItemAccordion>
+          ))
+        )}
+      </Box>
+
+      <Divider />
+
+      <Typography variant="body2" color="text.secondary">
+        {INTAKE_PREVIEW_PAGE_COPY.itemsSummary(activeCount)}
+      </Typography>
+
+      <Stack spacing={actionsBlockSpacing}>
+        <Stack {...actionsRowProps}>
+          <LoadingButton
+            type="button"
+            variant="contained"
+            size="large"
+            loading={confirming}
+            disabled={!itemsReady || saving || cancelling}
+            onClick={handleConfirm}
+            fullWidth
+          >
+            {INTAKE_PREVIEW_PAGE_COPY.confirm}
+          </LoadingButton>
+          <LoadingButton
+            type="button"
+            variant="outlined"
+            size="large"
+            loading={saving}
+            disabled={!itemsReady || confirming || cancelling}
+            onClick={handleSaveDraft}
+            fullWidth
+          >
+            {INTAKE_PREVIEW_PAGE_COPY.saveDraft}
+          </LoadingButton>
+        </Stack>
+
+        <Button
+          color="inherit"
+          disabled={confirming || saving || cancelling}
+          onClick={() => setCancelConfirmOpen(true)}
+        >
+          {INTAKE_PREVIEW_PAGE_COPY.cancel}
+        </Button>
+      </Stack>
+
+      <ConfirmDialog
+        open={Boolean(itemToRemove)}
+        onClose={cancelRemoveItem}
+        title={INTAKE_PREVIEW_PAGE_COPY.removeConfirmTitle}
+        description={
+          itemToRemove
+            ? INTAKE_PREVIEW_PAGE_COPY.removeConfirmDescription(
+                itemToRemove.name,
+              )
+            : ''
+        }
+        onConfirm={confirmRemoveItem}
+        confirmLabel={INTAKE_PREVIEW_PAGE_COPY.removeConfirmLabel}
+        cancelLabel={INTAKE_PREVIEW_PAGE_COPY.removeCancelLabel}
+      />
+
+      <ConfirmDialog
+        open={cancelConfirmOpen}
+        onClose={() => {
+          if (cancelling) return;
+          setCancelConfirmOpen(false);
+        }}
+        title={INTAKE_PREVIEW_PAGE_COPY.cancelConfirmTitle}
+        description={INTAKE_PREVIEW_PAGE_COPY.cancelConfirmDescription}
+        onConfirm={handleCancel}
+        confirmLoading={cancelling}
+        confirmLabel={INTAKE_PREVIEW_PAGE_COPY.cancelConfirmLabel}
+        cancelLabel={INTAKE_PREVIEW_PAGE_COPY.cancelDismissLabel}
+      />
+    </Stack>
+  );
+}

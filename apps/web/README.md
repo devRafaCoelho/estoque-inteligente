@@ -6,18 +6,18 @@ Pacote `@estoque/web` do monorepo. Consome a API em [`apps/api`](../api/README.m
 
 ## Stack
 
-| Item | Tecnologia |
-|------|------------|
-| UI | React 18 + Vite 5 |
-| Componentes | Material UI 6 + Emotion |
-| Fontes | Nunito (app) + Caveat (modo paper da lista) |
-| Rotas | react-router-dom 6 |
-| Formulários | react-hook-form + yup |
-| Feedback | notistack |
-| QR | `@zxing/browser` |
-| OAuth UI | Google Identity (GIS) / botão Apple quando configurado |
-| PWA / Push | `vite-plugin-pwa` + `src/sw.js` (injectManifest) |
-| Voz | Web Speech API (pt-BR no browser) |
+| Item        | Tecnologia                                             |
+| ----------- | ------------------------------------------------------ |
+| UI          | React 18 + Vite 5                                      |
+| Componentes | Material UI 6 + Emotion                                |
+| Fontes      | Nunito (app) + Caveat (modo paper da lista)            |
+| Rotas       | react-router-dom 6                                     |
+| Formulários | react-hook-form + yup                                  |
+| Feedback    | notistack                                              |
+| QR          | `@zxing/browser`                                       |
+| OAuth UI    | Google Identity (GIS) / botão Apple quando configurado |
+| PWA / Push  | `vite-plugin-pwa` + `src/sw.js` (injectManifest)       |
+| Voz         | Web Speech API (pt-BR no browser)                      |
 
 ## Arquitetura
 
@@ -46,9 +46,9 @@ pnpm dev
 
 Abre em **http://localhost:5173**.
 
-| Cenário | `VITE_API_BASE_URL` |
-|---------|---------------------|
-| API local | vazio — o Vite faz proxy de `/api` → `localhost:3001` |
+| Cenário    | `VITE_API_BASE_URL`                                                   |
+| ---------- | --------------------------------------------------------------------- |
+| API local  | vazio — o Vite faz proxy de `/api` → `localhost:3001`                 |
 | API remota | URL absoluta da API (sem barra no final), ex. `https://…onrender.com` |
 
 Outros scripts:
@@ -71,11 +71,11 @@ VITE_APPLE_CLIENT_ID=
 VITE_APPLE_REDIRECT_URI=http://localhost:5173
 ```
 
-| Variável | Uso |
-|----------|-----|
-| `VITE_API_BASE_URL` | Base da API; vazio = proxy em dev |
-| `VITE_GOOGLE_CLIENT_ID` | Exibe login Google (mesmo Client ID da API) |
-| `VITE_APPLE_CLIENT_ID` / `VITE_APPLE_REDIRECT_URI` | Login Apple (quando configurado) |
+| Variável                                           | Uso                                         |
+| -------------------------------------------------- | ------------------------------------------- |
+| `VITE_API_BASE_URL`                                | Base da API; vazio = proxy em dev           |
+| `VITE_GOOGLE_CLIENT_ID`                            | Exibe login Google (mesmo Client ID da API) |
+| `VITE_APPLE_CLIENT_ID` / `VITE_APPLE_REDIRECT_URI` | Login Apple (quando configurado)            |
 
 Sem Client IDs sociais, os botões ficam ocultos e o login e-mail/senha segue normal.
 
@@ -83,26 +83,26 @@ Em produção (ex.: Vercel), defina as mesmas `VITE_*` no painel e faça **redep
 
 ## Rotas da aplicação
 
-| Rota | Função |
-|------|--------|
-| `/login` | E-mail/senha + Google/Apple |
-| `/cadastro` | Cadastro local |
-| `/esqueci-senha` / `/resetar-senha` | Fluxo de reset |
-| `/dashboard` | Resumo do estoque e atalhos |
-| `/entrada` | Texto, foto/QR, manual + rascunhos |
-| `/entrada/:id/preview` | Revisar e confirmar compra |
-| `/baixa` | Consumo por texto/voz + rascunhos |
-| `/baixa/:id/preview` | Revisar e confirmar baixa |
-| `/produtos` | Lista em cards + filtros |
-| `/produtos/novo` | Cadastro manual |
-| `/produtos/:id` | Detalhe, baixa, marcar acabou, histórico |
-| `/lista-compras` | Lista, paper, share, estimativa de gasto |
-| `/lista-compartilhada/:token` | Visualização pública controlada |
-| `/chat` | Assistente com CTAs para preview |
-| `/financeiro` | Gastos, categorias, série, dicas |
-| `/notificacoes` | Centro de alertas |
-| `/minha-conta` | Perfil, preferências, push, quiet hours, família |
-| `/conta-familiar/convite` | Aceite de convite |
+| Rota                                | Função                                           |
+| ----------------------------------- | ------------------------------------------------ |
+| `/login`                            | E-mail/senha + Google/Apple                      |
+| `/cadastro`                         | Cadastro local                                   |
+| `/esqueci-senha` / `/resetar-senha` | Fluxo de reset                                   |
+| `/dashboard`                        | Resumo do estoque e atalhos                      |
+| `/entrada`                          | Texto, foto/QR, manual + rascunhos               |
+| `/entrada/:id/preview`              | Revisar e confirmar compra                       |
+| `/baixa`                            | Consumo por texto/voz + rascunhos                |
+| `/baixa/:id/preview`                | Revisar e confirmar baixa                        |
+| `/produtos`                         | Lista em cards + filtros                         |
+| `/produtos/novo`                    | Cadastro manual                                  |
+| `/produtos/:id`                     | Detalhe, baixa, marcar acabou, histórico         |
+| `/lista-compras`                    | Lista, paper, share, estimativa de gasto         |
+| `/lista-compartilhada/:token`       | Visualização pública controlada                  |
+| `/chat`                             | Assistente com CTAs para preview                 |
+| `/financeiro`                       | Gastos, categorias, série, dicas                 |
+| `/notificacoes`                     | Centro de alertas                                |
+| `/minha-conta`                      | Perfil, preferências, push, quiet hours, família |
+| `/conta-familiar/convite`           | Aceite de convite                                |
 
 ## Funcionalidades (visão técnica)
 
@@ -154,13 +154,13 @@ tests/
 
 Configuração do projeto `estoque-inteligente-client` (plano Hobby):
 
-| Campo | Valor |
-|-------|-------|
-| Repositório | `devRafaCoelho/estoque-inteligente`, branch de produção `main` |
-| Root Directory | `apps/web`, incluindo arquivos fora desse diretório |
-| Node.js | `26.x` |
-| Install Command | `npx --yes pnpm@12.31.0 install --frozen-lockfile --filter @estoque/web...` |
-| Build Command | `npx --yes pnpm@12.31.0 run build` |
-| `VITE_API_BASE_URL` | Somente no ambiente Production |
+| Campo               | Valor                                                                       |
+| ------------------- | --------------------------------------------------------------------------- |
+| Repositório         | `devRafaCoelho/estoque-inteligente`, branch de produção `main`              |
+| Root Directory      | `apps/web`, incluindo arquivos fora desse diretório                         |
+| Node.js             | `26.x`                                                                      |
+| Install Command     | `npx --yes pnpm@12.31.0 install --frozen-lockfile --filter @estoque/web...` |
+| Build Command       | `npx --yes pnpm@12.31.0 run build`                                          |
+| `VITE_API_BASE_URL` | Somente no ambiente Production                                              |
 
 Os previews não recebem `VITE_API_BASE_URL`, então não chamam a API de produção e mostram só as telas públicas. Ao atualizar o `packageManager` da raiz, atualize também a versão do pnpm nos dois comandos.

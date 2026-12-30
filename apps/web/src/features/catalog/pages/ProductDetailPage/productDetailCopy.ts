@@ -1,0 +1,32 @@
+export const PRODUCT_DETAIL_COPY = {
+  loadError: 'Erro ao carregar produto',
+  consumeError: 'Erro ao abrir a revisão da baixa',
+  markOutError: 'Erro ao abrir a revisão para zerar o produto',
+  updateSuccess: 'Produto atualizado',
+  updateReviewNext:
+    'Produto atualizado. Revise e confirme a alteração do saldo.',
+  updateDraftError:
+    'O produto foi atualizado, mas não foi possível abrir a revisão do saldo. O saldo não mudou.',
+  updateError: 'Erro ao atualizar produto',
+  editAction: 'Editar',
+  consumeAction: 'Dar baixa',
+  markOutAction: 'Marcar acabou',
+  deleteAction: 'Excluir',
+  deleteConfirmTitle: 'Excluir produto?',
+  deleteConfirmDescription: (name: string) =>
+    `"${name}" sai do estoque e da lista de compras. O histórico de movimentos e compras é mantido.`,
+  deleteConfirmLabel: 'Excluir',
+  deleteCancelLabel: 'Cancelar',
+  deleteSuccess: 'Produto excluído',
+  deleteError: 'Não foi possível excluir o produto.',
+  historyTitle: 'Histórico',
+  historyEmpty: 'Sem movimentos ainda.',
+  minPrefix: 'mínimo',
+  unitPriceLabel: (priceLabel: string) => `Preço unitário: ${priceLabel}`,
+  unitPriceEmpty: 'Sem preço unitário cadastrado',
+  repurchaseLabel: (days: number) => `Recompra a cada ${days} dias`,
+  repurchaseEmpty: 'Sem intervalo de recompra definido',
+  movementIn: '+',
+  movementOut: '−',
+  movementAdjust: '±',
+};
