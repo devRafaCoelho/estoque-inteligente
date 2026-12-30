@@ -1,15 +1,12 @@
 ---
-description: Código legado (API Express e client JS) — só correções previstas, sem features novas
-globs: legacy/**,apps/web/**/*.js,apps/web/**/*.jsx
+description: Web legado em JavaScript — só correções previstas ou conversão por task
+globs: apps/web/**/*.js,apps/web/**/*.jsx
 alwaysApply: false
 ---
 
 # Código legado
 
-O legado está sendo substituído pelo Strangler Fig (ADR-0002). Ver `docs/05-roadmap.md`.
+O JavaScript de `apps/web` é convertido para TypeScript na Etapa 7. Ver `docs/05-roadmap.md`.
 
-- Mudar o legado só quando uma task pedir (ex.: remover uma rota migrada).
-- Nenhuma feature nova no legado: feature nova nasce no Nest. Em `apps/web`, esta regra vale para o JavaScript legado.
-- Não refatorar nem converter para TypeScript dentro do legado; a conversão acontece na migração do módulo.
-- Rota migrada para o Nest é removida do legado na mesma task que a migra.
-- Mudança de schema feita pelo Nest precisa continuar compatível com o legado enquanto ele existir (expand/contract).
+- Mudar o JavaScript legado só quando uma task pedir.
+- Nenhuma feature nova em JavaScript: converter a tela antes.

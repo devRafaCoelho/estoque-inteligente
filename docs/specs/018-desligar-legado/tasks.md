@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -19,7 +19,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-191-assistant-routes` | EI-193, EI-194, EI-195, EI-196 | [#91](https://github.com/devRafaCoelho/estoque-inteligente/pull/91) |
-| `docs/ei-197-close-stage-6` | EI-197, EI-198 | *(execução)* |
+| `docs/ei-197-close-stage-6` | EI-197, EI-198 | [#92](https://github.com/devRafaCoelho/estoque-inteligente/pull/92) |
 
 ---
 
@@ -101,7 +101,7 @@
 
 ## Encerramento
 
-- [ ] **EI-197. Validar a etapa no navegador**
+- [x] **EI-197. Validar a etapa no navegador**
   - **Atende:** CA-05 (RN-02)
   - **Camada:** web
   - **Depende de:** EI-196
@@ -114,12 +114,12 @@
   - **Validação:** browser
   - **Teste:** Roteiro no navegador + cenários:
     1. Dado uma proposta no chat então o preview abre.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Roteiro percorrido no web local sem alterar `apps/web`.
+  - **Resultado:** pass — Login; alertas exibidos, um marcado como lido e depois todos; respostas do chat sobre estoque, lista e gastos; lista sugerida salva; previews de entrada e de baixa abertos pelo chat e confirmados; produtos, painel e financeiro atualizados. Nenhuma resposta de erro no log da API. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-198. Encerrar a Etapa 6**
+- [x] **EI-198. Encerrar a Etapa 6**
   - **Atende:** CA-06 (RF-04)
   - **Camada:** api
   - **Depende de:** EI-197
@@ -132,10 +132,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos + cenários:
     1. Dado os documentos então a Etapa 6 consta como concluída.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Status, arquitetura, banco, deploy, roadmap, aprendizado, regras e READMEs atualizados.
+  - **Resultado:** pass — Leitura dos documentos: Etapa 6 consta como concluída. Gate: `pnpm verify` passou.
+  - **Achados:** O disparo manual do workflow de jobs em produção falhou: a API não respondeu em `/health` e, depois, seguia numa versão anterior à Etapa 5. A causa provável é o status de falha da Vercel (limite diário de deploys), que impede o deploy automático do Render.
+  - **Aprendizado:** —
 
 ---
 

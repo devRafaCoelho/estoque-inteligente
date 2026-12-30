@@ -6,16 +6,15 @@ O projeto está em reestruturação por etapas. Veja o [status atual](./docs/00-
 
 ## Estrutura
 
-| Caminho              | Conteúdo                                                              |
-| -------------------- | --------------------------------------------------------------------- |
-| `apps/web`           | Web app em React + Vite (`@estoque/web`)                              |
-| `legacy/api`         | API legada em Express (`@estoque/legacy-api`), servida por `apps/api` |
-| `apps/api`           | API em NestJS (`@estoque/api`), porta de entrada única                |
-| `packages/contracts` | Schemas Zod compartilhados (`@estoque/contracts`)                     |
-| `packages/config`    | Configurações de TypeScript, ESLint e Prettier (`@estoque/config`)    |
-| `infra`              | Reservado para a infraestrutura na AWS                                |
-| `tools`              | Scripts da raiz                                                       |
-| `docs`               | Documentação, ADRs e specs                                            |
+| Caminho              | Conteúdo                                                           |
+| -------------------- | ------------------------------------------------------------------ |
+| `apps/web`           | Web app em React + Vite (`@estoque/web`)                           |
+| `apps/api`           | API em NestJS (`@estoque/api`)                                     |
+| `packages/contracts` | Schemas Zod compartilhados (`@estoque/contracts`)                  |
+| `packages/config`    | Configurações de TypeScript, ESLint e Prettier (`@estoque/config`) |
+| `infra`              | Reservado para a infraestrutura na AWS                             |
+| `tools`              | Scripts da raiz                                                    |
+| `docs`               | Documentação, ADRs e specs                                         |
 
 ## Pré-requisitos
 
@@ -50,12 +49,10 @@ pnpm dev
 ```
 
 - Web: http://localhost:5173 (crie uma conta em "Cadastre-se").
-- API: http://localhost:3001/health. Um único processo atende tudo: o Nest responde às rotas já migradas e entrega o restante ao legado.
-- Documentação da API: http://localhost:3001/api-docs (legado) e http://localhost:3001/api/docs (Nest).
+- API: http://localhost:3001/health.
+- Documentação da API: http://localhost:3001/api/docs.
 
 Nas próximas vezes, basta `docker compose up -d --wait` e `pnpm dev`.
-
-Se você já usava `legacy/api/.env`, copie esse arquivo para `apps/api/.env`. Agora ele é o único arquivo de ambiente da API.
 
 ## Banco local
 

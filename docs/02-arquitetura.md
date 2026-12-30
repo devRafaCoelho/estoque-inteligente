@@ -47,7 +47,7 @@ flowchart LR
 | Jobs e agendamento | AWS serverless (Scheduler, Lambda, SQS), infra em CDK | [ADR-0012](./adr/0012-aws-serverless-always-free.md) |
 | Observabilidade | pino, OpenTelemetry, Grafana Cloud, Sentry | [ADR-0013](./adr/0013-observabilidade.md) |
 | Branches | `main` única, branches curtas, PR com CI obrigatório | [ADR-0017](./adr/0017-branches-curtas-pr-ci-obrigatorio.md) |
-| Migração | Strangler Fig: Nest assume rotas aos poucos | [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md) |
+| Migração | Strangler Fig: Nest assumiu as rotas aos poucos (concluída) | [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md) |
 
 Ferramentas de base: Node.js LTS, pnpm, TypeScript `strict`, Zod, Vitest (API e web), ESLint + Prettier, dependency-cruiser (lint de arquitetura), Docker, GitHub Actions.
 
@@ -62,8 +62,6 @@ estoque-inteligente/
 │   ├── contracts/           # Schemas Zod + tipos da API (fonte única do contrato)
 │   └── config/              # tsconfig, eslint e prettier compartilhados
 ├── infra/                   # AWS CDK (TypeScript)
-├── legacy/
-│   └── api/                 # Express legado, montado como fallback durante a migração
 ├── tools/                   # Scripts da raiz
 ├── docs/
 ├── .cursor/                 # rules e skills do projeto
@@ -73,7 +71,7 @@ estoque-inteligente/
 └── package.json             # scripts da raiz, incluindo `pnpm verify`
 ```
 
-O web app legado está em `apps/web` e será convertido para TypeScript aos poucos. A API legada está em `legacy/api` e é removida quando a última rota for migrada. A landing page fica fora do monorepo por enquanto.
+O web app legado está em `apps/web` e será convertido para TypeScript aos poucos. A API legada foi removida na Etapa 6. A landing page fica fora do monorepo por enquanto.
 
 ## API
 
@@ -105,11 +103,15 @@ A [spec 011](./specs/011-confirmacao-idempotente/spec.md) trouxe `ConfirmIntake`
 
 A [spec 012](./specs/012-outbox/spec.md) trouxe o outbox em `shared/outbox`. `inventory` publica `IntakeConfirmed` e `StockOutConfirmed` pela porta `EventPublisher`, e a regra `inventory-no-consumers` do lint de arquitetura impede que ele importe `finance` ou `shopping`. O gasto e a reavaliação de alertas são consumidores desses eventos. O campo `purchase` da resposta usa um id reservado na confirmação ([ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md)).
 
-A [spec 013](./specs/013-modulo-finance/spec.md) trouxe o módulo `finance`. `PurchaseConsumer` cria o gasto a partir de `IntakeConfirmed`, e as rotas `/api/finance` leem views por consultas dedicadas em `queries/`. O assistente legado usa `FinanceReader` pela ponte `legacy-bridge/chat-queries.ts` ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
+A [spec 013](./specs/013-modulo-finance/spec.md) trouxe o módulo `finance`. `PurchaseConsumer` cria o gasto a partir de `IntakeConfirmed`, e as rotas `/api/finance` leem views por consultas dedicadas em `queries/`. Outros módulos leem o financeiro por `FinanceReader` ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
 
 A [spec 014](./specs/014-modulo-shopping/spec.md) trouxe o módulo `shopping`, em camadas, com as regras de sugestão como estratégias em `suggestions/`. `ShoppingSyncConsumer` retira da lista os itens comprados e recalcula sugestões após baixas. `ShoppingDataModule` atende `catalog` e `household` sem criar ciclo.
 
-A [spec 015](./specs/015-dashboard-cqrs/spec.md) trouxe o módulo `dashboard`, só com a consulta `DashboardStatsQuery`. Até a Etapa 6, o controller pede a reavaliação dos alertas por `DashboardAlertsRefresh` antes de ler ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
+A [spec 015](./specs/015-dashboard-cqrs/spec.md) trouxe o módulo `dashboard`, só com a consulta `DashboardStatsQuery`. O controller pede a reavaliação dos alertas por `DashboardAlertsRefresh` antes de ler ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)).
+
+A [spec 016](./specs/016-modulo-notifications/spec.md) trouxe o módulo `notifications`, hexagonal de saída. `EvaluateAlerts` gera alertas por evento do outbox, por agendamento e na leitura, e `Dispatcher` os entrega pelos canais in-app, Web Push e e-mail. `catalog` publica `CatalogChanged`. Os jobs `/internal/jobs/*` são protegidos por `shared/internal-jobs`.
+
+A [spec 017](./specs/017-modulo-assistant/spec.md) trouxe o módulo `assistant`. `LlmProvider` escolhe uma `AssistantTool` por mensagem; as ferramentas leem dados e criam rascunhos pelos serviços públicos de `catalog`, `inventory`, `shopping` e `finance`. O limite diário passa pela porta `RateLimiter`.
 
 ### Estrutura de pastas
 
@@ -192,14 +194,12 @@ sequenceDiagram
 | Autenticação | JWT no header `Authorization: Bearer` (sem cookie), compatível com web e app |
 | Autorização | Todo acesso a dado de casa passa pelo `HouseholdScope`: `@Scoped()` resolve o escopo uma vez por requisição, `@CurrentScope()` o entrega e os repositórios filtram com `scopeWhere` ou `scopeSql` |
 | Documentação | OpenAPI gerado a partir dos schemas, servido em `/api/docs` |
-| Endpoints internos | `/internal/*`, protegidos por segredo compartilhado; chamados pelo agendador |
+| Endpoints internos | `/internal/*`, `@InternalJobs()`, protegidos por segredo compartilhado ou OIDC do GitHub Actions ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)); chamados pelo agendador |
 | Rate limit de IA | Porta `RateLimiter`; implementação em memória (1 instância) trocável por Redis |
 
 ### Migração com Strangler Fig
 
-Durante as Etapas 2 a 6, a API Nest é a **única porta de entrada**. Rotas já migradas são atendidas pelo Nest; as demais caem no Express legado montado como fallback **no mesmo processo** (um deploy só, cabe no Render free). Os dois usam o mesmo banco. Detalhes e riscos no [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md).
-
-Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Em `legacy-bridge/compat/` ficam as implementações transitórias de contextos ainda não migrados. No sentido contrário, `legacy-bridge/intake-drafts.ts` entrega ao assistente legado funções que criam rascunhos de entrada e de baixa por `IntakeDraftsFacade`, de `inventory`, e `legacy-bridge/chat-queries.ts` entrega leituras do financeiro e da lista; essas pontes saem na Etapa 6. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
+Durante as Etapas 2 a 6, a API Nest foi a **única porta de entrada**, e um despachante entregava ao Express legado, no mesmo processo, as rotas ainda não migradas. A migração terminou com a [spec 018](./specs/018-desligar-legado/spec.md), que removeu o despachante, as pontes e o legado. Detalhes no [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md) e no [design da spec 004](./specs/004-strangler-fig/design.md).
 
 ## Contratos (`packages/contracts`)
 
@@ -243,7 +243,7 @@ O código das features **nunca** chama API do navegador ou plugin do Capacitor d
 | Local | `docker compose up` sobe o Postgres; API e web rodam com `pnpm dev` |
 | CI | GitHub Actions: `pnpm verify` (typecheck, lint, formatação, lint de arquitetura, testes) + build + `pnpm test:e2e` com Postgres em container + teste da imagem Docker; obrigatório para o merge na `main` |
 | Deploy | API via Docker no Render free, depois que o CI passa; web na Vercel; migrations pendentes aplicadas na subida do container ([ADR-0021](./adr/0021-migrations-na-subida-do-container.md)) |
-| Agendamento | EventBridge Scheduler → Lambda → `/internal/jobs/*` (acorda a API) |
+| Agendamento | EventBridge Scheduler → Lambda → `/internal/jobs/*` (acorda a API). Até a Etapa 9, GitHub Actions |
 | Filas | SQS + DLQ para fan-out do digest e, opcionalmente, parse assíncrono da foto |
 | Segredos | SSM Parameter Store (padrão, gratuito); `.env` só local |
 | IaC | AWS CDK em `infra/` |

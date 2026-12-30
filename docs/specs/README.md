@@ -33,4 +33,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [015 — Painel com consultas dedicadas](./015-dashboard-cqrs/spec.md) | 5 | concluída |
 | [016 — Módulo de notificações](./016-modulo-notifications/spec.md) | 6 | concluída |
 | [017 — Módulo do assistente](./017-modulo-assistant/spec.md) | 6 | concluída |
-| [018 — Desligar a API legada](./018-desligar-legado/spec.md) | 6 | aprovada |
+| [018 — Desligar a API legada](./018-desligar-legado/spec.md) | 6 | concluída |

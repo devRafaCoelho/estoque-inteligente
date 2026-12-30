@@ -2,11 +2,11 @@
 
 API em NestJS 12 e TypeScript (pacote `@estoque/api`), criada na [Etapa 2](../../docs/05-roadmap.md#etapa-2--api-nest-esqueleto-transversais-e-strangler-fig).
 
-**Estado atual:** em produção, com a base transversal e os módulos `account`, `household`, `catalog` e `inventory`. O mesmo processo carrega a API legada e entrega a ela toda rota que o Nest não atende.
+**Estado atual:** em produção, atendendo todas as rotas com os módulos `account`, `household`, `catalog`, `inventory`, `finance`, `shopping`, `dashboard`, `notifications` e `assistant`.
 
 ## Como rodar
 
-Copie `.env.example` para `.env`. O arquivo reúne as variáveis do Nest e do legado. A configuração é validada na subida; se estiver inválida, o processo encerra citando só os nomes das variáveis.
+Copie `.env.example` para `.env`. A configuração é validada na subida; se estiver inválida, o processo encerra citando só os nomes das variáveis.
 
 O `pnpm dev` da raiz sobe esta API junto com o web.
 
@@ -26,9 +26,7 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | Pasta                        | Responsabilidade                                        |
 | ---------------------------- | ------------------------------------------------------- |
 | `src/startup`                | Migrations na subida do container e desligamento        |
-| `src/server.ts`              | Servidor HTTP único, com log e despachante              |
-| `src/legacy-bridge`          | Único acesso ao legado e escolha de quem atende         |
-| `src/legacy-bridge/compat`   | Implementações transitórias de contextos legados        |
+| `src/server.ts`              | Servidor HTTP do Nest                                   |
 | `src/modules`                | Módulos de negócio                                      |
 | `src/modules/inventory`      | Estoque em hexagonal: saldo, rascunhos e confirmações   |
 | `src/shared/config`          | Único ponto de leitura do ambiente; injete `APP_CONFIG` |
@@ -38,8 +36,11 @@ O `pnpm dev` da raiz sobe esta API junto com o web.
 | `src/shared/validation`      | Validação global com os contratos                       |
 | `src/shared/auth`            | Guard JWT, `@Public()`, `@CurrentUser()`, `TokenIssuer` |
 | `src/shared/household-scope` | `HouseholdScope`, `@Scoped()` e `@CurrentScope()`       |
-| `src/shared/rate-limit`      | Limite diário em memória e `@DailyLimit()`              |
+| `src/shared/rate-limit`      | Porta `RateLimiter` e `@DailyLimit()`                   |
 | `src/shared/idempotency`     | `Idempotency-Key` e respostas guardadas                 |
+| `src/shared/outbox`          | Outbox transacional e consumidores                      |
+| `src/shared/internal-jobs`   | `@InternalJobs()`                                       |
+| `src/shared/di`              | Montagem de classes sem decorators                      |
 | `src/shared/pagination`      | Cursor opaco para paginação                             |
 | `src/shared/email`           | Envio de e-mail (`SafeEmail`), hoje só prévia           |
 | `src/shared/health`          | `GET /health`                                           |
@@ -110,11 +111,19 @@ Eventos: `shopping.list_generated`, `shopping.list_synced`, `shopping.share_crea
 
 Eventos: `dashboard.alerts_failed`.
 
-## Convivência com o legado
+### Notificações
 
-Uma rota registrada num controller do Nest passa a ser atendida por ele automaticamente. Antes de criar uma rota com parâmetro, confira se ela não captura um caminho fixo do legado. O despachante aceita segmentos fixos e parâmetros simples (`:id`).
+`notifications` atende `/api/notifications`. `EvaluateAlerts` roda pelo consumidor `notifications.refresh-alerts`, pelo agendador e antes das leituras. Para um novo canal, implemente `NotificationChannel` e inclua-o em `notifications.module.ts`. O push sai depois do commit.
 
-O assistente legado cria rascunhos de entrada e de baixa pela ponte `src/legacy-bridge/intake-drafts.ts`, que chama `IntakeDraftsFacade`, e consulta os módulos novos por `src/legacy-bridge/chat-queries.ts`.
+`POST /internal/jobs/stock-monitor` e `/internal/jobs/email-digest` aceitam `INTERNAL_JOBS_SECRET` ou o token OIDC do workflow `.github/workflows/jobs.yml` ([ADR-0030](../../docs/adr/0030-gatilhos-e-agendamento-dos-alertas.md)).
+
+Eventos: `notifications.created`, `notifications.evaluation_failed`, `notifications.push_failed`, `notifications.delivery_failed` e `notifications.job_finished`.
+
+### Assistente
+
+`assistant` atende `/api/chat`, com `@DailyLimit('chat')`. Para uma nova ferramenta, implemente `AssistantTool` em `application/tools/` e registre-a em `assistantTools()`. Ferramentas só leem ou criam rascunhos.
+
+Eventos: `assistant.replied`, `assistant.llm_fallback` e `assistant.tool_failed`.
 
 ## Imagem Docker
 
@@ -136,29 +145,27 @@ Ao iniciar, o container aplica as migrations pendentes e o seed. Ao receber `SIG
 
 Em produção, o container aplica a migration ao iniciar. O seed só roda junto com uma migration pendente.
 
-Enquanto a API legada usar o banco, siga expand/contract: adicione primeiro e só remova depois que nada mais usar a estrutura antiga.
+Para manter a reversão possível, siga expand/contract: adicione primeiro e só remova depois que nada mais usar a estrutura antiga.
 
 ## Deploy no Render
 
 Serviço `estoque-inteligente-service-api` (plano Free):
 
-| Campo                          | Valor                                                                                                             |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Source                         | `devRafaCoelho/estoque-inteligente`, branch `main`                                                                |
-| Runtime                        | Docker                                                                                                            |
-| Root Directory                 | vazio (raiz do repositório)                                                                                       |
-| Dockerfile Path                | `apps/api/Dockerfile`                                                                                             |
-| Docker Build Context Directory | `.`                                                                                                               |
-| Docker Command                 | vazio (usa o `CMD` da imagem)                                                                                     |
-| Health Check Path              | `/health`                                                                                                         |
-| Auto-Deploy                    | After CI Checks Pass                                                                                              |
-| Build Filters (Included Paths) | `apps/api/**`, `packages/contracts/**`, `legacy/api/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.dockerignore` |
+| Campo                          | Valor                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Source                         | `devRafaCoelho/estoque-inteligente`, branch `main`                                               |
+| Runtime                        | Docker                                                                                           |
+| Root Directory                 | vazio (raiz do repositório)                                                                      |
+| Dockerfile Path                | `apps/api/Dockerfile`                                                                            |
+| Docker Build Context Directory | `.`                                                                                              |
+| Docker Command                 | vazio (usa o `CMD` da imagem)                                                                    |
+| Health Check Path              | `/health`                                                                                        |
+| Auto-Deploy                    | After CI Checks Pass                                                                             |
+| Build Filters (Included Paths) | `apps/api/**`, `packages/contracts/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.dockerignore` |
 
-As respostas trazem o cabeçalho `X-Request-Id`, e cada log de requisição indica em `upstream` quem atendeu. Ao atualizar o `packageManager` da raiz, atualize também a versão do pnpm no `Dockerfile`.
+O filtro `legacy/api/**` que ainda consta no painel do Render pode ser removido. As respostas trazem o cabeçalho `X-Request-Id`. Ao atualizar o `packageManager` da raiz, atualize também a versão do pnpm no `Dockerfile`.
 
 ## Reverter o deploy
-
-O legado avulso não serve mais como reversão: as rotas migradas para o Nest foram removidas dele.
 
 - **Urgente:** no Render, abra Events, escolha o último deploy Docker bom e use Rollback. Depois reverta o commit, porque o próximo merge na `main` publica de novo.
 - **Definitivo:** reverta o commit (`git revert`) num PR. Com o CI verde, o merge publica a correção.

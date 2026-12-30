@@ -9,7 +9,7 @@ alwaysApply: false
 Referência: `docs/03-banco-de-dados.md` e ADR-0008.
 
 - **Schema só por migration** (`prisma migrate dev --name <acao_em_ingles>`); nunca alterar o banco à mão nem editar migration já aplicada.
-- **Expand/contract** enquanto o legado usar o banco: adicionar antes de remover; remoção em migration separada, depois que nada mais usa.
+- **Expand/contract** em mudanças que quebram a versão anterior: adicionar antes de remover; remoção em migration separada, depois que nada mais usa.
 - **Nomes:** `snake_case` no banco, tabelas no plural; modelos Prisma com `@@map`/`@map`.
 - **Transação** em toda escrita que toca mais de uma tabela; outbox na mesma transação da escrita (ADR-0010).
 - **Saldo de estoque:** atualização atômica relativa, nunca ler → calcular → gravar valor absoluto.

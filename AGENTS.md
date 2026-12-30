@@ -23,9 +23,8 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 | Caminho | O que é | Estado |
 |---------|---------|--------|
 | `docs/` | Documentação (fonte da verdade do plano) | Atual |
-| `legacy/api/` | API legada (Express, JS), servida como fallback dentro de `apps/api` | Legado — só muda por task |
 | `apps/web/` | Web app (React + Vite, JS legado) | Atual; conversão para TypeScript na Etapa 7 |
-| `apps/api/` | API NestJS com Prisma | Em produção (Docker); porta de entrada única, com os módulos `account`, `household`, `catalog`, `inventory`, `finance`, `shopping` e `dashboard` |
+| `apps/api/` | API NestJS com Prisma | Em produção (Docker); atende todas as rotas, com os módulos `account`, `household`, `catalog`, `inventory`, `finance`, `shopping`, `dashboard`, `notifications` e `assistant` |
 | `packages/contracts/`, `packages/config/` | Contratos Zod e configurações compartilhadas | Atual |
 | `infra/` | Infraestrutura na AWS | Reservada para a Etapa 9 |
 | `tools/` | Scripts da raiz | Atual |
@@ -36,7 +35,6 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 - **Idioma:** código, arquivos de código, rotas, tabelas e commits em inglês; docs, comentários e textos ao usuário em português (ADR-0015).
 - **Produto:** nenhuma escrita de estoque sem preview confirmado; a imagem do cupom nunca é persistida (ADR-0009).
 - **Arquitetura:** estilo por módulo conforme ADR-0005; módulo não importa repositório/domínio de outro; efeitos entre módulos por evento + outbox (ADR-0010).
-- **Strangler Fig:** rota registrada no Nest sai do fallback sozinha; só `apps/api/src/legacy-bridge/` acessa o legado (ADR-0002).
 - **Git:** branches curtas a partir da `main`, PR com CI obrigatório (ADR-0017).
 - **Custo zero:** não criar recurso pago nem sugerir plano pago sem pedido explícito; na AWS, seguir a lista de proibidos de `docs/04-ambientes-e-deploy.md`.
 - **Fora do escopo:** GraphQL, BFF, microsserviços, Kubernetes em produção (ADR-0014).
