@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -24,7 +24,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-159-finance-foundation` | EI-159, EI-160, EI-161, EI-162 | *(execução)* |
+| `feat/ei-159-finance-foundation` | EI-159, EI-160, EI-161, EI-162 | [#80](https://github.com/devRafaCoelho/estoque-inteligente/pull/80) |
 | `feat/ei-163-finance-routes` | EI-163, EI-164 | *(execução)* |
 
 ---
@@ -108,7 +108,7 @@
 
 ## API
 
-- [ ] **EI-163. Migrar as rotas do financeiro**
+- [x] **EI-163. Migrar as rotas do financeiro**
   - **Atende:** CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-11 (RF-07)
   - **Camada:** api
   - **Depende de:** EI-162
@@ -121,12 +121,12 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/finance.int.spec.ts` (criar) + cenários:
     1. Dado cada rota então a resposta obedece ao contrato.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `FinanceController` e remoção das rotas legadas.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts test/finance` (4 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-164. Ligar o assistente ao financeiro novo**
+- [x] **EI-164. Ligar o assistente ao financeiro novo**
   - **Atende:** CA-10, CA-12 (RF-06)
   - **Camada:** api
   - **Depende de:** EI-163
@@ -139,10 +139,10 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/finance.int.spec.ts` (estender) + cenários:
     1. Dado uma pergunta sobre gastos então vem o total.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Ponte `chat-queries.ts` / `ChatQueriesBridge.js`, remoção do código legado e documentação.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts test/finance`; CA-12 validado em EI-176. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

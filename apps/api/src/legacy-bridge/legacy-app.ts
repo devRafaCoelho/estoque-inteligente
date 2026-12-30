@@ -1,4 +1,5 @@
 import type { RequestListener } from 'node:http';
+import type { LegacyChatQueries } from './chat-queries.js';
 import type {
   LegacyIntakeDrafts,
   LegacyStockOutDrafts,
@@ -13,6 +14,8 @@ export interface LegacyApp {
   /** Liga o assistente legado aos rascunhos de `inventory` (ADR-0025). */
   useIntakeDrafts?(drafts: LegacyIntakeDrafts): void;
   useStockOutDrafts?(drafts: LegacyStockOutDrafts): void;
+  /** Liga o assistente legado às leituras dos módulos novos (ADR-0029). */
+  useChatQueries?(queries: LegacyChatQueries): void;
 }
 
 let stockAlerts: ((userId: string) => Promise<void>) | undefined;
@@ -36,10 +39,12 @@ export async function loadLegacyApp(): Promise<LegacyApp> {
     warmUp: () => legacy.warmUp(),
     useIntakeDrafts: (drafts) => legacy.useIntakeDrafts(drafts),
     useStockOutDrafts: (drafts) => legacy.useStockOutDrafts(drafts),
+    useChatQueries: (queries) => legacy.useChatQueries(queries),
     close: () => {
       stockAlerts = undefined;
       legacy.useIntakeDrafts(null);
       legacy.useStockOutDrafts(null);
+      legacy.useChatQueries(null);
       return (closing ??= legacy.close());
     },
   };

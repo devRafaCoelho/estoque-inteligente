@@ -92,11 +92,17 @@ Para reagir a um evento, implemente `EventConsumer` e registre-o em `EventConsum
 
 Eventos: `outbox.delivered`, `outbox.delivery_failed`, `outbox.dead` e `outbox.worker_failed`.
 
+### Financeiro
+
+`finance` grava gastos só pelo consumidor `finance.record-purchase`. As rotas `/api/finance` leem views por `queries/finance.queries.ts`, com meses em UTC.
+
+Eventos: `finance.purchase_recorded`.
+
 ## Convivência com o legado
 
 Uma rota registrada num controller do Nest passa a ser atendida por ele automaticamente. Antes de criar uma rota com parâmetro, confira se ela não captura um caminho fixo do legado. O despachante aceita segmentos fixos e parâmetros simples (`:id`).
 
-O assistente legado cria rascunhos de entrada e de baixa pela ponte `src/legacy-bridge/intake-drafts.ts`, que chama `IntakeDraftsFacade`.
+O assistente legado cria rascunhos de entrada e de baixa pela ponte `src/legacy-bridge/intake-drafts.ts`, que chama `IntakeDraftsFacade`, e consulta os módulos novos por `src/legacy-bridge/chat-queries.ts`.
 
 ## Imagem Docker
 

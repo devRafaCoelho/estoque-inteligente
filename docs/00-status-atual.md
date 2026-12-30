@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 5](./05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel) — em andamento ([spec 012](./specs/012-outbox/spec.md) concluída).
+**Etapa atual:** [Etapa 5](./05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel) — em andamento (specs [012](./specs/012-outbox/spec.md) e [013](./specs/013-modulo-finance/spec.md) concluídas).
 
 ## O que existe hoje
 
@@ -35,7 +35,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 5 do [roadmap](./05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel).
-2. Executar as specs 013 a 015 da Etapa 5.
+2. Executar as specs 014 e 015 da Etapa 5.
 
 ### Pendências que não bloqueiam
 

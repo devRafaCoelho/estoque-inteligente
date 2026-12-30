@@ -7,6 +7,7 @@ import {
 import type { AddressInfo } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import { setupApp } from './app.setup.js';
+import { chatQueriesBridge } from './legacy-bridge/chat-queries.js';
 import {
   createDispatcher,
   createRouteSelector,
@@ -44,6 +45,7 @@ export async function createApiServer(
   await app.init();
   legacy.useIntakeDrafts?.(intakeDraftsBridge(app, logger));
   legacy.useStockOutDrafts?.(stockOutDraftsBridge(app, logger));
+  legacy.useChatQueries?.(chatQueriesBridge(app, logger));
 
   const nest = app.getHttpAdapter().getInstance() as RequestListener;
   const select = createRouteSelector(extractNestRoutes(app));

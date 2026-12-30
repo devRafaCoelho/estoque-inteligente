@@ -105,6 +105,8 @@ A [spec 011](./specs/011-confirmacao-idempotente/spec.md) trouxe `ConfirmIntake`
 
 A [spec 012](./specs/012-outbox/spec.md) trouxe o outbox em `shared/outbox`. `inventory` publica `IntakeConfirmed` e `StockOutConfirmed` pela porta `EventPublisher`, e a regra `inventory-no-consumers` do lint de arquitetura impede que ele importe `finance` ou `shopping`. O gasto e a reavaliação de alertas são consumidores desses eventos. O campo `purchase` da resposta usa um id reservado na confirmação ([ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md)).
 
+A [spec 013](./specs/013-modulo-finance/spec.md) trouxe o módulo `finance`. `PurchaseConsumer` cria o gasto a partir de `IntakeConfirmed`, e as rotas `/api/finance` leem views por consultas dedicadas em `queries/`. O assistente legado usa `FinanceReader` pela ponte `legacy-bridge/chat-queries.ts` ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
+
 ### Estrutura de pastas
 
 Módulo em camadas:
