@@ -196,7 +196,10 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** IAM e menor privilégio (`01-aws.md` §1); SQS, SNS, EventBridge e quando usar cada um (`01-aws.md` §4, §9.8–9.11); Lambda (`01-aws.md` §9.4); SSM e IaC (`01-aws.md` §6, §9.7); S3 e ciclo de vida (`01-aws.md` §9.5); CloudWatch (`01-aws.md` §9.12).
 **Pronto quando:** jobs rodam sozinhos pela AWS; mensagem com falha vai para a DLQ e pode ser reprocessada; fatura do mês = US$ 0.
-**Specs sugeridas:** `023-aws-base-cdk`, `024-agendamento-eventbridge`, `025-fila-digest-sqs`, `026-segredos-ssm`.
+
+**Specs:** [`025-aws-base-cdk`](./specs/025-aws-base-cdk/spec.md), [`026-agendamento-e-fila-digest`](./specs/026-agendamento-e-fila-digest/spec.md), [`027-segredos-ssm`](./specs/027-segredos-ssm/spec.md).
+
+**Situação:** código concluído em 2026-12-29 e ensaiado com SQS emulado. O deploy real, a execução pela AWS e a conferência da fatura aguardam uma conta AWS. O parse assíncrono da foto ficou de fora ([ADR-0034](./adr/0034-aws-agendamento-fila-e-segredos.md)).
 
 ## Etapa 10 — App Android com Capacitor
 

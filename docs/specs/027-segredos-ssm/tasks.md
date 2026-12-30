@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (síntese do CDK, SQS emulado em container e API local)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -16,7 +16,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-226-aws-serverless` | EI-232 | [#104](https://github.com/devRafaCoelho/estoque-inteligente/pull/104) |
-| `docs/ei-233-close-stage-9` | EI-233 | *(execução)* |
+| `docs/ei-233-close-stage-9` | EI-233 | [#105](https://github.com/devRafaCoelho/estoque-inteligente/pull/105) |
 
 ---
 
@@ -40,7 +40,7 @@
   - **Achados:** —
   - **Aprendizado:** Mostrar o plano antes de gravar evita trocas acidentais.
 
-- [ ] **EI-233. Encerrar a Etapa 9**
+- [x] **EI-233. Encerrar a Etapa 9**
   - **Atende:** CA-03 (RF-03)
   - **Camada:** docs
   - **Depende de:** EI-232
@@ -53,10 +53,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos + cenários:
     1. Dado a documentação então a Etapa 9 consta como encerrada
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Status, arquitetura, deploy, roadmap, aprendizado e READMEs atualizados.
+  - **Resultado:** pass — Leitura dos documentos confirmou o encerramento, com o deploy real pendente. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

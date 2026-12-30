@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 9](./05-roadmap.md#etapa-9--aws-agendamento-filas-e-segredos) — em andamento (specs 025 a 027).
+**Etapa atual:** [Etapa 10](./05-roadmap.md#etapa-10--app-android-com-capacitor) — próxima.
 
 ## O que existe hoje
 
@@ -11,6 +11,7 @@
 | Jobs | `.github/workflows/jobs.yml` | Monitor de estoque e digest, duas vezes por dia | GitHub Actions, chamando `/internal/jobs/*` |
 | Banco | `apps/api/prisma/migrations/` | PostgreSQL 17 com migrations do Prisma | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
 | Web app | `apps/web/` | React 18 + Vite 8, TypeScript, MUI, PWA; organizada por feature, com cliente HTTP tipado e camada `platform/` | [Vercel](https://estoque-inteligente-client.vercel.app) |
+| Infra AWS | `infra/` | CDK: Scheduler, Lambda, SQS com DLQ e SSM | Pronta, aguardando conta AWS e deploy |
 | Observabilidade | `observability/` | OpenTelemetry, painel e alertas do Grafana, Sentry | Local no Docker Compose; Grafana Cloud e Sentry aguardam contas |
 | Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo e do monorepo) |
 
@@ -35,11 +36,12 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 
 ## Próximos passos
 
-1. Ler as seções do material citadas na [Etapa 9](./05-roadmap.md#etapa-9--aws-agendamento-filas-e-segredos) do roadmap.
-2. Especificar a Etapa 9, começando pela base em AWS CDK.
+1. Ler os conceitos da [Etapa 10](./05-roadmap.md#etapa-10--app-android-com-capacitor) do roadmap.
+2. Especificar a Etapa 10, começando pelo Capacitor no Android.
 
 ### Pendências que não bloqueiam
 
+- Criar a conta AWS, publicar `infra/` e definir `JOBS_SCHEDULER=aws` no GitHub ([guia](../infra/README.md)). Até lá, o cron do GitHub segue ativo.
 - Criar as contas gratuitas no Grafana Cloud e no Sentry e definir `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` e `SENTRY_DSN` no Render e `VITE_SENTRY_DSN` na Vercel ([guia](../observability/README.md)).
 - Conferir a leitura de nota fiscal com uma nota real. Os leitores de `inventory` foram testados com páginas de exemplo sintéticas.
 - Evitar o alerta de estoque zerado para um produto recém-criado enquanto o rascunho de entrada está aberto.
@@ -60,3 +62,4 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 | 6 | 2026-12-29 | 2026-12-29 | [016](./specs/016-modulo-notifications/spec.md), [017](./specs/017-modulo-assistant/spec.md), [018](./specs/018-desligar-legado/spec.md) |
 | 7 | 2026-12-29 | 2026-12-29 | [019](./specs/019-web-typescript-base/spec.md), [020](./specs/020-web-platform-layer/spec.md), [021](./specs/021-web-conversao-das-features/spec.md), [022](./specs/022-fim-das-excecoes-da-migracao/spec.md) |
 | 8 | 2026-12-29 | 2026-12-29 | [023](./specs/023-opentelemetry/spec.md), [024](./specs/024-metricas-e-slos/spec.md) |
+| 9 | 2026-12-29 | 2026-12-29 | [025](./specs/025-aws-base-cdk/spec.md), [026](./specs/026-agendamento-e-fila-digest/spec.md), [027](./specs/027-segredos-ssm/spec.md) |
