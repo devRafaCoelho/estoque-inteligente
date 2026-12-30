@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e as seguintes criam a trigger `set_updated_at`, um índice de trigramas nos apelidos, a auditoria de saldo, `idempotency_keys`, o outbox e as views do financeiro, e removem `stock_intakes.media_url`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
+**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia do `database.sql` da antiga API legada, e as seguintes criam a trigger `set_updated_at`, um índice de trigramas nos apelidos, a auditoria de saldo, `idempotency_keys`, o outbox e as views do financeiro, e removem `stock_intakes.media_url`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API acessa o banco pelo Prisma.
 
 No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` aplica migrations e seed. O banco de produção adotou a baseline em 2026-12-29 ([spec 004](./specs/004-strangler-fig/spec.md)). Desde então, o container da API aplica as migrations pendentes e o seed ao iniciar, pela conexão direta do Neon ([ADR-0021](./adr/0021-migrations-na-subida-do-container.md)). O legado embutido não altera o schema.
 
@@ -62,7 +62,7 @@ Enums principais: `product_category`, `stock_unit`, `intake_source` (natural_lan
 
 ### Saldo e auditoria
 
-A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). O módulo `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days`; `catalog` grava as demais colunas. Nenhuma rota legada altera o saldo.
+A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)). O módulo `inventory` grava `quantity`, `last_purchased_at`, `last_consumed_at`, `avg_weekly_usage` e `consumption_cycle_days`; `catalog` grava as demais colunas.
 
 - **Concorrência:** `PrismaStockLedger` trava os produtos em ordem de id (`FOR NO KEY UPDATE`) e grava com `quantity = quantity + delta`, na mesma transação das movimentações.
 - **Auditoria:** a trigger `trg_products_audit_balance` grava em `stock_balance_audits` toda variação de `products.quantity`. Autor e origem vêm dos parâmetros de transação `estoque.actor_id` e `estoque.audit_origin`; sem eles, `actor_id` fica nulo e `origin` vale `unattributed`.
@@ -101,7 +101,7 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 - **Baseline:** `prisma db pull` gera o `schema.prisma` a partir do banco atual; uma migration `0_baseline` com o DDL existente é marcada como aplicada (`prisma migrate resolve --applied`) no banco de uso diário. Nada é recriado.
 - **Daí em diante:** toda mudança de schema é uma migration versionada em `apps/api/prisma/migrations/`, revisada no PR e aplicada no deploy com `prisma migrate deploy`.
 - **Nomes:** tabelas e colunas continuam em `snake_case` no banco; modelos Prisma em `PascalCase`/`camelCase` com `@@map`/`@map`.
-- **Durante o Strangler Fig** (legado e Nest no mesmo banco), mudanças seguem **expand/contract**: primeiro adiciona (coluna/tabela nova, legado continua funcionando), migra o uso, só depois remove o antigo.
+- Mudanças que quebram a versão anterior da API seguem **expand/contract**: primeiro adiciona, migra o uso e só depois remove o antigo, para que a reversão do deploy continue possível.
 - **SQL direto** (`$queryRaw` tipado) onde o Prisma não ajuda: busca com `pg_trgm`, consultas agregadas do financeiro/painel, atualizações atômicas de saldo.
 - **Catálogos** passam a ser populados por seed idempotente (`prisma db seed`), não no boot da API. Os modelos se chamam `ProductCategoryOption`, `StockUnitOption` e `BrazilianState`.
 - **O que fica só no SQL:** constraints `CHECK`, triggers e views não aparecem no `schema.prisma`. Revise toda migration gerada.

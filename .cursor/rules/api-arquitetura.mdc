@@ -23,7 +23,6 @@ Referência: `docs/02-arquitetura.md` e ADR-0004, ADR-0005, ADR-0010.
 - Só `adapters/` (e repositórios dos módulos em camadas) importam Prisma, SDKs e HTTP.
 - Módulo não importa repositório nem domínio de outro módulo: usar o serviço exportado pelo `*.module.ts` dele ou um evento de domínio.
 - `shared/` não importa nenhum módulo.
-- Só `src/legacy-bridge/` acessa `legacy/api`.
 
 ```typescript
 // ❌ inventory importando o repositório do finance

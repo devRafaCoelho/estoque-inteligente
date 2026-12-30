@@ -1,6 +1,6 @@
 # 018 — Desligar a API legada
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** plataforma
 **Etapa:** [6](../../05-roadmap.md#etapa-6--notificações-e-assistente-desligar-o-legado)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0025](../../adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md)

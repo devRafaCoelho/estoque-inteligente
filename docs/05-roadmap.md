@@ -132,7 +132,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Pronto quando:** `inventory` não importa `finance` nem `shopping`; derrubar o worker e reiniciar não perde nem duplica efeitos; painel e financeiro vêm de consultas dedicadas.
 **Specs sugeridas:** [`012-outbox`](./specs/012-outbox/spec.md), [`013-modulo-finance`](./specs/013-modulo-finance/spec.md), [`014-modulo-shopping`](./specs/014-modulo-shopping/spec.md), [`015-dashboard-cqrs`](./specs/015-dashboard-cqrs/spec.md).
 
-**Situação:** encerrada em 2026-12-29. O painel ainda reavalia alertas antes da leitura até a Etapa 6 ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
+**Situação:** encerrada em 2026-12-29. O painel reavalia alertas antes da leitura ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
 
 ## Etapa 6 — Notificações e assistente; desligar o legado
 
@@ -146,7 +146,9 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** hexagonal de saída e Adapter (`04-arquitetura.md` §4, §7); segurança de endpoints internos e rate limit (`06-api-rest.md` §8).
 **Pronto quando:** nenhuma rota no legado; pasta `legacy/` removida; alertas e digest funcionando por agendamento.
-**Specs sugeridas:** `016-modulo-notifications`, `017-modulo-assistant`, `018-desligar-legado`.
+**Specs sugeridas:** [`016-modulo-notifications`](./specs/016-modulo-notifications/spec.md), [`017-modulo-assistant`](./specs/017-modulo-assistant/spec.md), [`018-desligar-legado`](./specs/018-desligar-legado/spec.md).
+
+**Situação:** encerrada em 2026-12-29. Os jobs são agendados pelo GitHub Actions com OIDC (o primeiro disparo em produção depende do deploy pendente no Render), e a leitura continua reavaliando alertas ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)).
 
 ## Etapa 7 — Web em TypeScript com contratos
 

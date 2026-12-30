@@ -26,13 +26,13 @@ Não existe staging: a branch `dev` do Neon e o ambiente local cumprem esse pape
 | Sentry | Erros (API e web) | Developer (free) | Cota mensal de eventos |
 | Google AI Studio | Gemini (parse e chat) | Free | Limite de requisições por minuto/dia; a API tem limite diário próprio |
 | GitHub | Repositório + Actions | Free | Minutos de Actions limitados e proteção de branch indisponível em repositório privado |
-| E-mail | Desligado em produção; depois, Resend pela API HTTP | Free | Adiado até existir domínio próprio ([ADR-0018](./adr/0018-email-adiado-ate-dominio-proprio.md)). Localmente, o legado grava prévias em `tmp/email-previews` |
+| E-mail | Desligado em produção; depois, Resend pela API HTTP | Free | Adiado até existir domínio próprio ([ADR-0018](./adr/0018-email-adiado-ate-dominio-proprio.md)). Localmente, a API grava prévias em `tmp/email-previews` |
 
 ### Regras para não acordar recursos à toa
 
 - `GET /health` responde sem consultar o banco (o Neon pode dormir).
 - Não há ping para manter a API acordada. O uso é esporádico, e mantê-la ligada o mês inteiro consumiria quase todas as 750 horas do workspace. Se um dia houver ping, ele chama só `/health`.
-- O agendador da AWS acorda a API apenas nos horários dos jobs.
+- O agendador acorda a API apenas nos horários dos jobs. Hoje é o workflow `.github/workflows/jobs.yml`, às 9h20 e 18h20 de Brasília ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)); `gh workflow run jobs.yml` dispara na hora.
 
 ## Custos da AWS
 
@@ -79,12 +79,13 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | `CORS_ORIGIN` | API | Origem do web + `capacitor://localhost`, `https://localhost` |
 | `APP_URL` | API | URL pública do web (links de convite e reset) |
 | `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` | API / web | Mesmo Client ID; o app nativo tem IDs próprios por plataforma |
-| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | API | Gemini, lidas por `inventory` e pelo legado. Sem chave, o texto usa o parser heurístico e a leitura de foto fica indisponível |
-| `AI_PARSE_DAILY_LIMIT`, `AI_CHAT_DAILY_LIMIT` | API | Limite diário por usuário, em memória. `AI_PARSE_DAILY_LIMIT` (padrão 50; `0` desliga) é compartilhado por texto e foto de entrada e texto de baixa em `inventory`; o chat ainda usa o limite do legado |
+| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | API | Gemini, lidas por `inventory` e `assistant`. Sem chave, o texto e o chat usam regras fixas e a leitura de foto fica indisponível |
+| `AI_PARSE_DAILY_LIMIT`, `AI_CHAT_DAILY_LIMIT` | API | Limite diário por usuário, em memória. `AI_PARSE_DAILY_LIMIT` (padrão 50; `0` desliga) é compartilhado por texto e foto de entrada e texto de baixa em `inventory`; `AI_CHAT_DAILY_LIMIT` (padrão 40; `0` desliga) vale para o chat |
 | `UPLOAD_MAX_MB` | API | Tamanho máximo da foto do cupom, de 1 a 20 MB (padrão 8). A imagem fica só em memória |
-| `SMTP_*`, `EMAIL_FROM` | API | Legado. `SMTP_HOST` fica ausente no Render; a chave do futuro provedor entra na spec de e-mail |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | API (pública também no web) | Web Push |
-| `INTERNAL_JOBS_SECRET` | API e Lambda | Protege `/internal/*` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | API | Web Push; sem chaves, fica desligado. O web obtém a chave pública pela API |
+| `INTERNAL_JOBS_SECRET` | API e Lambda | Opcional, mínimo de 32 caracteres. Protege `/internal/*`. No GitHub, é um secret opcional do workflow de jobs |
+| `INTERNAL_JOBS_GITHUB_REPOSITORY_ID` | API | Id do repositório cujo workflow de jobs é aceito por OIDC. Já definido no `Dockerfile` |
+| `API_URL` | GitHub (variable) | Opcional. URL da API chamada pelo workflow de jobs |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | API | Grafana Cloud |
 | `SENTRY_DSN` / `VITE_SENTRY_DSN` | API / web | Erros |
 | `VITE_API_BASE_URL` | Web | URL da API, sem barra final. Vazia no desenvolvimento local (proxy do Vite). Na Vercel, definida só em Production |

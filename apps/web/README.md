@@ -2,7 +2,7 @@
 
 Front-end web **mobile-first** (PWA) do Estoque Inteligente: autenticação, estoque, entrada e baixa, lista de compras, financeiro, chat, notificações, Web Push e conta familiar.
 
-Pacote `@estoque/web` do monorepo. Consome a API em [`legacy/api`](../../legacy/api/README.md). Para subir o projeto inteiro, siga o [README da raiz](../../README.md).
+Pacote `@estoque/web` do monorepo. Consome a API em [`apps/api`](../api/README.md). Para subir o projeto inteiro, siga o [README da raiz](../../README.md).
 
 ## Stack
 
