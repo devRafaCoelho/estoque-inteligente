@@ -41,3 +41,4 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0033](./0033-telemetria-explicita-e-opcional.md) | Telemetria explícita e opcional, correlação pelo trace id e painel como código (complementa o 0013) | aceita |
 | [0034](./0034-aws-agendamento-fila-e-segredos.md) | Agendamento e fila na AWS com troca gradual | aceita |
 | [0035](./0035-app-android-e-push-fcm.md) | App Android com Capacitor 8 e push FCM | aceita |
+| [0036](./0036-offline-parcial-no-cliente.md) | Offline parcial no cliente com fila idempotente | aceita |

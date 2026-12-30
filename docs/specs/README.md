@@ -45,3 +45,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [027 — Segredos da API no SSM Parameter Store](./027-segredos-ssm/spec.md) | 9 | concluída |
 | [028 — App Android com Capacitor](./028-capacitor-android/spec.md) | 10 | concluída |
 | [029 — Push nativo com FCM](./029-push-fcm/spec.md) | 10 | concluída |
+| [030 — Offline parcial](./030-offline-parcial/spec.md) | 11 | aprovada |
