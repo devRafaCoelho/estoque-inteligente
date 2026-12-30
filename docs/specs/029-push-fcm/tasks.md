@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (emulador Android, API local e Postgres em container)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -17,14 +17,14 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-234-android-app` | EI-240, EI-241, EI-242 | *(execução)* |
+| `feat/ei-234-android-app` | EI-240, EI-241, EI-242 | [#107](https://github.com/devRafaCoelho/estoque-inteligente/pull/107) |
 | `docs/ei-243-close-stage-10` | EI-243 | *(execução)* |
 
 ---
 
 ## Implementação
 
-- [ ] **EI-240. Registrar aparelhos**
+- [x] **EI-240. Registrar aparelhos**
   - **Atende:** CA-01 (RF-01, RN-01)
   - **Camada:** api
   - **Depende de:** —
@@ -37,12 +37,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/notifications.int.spec.ts` (alterar) + cenários:
     1. Dado um aparelho então o push liga e desliga
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Tabela `push_devices`, contratos e rotas de registro e remoção.
+  - **Resultado:** pass — Os testes de integração de notificações passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-241. Enviar pelo FCM**
+- [x] **EI-241. Enviar pelo FCM**
   - **Atende:** CA-02, CA-03 (RF-02, RN-02, RNF-01)
   - **Camada:** api
   - **Depende de:** EI-240
@@ -55,12 +55,12 @@
   - **Validação:** unit
   - **Teste:** `fcm-gateway.spec.ts` (criar) + cenários:
     1. Dado um alerta permitido então chega ao FCM e aparelhos expirados são removidos
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `FcmChannel` e gateway HTTP v1 com OAuth assinado.
+  - **Resultado:** pass — Os testes do gateway e do canal passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Um canal novo entra sem alterar quem gera os alertas.
 
-- [ ] **EI-242. Ligar o push no app e validar no emulador**
+- [x] **EI-242. Ligar o push no app e validar no emulador**
   - **Atende:** CA-04 (RF-03, RN-03)
   - **Camada:** web
   - **Depende de:** EI-241
@@ -73,10 +73,10 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/native.spec.ts` (alterar) + cenários:
     1. Dado o app com Firebase então o token é obtido ou descartado
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Adapter nativo de push, roteamento do registro e desvínculo ao sair.
+  - **Resultado:** pass — Os testes de `native.spec.ts` e `push.spec.ts` passaram. Sem Firebase, o emulador informou que o push está indisponível. Gate: `pnpm verify` passou.
+  - **Achados:** A entrega real depende de um projeto Firebase.
+  - **Aprendizado:** —
 
 - [ ] **EI-243. Documentar e encerrar a Etapa 10**
   - **Atende:** CA-05 (RF-04)

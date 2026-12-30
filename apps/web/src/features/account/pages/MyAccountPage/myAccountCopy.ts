@@ -73,7 +73,7 @@ export const MY_ACCOUNT_PAGE_COPY = {
   alertsTitle: 'Alertas e lembretes',
   alertsSubtitle: 'Escolha o que deseja receber no app',
   pushTitle: 'Notificações no dispositivo',
-  pushSubtitle: 'Receba alertas no navegador e quando o app estiver instalado.',
+  pushSubtitle: 'Receba alertas neste dispositivo.',
   pushSubtitleIosInstall:
     'No iPhone/iPad, o push só funciona depois de adicionar o app à Tela de Início.',
   pushIosInstallHelp:
@@ -96,10 +96,10 @@ export const MY_ACCOUNT_PAGE_COPY = {
   preferencesSuccess: 'Preferências atualizadas',
   preferencesError: 'Erro ao salvar preferências',
   preferencesLoadError: 'Erro ao carregar preferências',
-  pushUnsupported: 'Este navegador não suporta push web.',
+  pushUnsupported: 'Notificações push indisponíveis neste dispositivo.',
   pushIosInstallRequired:
     'No iPhone, abra o app pela Tela de Início para ativar notificações. No Safari: Compartilhar → Adicionar à Tela de Início.',
-  pushDenied: 'Permissão de notificação negada no navegador.',
+  pushDenied: 'Permissão de notificação negada neste dispositivo.',
   pushEnabledSuccess: 'Push ativado neste dispositivo',
   pushDisabledSuccess: 'Push desativado neste dispositivo',
   pushError: 'Não foi possível atualizar o push neste dispositivo',

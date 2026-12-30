@@ -24,6 +24,16 @@ describe('CORS', () => {
     );
   });
 
+  it.each(['https://localhost', 'capacitor://localhost'])(
+    'allows the native origin %s [CA-02]',
+    async (origin) => {
+      const res = await fetch(`${t.url}/health`, {
+        headers: { Origin: origin },
+      });
+      expect(res.headers.get('access-control-allow-origin')).toBe(origin);
+    },
+  );
+
   it('exposes the correlation id to the browser [CA-15]', async () => {
     const res = await fetch(`${t.url}/health`, {
       headers: { Origin: 'https://app.test' },

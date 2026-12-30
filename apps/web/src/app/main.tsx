@@ -10,7 +10,7 @@ import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 
-import { platform } from '../platform';
+import { platform, startPlatform } from '../platform';
 import theme from '../shared/ui/theme';
 import { AuthProvider } from '../shared/session/AuthContext';
 import AppRouter from './AppRouter';
@@ -29,7 +29,7 @@ if (!platform.isNative) {
 
 async function bootstrap() {
   // A sessão é lida de forma síncrona já na primeira renderização.
-  await platform.storage.load();
+  await startPlatform();
 
   const container = document.getElementById('root');
   if (!container) throw new Error('Elemento #root não encontrado');

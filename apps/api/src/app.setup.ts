@@ -12,6 +12,9 @@ import { setupOpenApi } from './shared/openapi/openapi.js';
 import { recordHttp } from './shared/telemetry/metrics.js';
 import { createHttpTracing } from './shared/telemetry/http-tracing.js';
 
+// Origens do app Capacitor (ADR-0035). A sessão vai no cabeçalho, sem cookies.
+const NATIVE_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+
 /** Configuração HTTP comum à execução e aos testes. */
 export function setupApp(
   app: INestApplication,
@@ -24,7 +27,7 @@ export function setupApp(
   const { corsOrigins } = app.get<AppConfig>(APP_CONFIG);
   app.enableCors({
     // Requisições sem `Origin` passam; origem desconhecida fica sem liberação.
-    origin: corsOrigins,
+    origin: [...new Set([...corsOrigins, ...NATIVE_ORIGINS])],
     exposedHeaders: [REQUEST_ID_HEADER, REPLAYED_HEADER],
   });
   setupOpenApi(app);

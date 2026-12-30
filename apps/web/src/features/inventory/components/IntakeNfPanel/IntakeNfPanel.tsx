@@ -135,18 +135,26 @@ export default function IntakeNfPanel({
         const video = await waitForVideoElement(videoRef);
         if (cancelled || session !== sessionRef.current) return;
 
-        const controls = await platform.camera.scanQr(video, (text) => {
-          if (
-            cancelled ||
-            session !== sessionRef.current ||
-            handledRef.current
-          ) {
-            return;
-          }
-          // A plataforma já liberou a câmera antes de entregar o código.
-          controlsRef.current = null;
-          void handleDecoded(text);
-        });
+        const controls = await platform.camera.scanQr(
+          video,
+          (text) => {
+            if (
+              cancelled ||
+              session !== sessionRef.current ||
+              handledRef.current
+            ) {
+              return;
+            }
+            // A plataforma já liberou a câmera antes de entregar o código.
+            controlsRef.current = null;
+            void handleDecoded(text);
+          },
+          () => {
+            if (!cancelled && session === sessionRef.current) {
+              setPhase('error');
+            }
+          },
+        );
 
         if (cancelled || session !== sessionRef.current) {
           try {

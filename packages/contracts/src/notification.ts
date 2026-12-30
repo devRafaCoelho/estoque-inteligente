@@ -46,6 +46,12 @@ export type PushUnsubscribeRequest = z.infer<
   typeof PushUnsubscribeRequestSchema
 >;
 
+/** Token de registro do FCM de um aparelho. */
+export const PushDeviceRequestSchema = z.object({
+  token: z.string().regex(/^[\w:.-]{1,4096}$/, 'Token de aparelho inválido'),
+});
+export type PushDeviceRequest = z.infer<typeof PushDeviceRequestSchema>;
+
 // Saídas
 
 export const NotificationSchema = z.object({
@@ -94,6 +100,8 @@ export type NotificationReadAllResponse = z.infer<
 export const PushConfigResponseSchema = z.object({
   supported: z.boolean(),
   vapidPublicKey: z.string(),
+  /** Opcional para aceitar uma API anterior ao FCM. */
+  fcmSupported: z.boolean().optional(),
   pushEnabled: z.boolean(),
   subscriptions: z.number(),
 });

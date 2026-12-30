@@ -94,10 +94,13 @@ describe('push delivery', () => {
       w.recipients,
       w.subscriptions,
       w.gateway,
+      w.devices,
+      w.fcm,
     );
     expect(await push.subscribe('u1', sub(), null)).toEqual({
       supported: true,
       vapidPublicKey: 'public-key',
+      fcmSupported: true,
       pushEnabled: true,
       subscriptions: 1,
     });
@@ -105,10 +108,58 @@ describe('push delivery', () => {
     expect(await push.unsubscribe('u1', sub().endpoint)).toEqual({
       supported: false,
       vapidPublicKey: '',
+      fcmSupported: true,
       pushEnabled: false,
       subscriptions: 0,
     });
     expect(w.recipients.all.get('u1')?.preferences.pushEnabled).toBe(false);
+  });
+});
+
+describe('native push', () => {
+  it('sends alerts to devices and drops expired ones [CA-02]', async () => {
+    for (const token of ['ok', 'gone', 'down'])
+      await w.devices.save('u1', token);
+    w.fcm.results.set('gone', { status: 'expired' });
+    w.fcm.results.set('down', { status: 'failed', code: 503 });
+    await w.alerts.execute('u1');
+    expect(w.fcm.sent).toHaveLength(1);
+    expect(w.fcm.sent[0]?.message).toMatchObject({
+      title: 'Arroz acabou',
+      data: { id: 'n1', productId: 'p1', url: '/notificacoes' },
+    });
+    expect(await w.devices.list('u1')).toEqual(['ok', 'down']);
+    expect(w.logs).toContain('pushFailed');
+  });
+
+  it('respects quiet hours [CA-02]', async () => {
+    await w.devices.save('u1', 'd1');
+    w.clock.at = new Date('2026-06-16T04:00:00Z');
+    await w.alerts.execute('u1');
+    expect(w.fcm.sent).toEqual([]);
+  });
+
+  it('counts devices together with browsers [CA-01]', async () => {
+    const push = new ManagePushSubscriptions(
+      w.uow,
+      w.recipients,
+      w.subscriptions,
+      w.gateway,
+      w.devices,
+      w.fcm,
+    );
+    await push.subscribe('u1', sub(), null);
+    expect(await push.registerDevice('u1', 'd1')).toMatchObject({
+      subscriptions: 2,
+    });
+    expect(await push.unsubscribe('u1', sub().endpoint)).toMatchObject({
+      pushEnabled: true,
+      subscriptions: 1,
+    });
+    expect(await push.removeDevice('u1', 'd1')).toMatchObject({
+      pushEnabled: false,
+      subscriptions: 0,
+    });
   });
 });
 

@@ -32,6 +32,8 @@ import { NotificationsController } from './adapters/in/http/notifications.contro
 import { NotificationsFacade } from './adapters/in/notifications.facade.js';
 import { AccountRecipients } from './adapters/out/account-recipients.js';
 import { EmailChannel } from './adapters/out/channels/email-channel.js';
+import { FcmChannel } from './adapters/out/channels/fcm-channel.js';
+import { HttpFcmGateway } from './adapters/out/channels/fcm-gateway.js';
 import { InAppChannel } from './adapters/out/channels/in-app-channel.js';
 import { VapidPushGateway } from './adapters/out/channels/vapid-push-gateway.js';
 import { WebPushChannel } from './adapters/out/channels/web-push-channel.js';
@@ -60,6 +62,12 @@ import {
   NOTIFICATIONS_LOGGER,
   type NotificationsLogger,
 } from './application/ports/notifications-logger.js';
+import {
+  FCM_GATEWAY,
+  PUSH_DEVICE_REPOSITORY,
+  type FcmGateway,
+  type PushDeviceRepository,
+} from './application/ports/push-devices.js';
 import {
   PUSH_GATEWAY,
   type PushGateway,
@@ -99,6 +107,8 @@ const subscriptions = dep<PushSubscriptionRepository>(
   PUSH_SUBSCRIPTION_REPOSITORY,
 );
 const gateway = dep<PushGateway>(PUSH_GATEWAY);
+const devices = dep<PushDeviceRepository>(PUSH_DEVICE_REPOSITORY);
+const fcm = dep<FcmGateway>(FCM_GATEWAY);
 const recipients = dep<Recipients>(RECIPIENTS);
 const dispatcher = dep<Dispatcher>(Dispatcher);
 const alerts = dep<EvaluateAlerts>(EvaluateAlerts);
@@ -138,18 +148,35 @@ const alerts = dep<EvaluateAlerts>(EvaluateAlerts);
       ({ vapid }, l) => new VapidPushGateway(vapid, l),
     ),
     provide(
+      FCM_GATEWAY,
+      [config, events],
+      ({ fcmServiceAccount }, l) => new HttpFcmGateway(fcmServiceAccount, l),
+    ),
+    provide(
       NOTIFICATION_CHANNELS,
       [
         notifications,
         subscriptions,
         gateway,
+        devices,
+        fcm,
         logger,
         dep<EmailSender>(EMAIL_SENDER),
         config,
       ],
-      (repo, subs, push, log, email, { appUrl }): NotificationChannel[] => [
+      (
+        repo,
+        subs,
+        push,
+        phones,
+        native,
+        log,
+        email,
+        { appUrl },
+      ): NotificationChannel[] => [
         new InAppChannel(repo),
         new WebPushChannel(subs, push, log),
+        new FcmChannel(phones, native, log),
         new EmailChannel(email, appUrl),
       ],
     ),
@@ -174,7 +201,15 @@ const alerts = dep<EvaluateAlerts>(EvaluateAlerts);
     construct(CountUnread, alerts, notifications),
     construct(MarkNotificationRead, notifications, clock),
     construct(MarkAllNotificationsRead, notifications, clock),
-    construct(ManagePushSubscriptions, uow, recipients, subscriptions, gateway),
+    construct(
+      ManagePushSubscriptions,
+      uow,
+      recipients,
+      subscriptions,
+      gateway,
+      devices,
+      fcm,
+    ),
     construct(SendDigest, recipients, notifications, dispatcher, clock),
     construct(
       RunNotificationJobs,

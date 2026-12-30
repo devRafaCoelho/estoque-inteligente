@@ -37,6 +37,8 @@ export interface AppConfig {
   };
   /** Chaves vazias desligam o Web Push. */
   vapid: { subject: string; publicKey: string; privateKey: string };
+  /** JSON da conta de serviço do Firebase; vazio desliga o push nativo. */
+  fcmServiceAccount: string;
 }
 
 /** Token de injeção da configuração validada. */
@@ -152,6 +154,7 @@ const EnvSchema = z.object({
     .string()
     .default('')
     .transform((value) => value || 'mailto:noreply@estoque-inteligente.local'),
+  FCM_SERVICE_ACCOUNT: z.string().default(''),
   INTERNAL_JOBS_SECRET: z
     .union([z.literal(''), z.string().min(32)])
     .default(''),
@@ -233,6 +236,7 @@ export function parseConfig(
       publicKey: env.VAPID_PUBLIC_KEY,
       privateKey: env.VAPID_PRIVATE_KEY,
     },
+    fcmServiceAccount: env.FCM_SERVICE_ACCOUNT,
   });
 }
 

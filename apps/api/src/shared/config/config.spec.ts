@@ -51,6 +51,7 @@ describe('parseConfig', () => {
         publicKey: '',
         privateKey: '',
       },
+      fcmServiceAccount: '',
     });
   });
 

@@ -1,4 +1,5 @@
 import { EmailChannel } from '../src/modules/notifications/adapters/out/channels/email-channel.js';
+import { FcmChannel } from '../src/modules/notifications/adapters/out/channels/fcm-channel.js';
 import { InAppChannel } from '../src/modules/notifications/adapters/out/channels/in-app-channel.js';
 import { WebPushChannel } from '../src/modules/notifications/adapters/out/channels/web-push-channel.js';
 import { Dispatcher } from '../src/modules/notifications/application/dispatcher.js';
@@ -8,6 +9,10 @@ import type {
   NotificationRepository,
 } from '../src/modules/notifications/application/ports/notification-repository.js';
 import type { NotificationsLogger } from '../src/modules/notifications/application/ports/notifications-logger.js';
+import type {
+  FcmGateway,
+  PushDeviceRepository,
+} from '../src/modules/notifications/application/ports/push-devices.js';
 import type {
   PushGateway,
   PushMessage,
@@ -124,6 +129,36 @@ export class FakePushGateway implements PushGateway {
   }
 }
 
+export class InMemoryPushDevices implements PushDeviceRepository {
+  rows = new Map<string, string>();
+  async list(userId: string) {
+    return [...this.rows].filter(([, u]) => u === userId).map(([t]) => t);
+  }
+  async count(userId: string) {
+    return (await this.list(userId)).length;
+  }
+  async save(userId: string, token: string) {
+    this.rows.set(token, userId);
+  }
+  async remove(userId: string, token: string) {
+    if (this.rows.get(token) === userId) this.rows.delete(token);
+  }
+  async deleteAll(userId: string) {
+    for (const token of await this.list(userId)) this.rows.delete(token);
+  }
+}
+
+export class FakeFcmGateway implements FcmGateway {
+  available = true;
+  sent: { token: string; message: PushMessage }[] = [];
+  results = new Map<string, PushResult>();
+  async send(token: string, message: PushMessage): Promise<PushResult> {
+    const result = this.results.get(token) ?? { status: 'delivered' };
+    if (result.status === 'delivered') this.sent.push({ token, message });
+    return result;
+  }
+}
+
 export class InMemoryRecipients implements Recipients {
   readonly all = new Map<string, Recipient>();
   add(userId: string, over: Partial<NotificationPreferences> = {}) {
@@ -230,6 +265,8 @@ export function notificationsWorld() {
   const notifications = new InMemoryNotificationRepository();
   const subscriptions = new InMemoryPushSubscriptions();
   const gateway = new FakePushGateway();
+  const devices = new InMemoryPushDevices();
+  const fcm = new FakeFcmGateway();
   const recipients = new InMemoryRecipients();
   const stock = new InMemoryStockSource();
   const email = new InMemoryEmailSender();
@@ -237,6 +274,7 @@ export function notificationsWorld() {
     [
       new InAppChannel(notifications),
       new WebPushChannel(subscriptions, gateway, logger),
+      new FcmChannel(devices, fcm, logger),
       new EmailChannel(email, 'https://app.example.com'),
     ],
     uow,
@@ -262,6 +300,8 @@ export function notificationsWorld() {
     notifications,
     subscriptions,
     gateway,
+    devices,
+    fcm,
     recipients,
     stock,
     email,

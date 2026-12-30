@@ -29,6 +29,8 @@ export interface VoiceSession {
 }
 
 export interface VoiceService {
+  /** Cada toque captura uma única frase. */
+  singleUtterance?: boolean;
   isSupported(): boolean;
   create(options: VoiceOptions, handlers: VoiceHandlers): VoiceSession | null;
 }
