@@ -29,9 +29,3 @@ export interface ProductListCleanup {
   removeProduct(productId: string): Promise<void>;
 }
 export const PRODUCT_LIST_CLEANUP = Symbol('PRODUCT_LIST_CLEANUP');
-
-/** Reavalia os alertas de estoque. Pertence a `notifications`. */
-export interface StockAlerts {
-  evaluate(userId: string): Promise<void>;
-}
-export const STOCK_ALERTS = Symbol('STOCK_ALERTS');

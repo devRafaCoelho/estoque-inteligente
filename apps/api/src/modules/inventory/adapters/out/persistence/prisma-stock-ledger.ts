@@ -215,6 +215,20 @@ export class PrismaStockLedger implements StockLedger {
     return result;
   }
 
+  async lastOutAt(scope: InventoryScope): Promise<Date | null> {
+    // Inclui produtos excluídos: a baixa aconteceu mesmo assim.
+    const [row] = await this.db.client.$queryRaw<{ at: Date | null }[]>`
+      SELECT MAX(m.at) AS at
+      FROM products p
+      CROSS JOIN LATERAL (
+        SELECT s.created_at AS at FROM stock_movements s
+        WHERE s.product_id = p.id AND s.type = 'out'
+        ORDER BY s.created_at DESC LIMIT 1
+      ) m
+      WHERE ${scopeSql(scope, 'p')}`;
+    return row?.at ?? null;
+  }
+
   async consumptionSignals(
     scope: InventoryScope,
     productIds?: readonly string[],

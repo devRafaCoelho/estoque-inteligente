@@ -15,6 +15,8 @@ import { TransactionRunner } from '../../shared/database/transaction-runner.js';
 import { isUuid } from '../../shared/database/uuid.js';
 import type { HouseholdScope } from '../../shared/household-scope/household-scope.js';
 import type { EventLogger } from '../../shared/logging/logger.js';
+import type { CatalogChangedEvent } from '../../shared/outbox/events.js';
+import { Outbox } from '../../shared/outbox/outbox.js';
 import {
   decodeCursor,
   DEFAULT_PAGE_SIZE,
@@ -23,10 +25,8 @@ import {
 import {
   PRODUCT_LIST_CLEANUP,
   PRODUCT_STOCK,
-  STOCK_ALERTS,
   type ProductListCleanup,
   type ProductStock,
-  type StockAlerts,
 } from './catalog.collaborators.js';
 import {
   CatalogError,
@@ -66,7 +66,7 @@ export class ProductService {
     >,
     @Inject(PRODUCT_STOCK) private readonly stock: ProductStock,
     @Inject(PRODUCT_LIST_CLEANUP) private readonly lists: ProductListCleanup,
-    @Inject(STOCK_ALERTS) private readonly alerts: StockAlerts,
+    @Inject(Outbox) private readonly outbox: Pick<Outbox, 'add'>,
     @Inject(TransactionRunner)
     private readonly tx: Pick<TransactionRunner, 'run'>,
     @Inject(PinoLogger) private readonly logger: EventLogger,
@@ -174,7 +174,7 @@ export class ProductService {
         errors.map((e) => ({ field: `products.${e.index}`, message: e.error })),
       );
     }
-    this.refreshAlerts(scope);
+    await this.announceBatch(scope);
     return {
       created,
       errors,
@@ -210,6 +210,7 @@ export class ProductService {
         throw productNotFound();
       }
       await this.lists.removeProduct(current.id);
+      await this.publishChange(scope, 'product_removed');
       return current.id;
     });
 
@@ -217,7 +218,6 @@ export class ProductService {
       { event: 'catalog.product_deleted', productId, userId: scope.userId },
       'catalog.product_deleted',
     );
-    this.refreshAlerts(scope);
     return { deleted: true, productId };
   }
 
@@ -261,19 +261,32 @@ export class ProductService {
     );
   }
 
-  /** Dispensa esperar: roda depois do commit e não afeta a resposta. */
-  private refreshAlerts({ userId }: HouseholdScope): void {
-    Promise.resolve()
-      .then(() => this.alerts.evaluate(userId))
-      .catch((error: unknown) => {
-        this.logger.warn(
-          {
-            event: 'catalog.alerts_failed',
-            userId,
-            reason: error instanceof Error ? error.name : 'unknown',
-          },
-          'catalog.alerts_failed',
-        );
-      });
+  private async publishChange(
+    { userId, householdId }: HouseholdScope,
+    reason: CatalogChangedEvent['reason'],
+  ): Promise<void> {
+    await this.outbox.add({
+      type: 'CatalogChanged',
+      userId,
+      householdId,
+      occurredAt: new Date().toISOString(),
+      reason,
+    });
+  }
+
+  /** Os produtos já foram gravados; falhar aqui não desfaz o lote. */
+  private async announceBatch(scope: HouseholdScope): Promise<void> {
+    try {
+      await this.tx.run(() => this.publishChange(scope, 'batch_created'));
+    } catch (error) {
+      this.logger.warn(
+        {
+          event: 'catalog.event_failed',
+          userId: scope.userId,
+          reason: error instanceof Error ? error.name : 'unknown',
+        },
+        'catalog.event_failed',
+      );
+    }
   }
 }

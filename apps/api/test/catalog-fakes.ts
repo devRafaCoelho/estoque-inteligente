@@ -122,9 +122,10 @@ export function catalogFakes() {
     },
     { removeProduct: async (id) => void cleaned.push(id) },
     {
-      evaluate: async (userId) => {
+      add: async ({ userId }) => {
+        if (failures.alerts) throw new Error('outbox down');
         alerted.push(userId);
-        if (failures.alerts) throw new Error('alerts down');
+        return 'event';
       },
     },
     tx,

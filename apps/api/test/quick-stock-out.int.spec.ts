@@ -1,9 +1,6 @@
 import { ProductResponseSchema } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  STOCK_ALERTS,
-  type StockAlerts,
-} from '../src/modules/catalog/catalog.collaborators.js';
+import { EvaluateAlerts } from '../src/modules/notifications/application/use-cases/evaluate-alerts.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
 
@@ -85,7 +82,7 @@ describe('quick stock-out routes', () => {
   it('keeps the response when alerts fail [CA-12]', async () => {
     const me = await person(4);
     const spy = vi
-      .spyOn(app.get<StockAlerts>(STOCK_ALERTS), 'evaluate')
+      .spyOn(app.get(EvaluateAlerts), 'execute')
       .mockRejectedValue(new Error('down'));
     try {
       expect((await product(me.markOut())).quantity).toBe(0);

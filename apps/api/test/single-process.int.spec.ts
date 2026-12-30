@@ -11,7 +11,7 @@ import {
 } from './single-process.js';
 
 @Public()
-@Controller('api/notifications')
+@Controller('api/chat')
 class MigratedController {
   @Get('migrated/:id')
   read(@Param('id') id: string) {
@@ -37,7 +37,7 @@ async function snapshot(base: string, path: string, init?: RequestInit) {
   };
 }
 
-const JSON_ROUTE = '/api/notifications/push/unsubscribe';
+const JSON_ROUTE = '/api/chat/messages';
 
 const postJson = (
   body: string,
@@ -96,7 +96,7 @@ describe('single process', () => {
     expect(await res.json()).toEqual({ status: 'ok' });
   });
 
-  it.each(['/api/notifications', '/api-docs/'])(
+  it.each(['/api/chat/session', '/api-docs/'])(
     'serves %s from legacy [CA-02]',
     async (path) => {
       await expectParity(path, () => ({ headers: auth }));
@@ -106,8 +106,8 @@ describe('single process', () => {
   );
 
   it('splits routes under the same prefix [CA-03]', async () => {
-    const migrated = await fetch(`${s.url}/api/notifications/migrated/7`);
-    const legacy = await expectParity('/api/notifications/abc/read', () => ({
+    const migrated = await fetch(`${s.url}/api/chat/migrated/7`);
+    const legacy = await expectParity('/api/chat/abc', () => ({
       method: 'POST',
       headers: auth,
     }));
@@ -119,14 +119,17 @@ describe('single process', () => {
 
   it('keeps valid JSON handling [CA-04]', async () => {
     const res = await expectParity(JSON_ROUTE, () =>
-      postJson(JSON.stringify({ endpoint: 'invalid' }), auth),
+      postJson(JSON.stringify({ message: '' }), auth),
     );
     expect(res.status).toBe(422);
 
-    const ok = await expectParity(JSON_ROUTE, () =>
-      postJson(JSON.stringify({ endpoint: 'https://push.test/1' }), auth),
+    // Cada mensagem cria um registro próprio, então só o status é comparável.
+    const ok = await fetch(
+      s.url + JSON_ROUTE,
+      postJson(JSON.stringify({ message: 'oi' }), auth),
     );
     expect(ok.status).toBe(200);
+    expect(lastUpstream()).toBe('legacy');
   });
 
   it.each([

@@ -52,9 +52,9 @@ import { UserRepository } from './user.repository.js';
   exports: [AccountDirectoryService, AccountDeletionHooks],
 })
 export class AccountModule implements OnModuleInit {
-  /** `compat` fornece as implementações das interfaces de outros contextos. */
-  static withCompat(compat: Type): DynamicModule {
-    return { module: AccountModule, imports: [compat] };
+  /** `deps` fornece as implementações das interfaces de outros contextos. */
+  static withDeps(deps: Type): DynamicModule {
+    return { module: AccountModule, imports: [deps] };
   }
 
   constructor(private readonly errors: DomainErrorRegistry) {}

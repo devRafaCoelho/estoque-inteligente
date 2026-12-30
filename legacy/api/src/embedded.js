@@ -6,7 +6,6 @@ const logger = require("./utils/logger");
 const EmailService = require("./services/EmailService");
 const ChatQueriesBridge = require("./services/ChatQueriesBridge");
 const IntakeDraftsBridge = require("./services/IntakeDraftsBridge");
-const StockMonitorService = require("./services/StockMonitorService");
 
 // O log de requisição passa a ser o do processo único.
 logger.http = () => logger;
@@ -28,11 +27,6 @@ async function close() {
   await db.pool.end();
 }
 
-// Efeito pós-commit chamado pelo módulo `catalog` (ADR-0022).
-async function evaluateStockAlerts(userId) {
-  await StockMonitorService.evaluateUser(userId);
-}
-
 // O assistente cria rascunhos de entrada pelo módulo `inventory` (ADR-0025).
 function useIntakeDrafts(drafts) {
   IntakeDraftsBridge.use(drafts);
@@ -51,7 +45,6 @@ module.exports = {
   app,
   warmUp,
   close,
-  evaluateStockAlerts,
   useIntakeDrafts,
   useStockOutDrafts,
   useChatQueries,

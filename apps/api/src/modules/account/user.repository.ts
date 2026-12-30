@@ -122,6 +122,20 @@ export class UserRepository {
     });
   }
 
+  async listActiveIds(opts: { digestOnly?: boolean } = {}): Promise<string[]> {
+    const rows = await this.db.client.user.findMany({
+      where: {
+        status: 'active',
+        ...(opts.digestOnly && {
+          userPreferences: { is: { notifyEmailDigest: true } },
+        }),
+      },
+      select: { id: true },
+      orderBy: { id: 'asc' },
+    });
+    return rows.map((row) => row.id);
+  }
+
   findSummaries(ids: string[]): Promise<AccountSummary[]> {
     return this.db.client.user.findMany({
       where: { id: { in: ids }, ...NOT_DELETED },

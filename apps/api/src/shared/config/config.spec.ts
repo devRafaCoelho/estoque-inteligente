@@ -43,6 +43,11 @@ describe('parseConfig', () => {
         priorityStates: ['SP', 'MG', 'BA', 'RJ', 'PR'],
         mockCollector: false,
       },
+      vapid: {
+        subject: 'mailto:noreply@estoque-inteligente.local',
+        publicKey: '',
+        privateKey: '',
+      },
     });
   });
 

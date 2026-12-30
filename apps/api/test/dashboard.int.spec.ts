@@ -3,7 +3,7 @@ import {
   ProductListResponseSchema,
 } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { evaluateLegacyStockAlerts } from '../src/legacy-bridge/legacy-app.js';
+import { NotificationsFacade } from '../src/modules/notifications/adapters/in/notifications.facade.js';
 import { DASHBOARD_ALERTS_REFRESH } from '../src/modules/dashboard/dashboard.collaborators.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
@@ -24,7 +24,7 @@ describe('dashboard route', () => {
         {
           evaluate: async (userId: string) => {
             if (broken) throw new TypeError('monitor down');
-            await evaluateLegacyStockAlerts(userId);
+            await app.get(NotificationsFacade).evaluate(userId);
           },
         },
       ],

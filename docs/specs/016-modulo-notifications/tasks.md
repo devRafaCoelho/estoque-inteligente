@@ -28,7 +28,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-178-notifications-foundation` | EI-178, EI-179, EI-180 | [#87](https://github.com/devRafaCoelho/estoque-inteligente/pull/87) |
-| `feat/ei-181-notifications-routes` | EI-181, EI-182, EI-183 | *(execução)* |
+| `feat/ei-181-notifications-routes` | EI-181, EI-182, EI-183 | [#88](https://github.com/devRafaCoelho/estoque-inteligente/pull/88) |
 | `feat/ei-184-notification-jobs` | EI-184, EI-185, EI-186 | *(execução)* |
 
 ---
@@ -93,7 +93,7 @@
 
 ## API
 
-- [ ] **EI-181. Persistir notificações e ligar os outros módulos**
+- [x] **EI-181. Persistir notificações e ligar os outros módulos**
   - **Atende:** CA-08, CA-12 (RNF-01, RNF-02)
   - **Camada:** api
   - **Depende de:** EI-180
@@ -106,12 +106,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/src/modules/notifications/adapters/out/persistence/notifications.int.spec.ts` (criar) + cenários:
     1. Dado duas avaliações paralelas então um alerta.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Repositórios Prisma com lock por pessoa e `INSERT` único; `AccountRecipients` e `InventoryStockSource`; novos métodos em `AccountDirectoryService` e `InventoryDirectory`.
+  - **Resultado:** pass — `notifications.int.spec.ts` (persistência): 7 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `pg_advisory_xact_lock` serializa as avaliações da mesma pessoa, e a reserva do digest compara a data anterior em milissegundos para aceitar registros do legado.
 
-- [ ] **EI-182. Disparar alertas pelo outbox**
+- [x] **EI-182. Disparar alertas pelo outbox**
   - **Atende:** CA-08, CA-09, CA-14 (RF-06, RF-08)
   - **Camada:** api
   - **Depende de:** EI-181
@@ -124,12 +124,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/notifications.int.spec.ts` (criar) + cenários:
     1. Dado uma baixa na casa então os membros recebem alerta.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Evento `CatalogChanged`, `AlertsConsumer`, `NotificationsFacade` e `NotificationsDataModule`; `legacy-bridge/compat/` removido.
+  - **Resultado:** pass — `test/notifications.int.spec.ts` e suíte `pnpm test:e2e`. Gate: `pnpm verify` passou.
+  - **Achados:** `ShoppingSyncConsumer` passou a aceitar só os dois eventos de estoque.
+  - **Aprendizado:** —
 
-- [ ] **EI-183. Migrar as rotas de notificações**
+- [x] **EI-183. Migrar as rotas de notificações**
   - **Atende:** CA-01, CA-02, CA-05, CA-09, CA-13, CA-14 (RF-01, RF-04, RF-08)
   - **Camada:** api
   - **Depende de:** EI-182
@@ -142,10 +142,10 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/notifications.int.spec.ts` (estender) + cenários:
     1. Dado notificação alheia então 404.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Sete rotas em `NotificationsController`; rotas legadas removidas.
+  - **Resultado:** pass — `test/notifications.int.spec.ts`: 9 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

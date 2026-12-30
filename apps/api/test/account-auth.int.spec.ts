@@ -77,7 +77,7 @@ describe('auth routes', () => {
     if (!row) throw new Error('missing user');
 
     const { token } = await app.ok(login(email), SessionResponseSchema);
-    const legacy = await app.call('GET', '/api/notifications', { token });
+    const legacy = await app.call('GET', '/api/chat/session', { token });
 
     expect(legacy.status).toBe(200);
     expect(app.upstreamOf(legacy)).toBe('legacy');

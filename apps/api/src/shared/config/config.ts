@@ -25,6 +25,8 @@ export interface AppConfig {
   };
   uploadMaxMb: number;
   nf: { priorityStates: string[]; mockCollector: boolean };
+  /** Chaves vazias desligam o Web Push. */
+  vapid: { subject: string; publicKey: string; privateKey: string };
 }
 
 /** Token de injeção da configuração validada. */
@@ -105,6 +107,12 @@ const EnvSchema = z.object({
   NF_MOCK_COLLECTOR: z
     .stringbool({ truthy: ['true'], falsy: ['false'] })
     .default(false),
+  VAPID_PUBLIC_KEY: z.string().default(''),
+  VAPID_PRIVATE_KEY: z.string().default(''),
+  VAPID_SUBJECT: z
+    .string()
+    .default('')
+    .transform((value) => value || 'mailto:noreply@estoque-inteligente.local'),
   LOG_LEVEL: z
     .enum(['error', 'warn', 'info', 'http', 'debug'])
     .default('info')
@@ -150,6 +158,11 @@ export function parseConfig(
     nf: {
       priorityStates: env.NF_PRIORITY_STATES,
       mockCollector: env.NF_MOCK_COLLECTOR,
+    },
+    vapid: {
+      subject: env.VAPID_SUBJECT,
+      publicKey: env.VAPID_PUBLIC_KEY,
+      privateKey: env.VAPID_PRIVATE_KEY,
     },
   });
 }

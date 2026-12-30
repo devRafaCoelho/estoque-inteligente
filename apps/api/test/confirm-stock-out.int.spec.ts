@@ -4,10 +4,7 @@ import {
   StockOutResponseSchema,
 } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  STOCK_ALERTS,
-  type StockAlerts,
-} from '../src/modules/catalog/catalog.collaborators.js';
+import { EvaluateAlerts } from '../src/modules/notifications/application/use-cases/evaluate-alerts.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
 
@@ -202,7 +199,7 @@ describe('stock-out confirmation route', () => {
     const other = await person();
     const id = await other.draft();
     const spy = vi
-      .spyOn(app.get<StockAlerts>(STOCK_ALERTS), 'evaluate')
+      .spyOn(app.get(EvaluateAlerts), 'execute')
       .mockRejectedValue(new Error('down'));
     try {
       await ok(other.confirm(id, [other.item(1)]));

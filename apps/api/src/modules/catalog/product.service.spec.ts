@@ -67,7 +67,7 @@ describe('ProductService', () => {
     expect(f.alerted).toEqual([]);
   });
 
-  it('ignores a failure while refreshing alerts [CA-15]', async () => {
+  it('ignores a failure while announcing a batch [CA-15]', async () => {
     f.failures.alerts = true;
 
     const result = await f.service.createBatch(f.scope, [productInput('Sal')]);
@@ -75,7 +75,7 @@ describe('ProductService', () => {
 
     expect(result.createdCount).toBe(1);
     expect(f.events).toContainEqual(
-      expect.objectContaining({ event: 'catalog.alerts_failed' }),
+      expect.objectContaining({ event: 'catalog.event_failed' }),
     );
   });
 

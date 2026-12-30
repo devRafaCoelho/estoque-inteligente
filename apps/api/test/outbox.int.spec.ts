@@ -1,9 +1,6 @@
 import { IntakeConfirmResponseSchema } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  STOCK_ALERTS,
-  type StockAlerts,
-} from '../src/modules/catalog/catalog.collaborators.js';
+import { EvaluateAlerts } from '../src/modules/notifications/application/use-cases/evaluate-alerts.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { OutboxWorker } from '../src/shared/outbox/outbox-worker.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
@@ -81,7 +78,7 @@ describe('outbox in the single process', () => {
     const me = await stockUser(app);
     const productId = await me.product('Arroz', 2);
     const spy = vi
-      .spyOn(app.get<StockAlerts>(STOCK_ALERTS), 'evaluate')
+      .spyOn(app.get(EvaluateAlerts), 'execute')
       .mockRejectedValueOnce(new Error('down'));
     await me.stockOut(productId, 2);
     await app.deliver();
