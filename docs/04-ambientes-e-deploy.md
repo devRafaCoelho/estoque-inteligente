@@ -86,8 +86,8 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | `INTERNAL_JOBS_SECRET` | API e Lambda | Opcional, mínimo de 32 caracteres. Protege `/internal/*`. No GitHub, é um secret opcional do workflow de jobs |
 | `INTERNAL_JOBS_GITHUB_REPOSITORY_ID` | API | Id do repositório cujo workflow de jobs é aceito por OIDC. Já definido no `Dockerfile` |
 | `API_URL` | GitHub (variable) | Opcional. URL da API chamada pelo workflow de jobs |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | API | Grafana Cloud |
-| `SENTRY_DSN` / `VITE_SENTRY_DSN` | API / web | Erros |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | API | Opcionais. Gateway OTLP/HTTP do Grafana Cloud e cabeçalho `Authorization=Basic%20<credencial>`. Sem o endpoint, a telemetria fica desligada |
+| `SENTRY_DSN` / `VITE_SENTRY_DSN` | API / web | Opcionais. Enviam erros inesperados ao Sentry |
 | `VITE_API_BASE_URL` | Web | URL da API, sem barra final. Vazia no desenvolvimento local (proxy do Vite). Na Vercel, definida só em Production |
 | `NF_PRIORITY_STATES`, `NF_MOCK_COLLECTOR` | API | Lidas por `inventory`. UFs habilitadas (padrão `SP,MG,BA,RJ,PR`); `NF_MOCK_COLLECTOR=true` devolve uma nota fictícia e é só para dev |
 

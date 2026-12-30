@@ -29,6 +29,12 @@ export interface AppConfig {
   nf: { priorityStates: string[]; mockCollector: boolean };
   /** Sem nenhum dos dois, os jobs internos ficam desligados. */
   internalJobs: { secret: string | null; githubRepositoryId: string | null };
+  /** Valores vazios desligam a exportação (ADR-0033). */
+  telemetry: {
+    otlpEndpoint: string | null;
+    otlpHeaders: Record<string, string>;
+    sentryDsn: string | null;
+  };
   /** Chaves vazias desligam o Web Push. */
   vapid: { subject: string; publicKey: string; privateKey: string };
 }
@@ -43,6 +49,34 @@ const isPostgresUrl = (value: string) => {
     ['postgres:', 'postgresql:'].includes(url.protocol) && url.hostname !== ''
   );
 };
+
+const isHttpUrl = (value: string) =>
+  URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol);
+
+const isSentryDsn = (value: string) => {
+  if (!isHttpUrl(value)) return false;
+  const url = new URL(value);
+  return /^[\w-]+$/.test(url.username) && /\/\d+$/.test(url.pathname);
+};
+
+/** Formato padrão do OpenTelemetry: `chave=valor,outra=valor`. */
+function parseHeaders(value: string): Record<string, string> | null {
+  const headers: Record<string, string> = {};
+  for (const pair of value.split(',')) {
+    if (!pair.trim()) continue;
+    const eq = pair.indexOf('=');
+    const name = pair.slice(0, eq).trim();
+    if (eq < 1 || !/^[\w-]+$/.test(name)) return null;
+    try {
+      const decoded = decodeURIComponent(pair.slice(eq + 1).trim());
+      new Headers({ [name]: decoded });
+      headers[name] = decoded;
+    } catch {
+      return null;
+    }
+  }
+  return headers;
+}
 
 const AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
 const AI_MODEL = 'gemini-flash-latest';
@@ -125,6 +159,19 @@ const EnvSchema = z.object({
     .string()
     .regex(/^[0-9]*$/)
     .default(''),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z
+    .string()
+    .refine((value) => value === '' || isHttpUrl(value))
+    .default('')
+    .transform((value) => value.replace(/\/+$/, '')),
+  OTEL_EXPORTER_OTLP_HEADERS: z
+    .string()
+    .refine((value) => parseHeaders(value) !== null)
+    .default(''),
+  SENTRY_DSN: z
+    .string()
+    .refine((value) => value === '' || isSentryDsn(value))
+    .default(''),
   LOG_LEVEL: z
     .enum(['error', 'warn', 'info', 'http', 'debug'])
     .default('info')
@@ -175,6 +222,11 @@ export function parseConfig(
     internalJobs: {
       secret: env.INTERNAL_JOBS_SECRET || null,
       githubRepositoryId: env.INTERNAL_JOBS_GITHUB_REPOSITORY_ID || null,
+    },
+    telemetry: {
+      otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT || null,
+      otlpHeaders: parseHeaders(env.OTEL_EXPORTER_OTLP_HEADERS) ?? {},
+      sentryDsn: env.SENTRY_DSN || null,
     },
     vapid: {
       subject: env.VAPID_SUBJECT,

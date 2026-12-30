@@ -5,10 +5,10 @@ export const REQUEST_ID_HEADER = 'X-Request-Id';
 const SAFE_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 
 /** Reaproveita o id recebido quando é seguro; senão gera um novo. */
-export function resolveRequestId(received: unknown): string {
+export function resolveRequestId(received: unknown, fallback?: string): string {
   return typeof received === 'string' && SAFE_ID.test(received)
     ? received
-    : randomUUID();
+    : (fallback ?? randomUUID());
 }
 
 const SHARED_LINK = /(\/shares\/+public\/+)[^/]+/i;

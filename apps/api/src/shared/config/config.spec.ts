@@ -45,6 +45,7 @@ describe('parseConfig', () => {
         mockCollector: false,
       },
       internalJobs: { secret: null, githubRepositoryId: null },
+      telemetry: { otlpEndpoint: null, otlpHeaders: {}, sentryDsn: null },
       vapid: {
         subject: 'mailto:noreply@estoque-inteligente.local',
         publicKey: '',

@@ -1,3 +1,4 @@
+import { traced } from '../../../../../shared/telemetry/tracing.js';
 import { NfCollectionError } from '../../../domain/errors.js';
 
 export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
@@ -53,6 +54,30 @@ export class PortalClient {
   async request(
     target: string,
     options: { form?: string; cookies?: CookieJar; referer?: string } = {},
+  ): Promise<PortalResponse> {
+    return traced(
+      'sefaz.request',
+      {
+        type: 'client',
+        // O domínio vem da configuração, não do endereço recebido.
+        attributes: {
+          'peer.service': 'sefaz',
+          'server.address': this.policy.domain,
+        },
+        failure: () => 'nf_fetch_failed',
+      },
+      async (span) => {
+        const res = await this.send(target, options);
+        span.set({ 'http.response.status_code': res.status });
+        if (res.status >= 500) span.fail(String(res.status));
+        return res;
+      },
+    );
+  }
+
+  private async send(
+    target: string,
+    options: { form?: string; cookies?: CookieJar; referer?: string },
   ): Promise<PortalResponse> {
     const cookies = options.cookies ?? new Map<string, string>();
     const controller = new AbortController();

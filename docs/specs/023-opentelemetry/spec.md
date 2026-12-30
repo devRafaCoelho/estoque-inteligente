@@ -1,6 +1,6 @@
 # 023 — Traces com OpenTelemetry e Sentry na API
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** shared, inventory, assistant
 **Etapa:** [8](../../05-roadmap.md#etapa-8--observabilidade-completa)
 **ADRs relacionados:** [ADR-0013](../../adr/0013-observabilidade.md), [ADR-0033](../../adr/0033-telemetria-explicita-e-opcional.md)

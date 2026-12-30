@@ -162,6 +162,7 @@ model OutboxEvent {
   processedAt     DateTime?        @map("processed_at") @db.Timestamptz(6)
   failedAt        DateTime?        @map("failed_at") @db.Timestamptz(6)
   lastError       String?          @map("last_error") @db.VarChar(200)
+  traceParent     String?          @map("trace_parent") @db.VarChar(55)
   processedEvents ProcessedEvent[]
   user            User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
