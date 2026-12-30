@@ -1,3 +1,1 @@
-export const PRODUCT_CARD_COPY = {
-  minLabel: "Mínimo:",
-};
+export * from "../../../shared/ui/common/ProductCard/productCardCopy";

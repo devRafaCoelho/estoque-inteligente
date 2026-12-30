@@ -1,6 +1,6 @@
 # 019 — Base TypeScript do web
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** web (plataforma)
 **Etapa:** [7](../../05-roadmap.md#etapa-7--web-em-typescript-com-contratos)
 **ADRs relacionados:** [ADR-0003](../../adr/0003-monorepo-com-contratos-compartilhados.md), [ADR-0006](../../adr/0006-web-react-vite-typescript-sem-next.md), [ADR-0013](../../adr/0013-observabilidade.md), [ADR-0031](../../adr/0031-organizacao-do-web-e-cliente-tipado.md)

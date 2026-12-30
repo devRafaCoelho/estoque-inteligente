@@ -1,6 +1,1 @@
-export const chipSx = (color) => ({
-  bgcolor: `${color}18`,
-  color,
-  fontWeight: 700,
-  borderRadius: 2,
-});
+export * from "../../../shared/ui/common/StockStatusChip/StockStatusChip.styled";

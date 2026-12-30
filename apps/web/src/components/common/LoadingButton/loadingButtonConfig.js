@@ -1,3 +1,1 @@
-export const LOADING_BUTTON_CONFIG = {
-  progressSize: 22,
-};
+export * from "../../../shared/ui/common/LoadingButton/loadingButtonConfig";

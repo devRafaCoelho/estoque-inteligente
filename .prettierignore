@@ -1,5 +1,10 @@
-# Código legado fica fora da formatação (spec 002)
-apps/web/
+# JavaScript do web fica fora da formatação até ser convertido (spec 019)
+apps/web/**/*.js
+apps/web/**/*.jsx
+apps/web/**/*.mjs
+apps/web/**/*.md
+apps/web/**/*.html
+apps/web/dev-dist/
 
 # Documentação e regras do agente
 docs/

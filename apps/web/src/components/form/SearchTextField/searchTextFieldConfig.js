@@ -1,3 +1,1 @@
-export const SEARCH_TEXT_FIELD_CONFIG = {
-  defaultSize: "medium",
-};
+export * from "../../../shared/ui/form/SearchTextField/searchTextFieldConfig";

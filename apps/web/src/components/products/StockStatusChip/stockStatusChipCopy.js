@@ -1,1 +1,1 @@
-export const STOCK_STATUS_CHIP_COPY = {};
+export * from "../../../shared/ui/common/StockStatusChip/stockStatusChipCopy";

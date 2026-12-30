@@ -1,1 +1,1 @@
-export const loadingButtonSx = {};
+export * from "../../../shared/ui/common/LoadingButton/LoadingButton.styled";

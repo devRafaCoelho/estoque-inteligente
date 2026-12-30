@@ -34,7 +34,7 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [016 — Módulo de notificações](./016-modulo-notifications/spec.md) | 6 | concluída |
 | [017 — Módulo do assistente](./017-modulo-assistant/spec.md) | 6 | concluída |
 | [018 — Desligar a API legada](./018-desligar-legado/spec.md) | 6 | concluída |
-| [019 — Base TypeScript do web](./019-web-typescript-base/spec.md) | 7 | aprovada |
+| [019 — Base TypeScript do web](./019-web-typescript-base/spec.md) | 7 | concluída |
 | [020 — Camada de plataforma do web](./020-web-platform-layer/spec.md) | 7 | aprovada |
 | [021 — Conversão das features do web](./021-web-conversao-das-features/spec.md) | 7 | aprovada |
 | [022 — Fim das exceções da migração](./022-fim-das-excecoes-da-migracao/spec.md) | 7 | aprovada |
