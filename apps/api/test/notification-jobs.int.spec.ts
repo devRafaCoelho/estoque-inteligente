@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SendDigest } from '../src/modules/notifications/application/use-cases/send-digest.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
 import { stockUser, type StockUser } from './stock-flows.js';
@@ -78,5 +79,26 @@ describe('notification jobs', () => {
           l.event === 'email.preview' && l.template === 'notification-digest',
       );
     expect(previews).toHaveLength(2);
+  });
+
+  it('sends one digest per recipient for the queue [CA-02]', async () => {
+    const who = await subscriber();
+    await who.product('Arroz', 0);
+    await run(MONITOR);
+    const list = `${DIGEST}/recipients`;
+    const one = `${list}/${who.userId}`;
+    await app.fail(who.call('POST', list), 401);
+    await app.fail(who.call('POST', one), 401);
+    await app.fail(app.call('POST', `${list}/nope`, { token: SECRET }), 422);
+    expect((await run(list)).userIds).toContain(who.userId);
+
+    const spy = vi
+      .spyOn(app.get(SendDigest), 'execute')
+      .mockRejectedValueOnce(new Error('down'));
+    await app.fail(app.call('POST', one, { token: SECRET }), 500);
+    spy.mockRestore();
+
+    expect(await run(one)).toEqual({ sent: true, count: 1 });
+    expect(await run(one)).toMatchObject({ sent: false });
   });
 });

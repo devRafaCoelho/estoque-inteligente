@@ -25,7 +25,11 @@ concurrency:
 
 jobs:
   run:
-    if: github.repository == 'devRafaCoelho/estoque-inteligente' && github.ref == 'refs/heads/main'
+    # JOBS_SCHEDULER=aws passa o agendamento para a AWS (ADR-0034).
+    if: >-
+      github.repository == 'devRafaCoelho/estoque-inteligente' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'schedule' || vars.JOBS_SCHEDULER != 'aws')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

@@ -1,6 +1,6 @@
 # 026 — Agendamento com EventBridge e fila do digest
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** infra, notifications
 **Etapa:** [9](../../05-roadmap.md#etapa-9--aws-agendamento-filas-e-segredos)
 **ADRs relacionados:** [ADR-0012](../../adr/0012-aws-serverless-always-free.md), [ADR-0030](../../adr/0030-gatilhos-e-agendamento-dos-alertas.md), [ADR-0034](../../adr/0034-aws-agendamento-fila-e-segredos.md)

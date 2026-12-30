@@ -4,7 +4,7 @@ import {
 } from '../ports/notifications-logger.js';
 import type { Recipients } from '../ports/recipients.js';
 import type { EvaluateAlerts } from './evaluate-alerts.js';
-import type { SendDigest } from './send-digest.js';
+import type { DigestOutcome, SendDigest } from './send-digest.js';
 
 export interface MonitorReport {
   users: number;
@@ -55,5 +55,19 @@ export class RunNotificationJobs {
     }
     this.logger.jobFinished({ job: 'email-digest', ...report });
     return report;
+  }
+
+  digestRecipients(): Promise<string[]> {
+    return this.recipients.digestIds();
+  }
+
+  /** Digest de uma pessoa; a falha sobe para a fila tentar de novo. */
+  async digestFor(userId: string): Promise<DigestOutcome> {
+    try {
+      return await this.digest.execute(userId);
+    } catch (error) {
+      this.logger.deliveryFailed({ userId, reason: reasonOf(error) });
+      throw error;
+    }
   }
 }

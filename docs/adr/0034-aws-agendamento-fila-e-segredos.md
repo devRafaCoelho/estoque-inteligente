@@ -8,7 +8,7 @@
 O [ADR-0012](./0012-aws-serverless-always-free.md) escolheu AWS serverless com CDK. Os jobs rodam pelo GitHub Actions ([ADR-0030](./0030-gatilhos-e-agendamento-dos-alertas.md)). Ainda não há conta AWS configurada, e a API continua no Render.
 
 ## Decisão
-1. **Duas stacks numa região (`us-east-1`).** `EstoqueBudget` cria só o alarme de US$ 1 e é publicada primeiro; `EstoqueJobs` cria o restante. O e-mail do alarme vem de contexto no deploy.
+1. **Duas stacks numa região (`us-east-1`).** `EstoqueBudget` cria só o alarme de US$ 1 e é publicada primeiro; `EstoqueJobs` cria o restante. O e-mail do alarme é um parâmetro obrigatório do deploy.
 2. **Lista de permitidos.** Uma verificação no CDK recusa qualquer tipo de recurso fora da lista, Lambda em VPC, log sem retenção de 7 dias, fila sem DLQ e permissão com `*`.
 3. **Lambdas finas.** Elas só chamam `/internal/jobs/*`; as regras ficam na API. O código é empacotado com esbuild e usa o AWS SDK do runtime.
 4. **Fan-out do digest.** A Lambda agendada roda o monitor, pede os destinatários e envia uma mensagem por pessoa ao SQS. O worker pede o digest de uma pessoa. A reserva condicional do digest torna a repetição segura. A mensagem leva só o id e a data do agendamento e expira em 12 horas.

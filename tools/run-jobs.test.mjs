@@ -72,3 +72,14 @@ test('retries the outbox only on demand', async () => {
   assert.deepEqual(jobsFor({ JOB: '' }), JOBS);
   await assert.rejects(runJobs({ ...env, JOB: 'x' }, api.deps), /desconhecido/);
 });
+
+test('the schedule yields to AWS only when configured [CA-05]', () => {
+  const yml = fs.readFileSync(
+    new URL('../.github/workflows/jobs.yml', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    yml,
+    /github\.event_name != 'schedule' \|\| vars\.JOBS_SCHEDULER != 'aws'/,
+  );
+});
