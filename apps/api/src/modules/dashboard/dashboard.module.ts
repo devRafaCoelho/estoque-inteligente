@@ -8,7 +8,7 @@ import { DashboardController } from './dashboard.controller.js';
 })
 export class DashboardModule {
   /** `deps` exporta `DASHBOARD_ALERTS_REFRESH`. */
-  static withDeps(deps: Type): DynamicModule {
+  static withDeps(deps: Type | DynamicModule): DynamicModule {
     return { module: DashboardModule, imports: [deps] };
   }
 }

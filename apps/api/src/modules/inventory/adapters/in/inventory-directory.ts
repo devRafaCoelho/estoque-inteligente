@@ -47,6 +47,11 @@ export class InventoryDirectory {
     }));
   }
 
+  /** Última baixa de qualquer membro do escopo. */
+  lastOutAt(scope: HouseholdScope): Promise<Date | null> {
+    return this.estimates.lastOutAt(scope);
+  }
+
   async estimateOne(
     scope: HouseholdScope,
     productId: string,

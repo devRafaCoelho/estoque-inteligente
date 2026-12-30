@@ -6,7 +6,7 @@ import {
   ProductDetailResponseSchema,
   ProductListResponseSchema,
 } from '@estoque/contracts';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { PRODUCT_STOCK } from '../src/modules/catalog/catalog.collaborators.js';
 import { ProductStockAdapter } from '../src/modules/inventory/adapters/in/product-stock.adapter.js';
@@ -252,15 +252,12 @@ describe('product routes', () => {
       errorCount: 1,
       errors: [{ index: 1, name: 'arroz' }],
     });
-    await vi.waitFor(
-      async () =>
-        expect(
-          await prisma.notification.count({
-            where: { userId: me.id, productId: result.created[0]?.id },
-          }),
-        ).toBe(1),
-      { timeout: 5000 },
-    );
+    await app.deliver();
+    expect(
+      await prisma.notification.count({
+        where: { userId: me.id, productId: result.created[0]?.id },
+      }),
+    ).toBe(1);
     const problem = await app.fail(
       batch(me, [{ name: 'Arroz' }]),
       400,

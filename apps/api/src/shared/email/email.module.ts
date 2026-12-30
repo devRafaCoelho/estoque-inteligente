@@ -16,6 +16,6 @@ import { SafeEmail } from './safe-email.js';
     },
     SafeEmail,
   ],
-  exports: [SafeEmail],
+  exports: [SafeEmail, EMAIL_SENDER],
 })
 export class EmailModule {}

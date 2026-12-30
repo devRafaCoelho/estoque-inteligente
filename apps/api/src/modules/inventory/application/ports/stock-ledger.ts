@@ -70,6 +70,9 @@ export interface StockLedger {
     limit: number,
   ): Promise<Map<string, OutMovement[]>>;
 
+  /** Última saída feita por qualquer membro do escopo. */
+  lastOutAt(scope: InventoryScope): Promise<Date | null>;
+
   /** Sem `productIds`, devolve todos os produtos ativos do escopo. */
   consumptionSignals(
     scope: InventoryScope,

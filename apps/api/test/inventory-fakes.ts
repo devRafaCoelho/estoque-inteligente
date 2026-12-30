@@ -268,6 +268,14 @@ export class InMemoryStockLedger implements StockLedger {
     return result;
   }
 
+  async lastOutAt(scope: InventoryScope): Promise<Date | null> {
+    return (
+      this.state.movements.findLast(
+        (m) => m.type === 'out' && this.find(scope, m.productId),
+      )?.createdAt ?? null
+    );
+  }
+
   async consumptionSignals(
     scope: InventoryScope,
     productIds?: readonly string[],

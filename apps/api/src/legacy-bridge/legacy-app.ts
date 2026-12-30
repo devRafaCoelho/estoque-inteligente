@@ -18,13 +18,6 @@ export interface LegacyApp {
   useChatQueries?(queries: LegacyChatQueries): void;
 }
 
-let stockAlerts: ((userId: string) => Promise<void>) | undefined;
-
-/** Aciona o monitor de estoque do legado, se ele estiver carregado. */
-export async function evaluateLegacyStockAlerts(userId: string): Promise<void> {
-  await stockAlerts?.(userId);
-}
-
 /**
  * Carrega o legado, que lê e valida as próprias variáveis neste momento.
  * Chamar só depois de `loadConfig()`.
@@ -32,7 +25,6 @@ export async function evaluateLegacyStockAlerts(userId: string): Promise<void> {
 export async function loadLegacyApp(): Promise<LegacyApp> {
   const { default: legacy } =
     await import('@estoque/legacy-api/src/embedded.js');
-  stockAlerts = (userId) => legacy.evaluateStockAlerts(userId);
   let closing: Promise<void> | undefined;
   return {
     handle: legacy.app,
@@ -41,7 +33,6 @@ export async function loadLegacyApp(): Promise<LegacyApp> {
     useStockOutDrafts: (drafts) => legacy.useStockOutDrafts(drafts),
     useChatQueries: (queries) => legacy.useChatQueries(queries),
     close: () => {
-      stockAlerts = undefined;
       legacy.useIntakeDrafts(null);
       legacy.useStockOutDrafts(null);
       legacy.useChatQueries(null);

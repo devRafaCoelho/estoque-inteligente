@@ -9,15 +9,19 @@ import {
   EventConsumers,
   type EventConsumer,
 } from '../../shared/outbox/event-consumers.js';
-import type { IntegrationEvent } from '../../shared/outbox/events.js';
+import type { EventOf } from '../../shared/outbox/events.js';
 import { planRestock, purchasedItems, type SyncPlan } from './list-sync.js';
 import { ShoppingListRepository } from './shopping-list.repository.js';
 import { ShoppingProducts } from './shopping-products.js';
 import { SuggestionGenerator } from './suggestions/suggestion-rule.js';
 
+type StockEvent = 'IntakeConfirmed' | 'StockOutConfirmed';
+
 /** Mantém a lista em dia com entradas e baixas. */
 @Injectable()
-export class ShoppingSyncConsumer implements EventConsumer, OnModuleInit {
+export class ShoppingSyncConsumer
+  implements EventConsumer<StockEvent>, OnModuleInit
+{
   readonly name = 'shopping.sync-list';
   readonly types = ['IntakeConfirmed', 'StockOutConfirmed'] as const;
 
@@ -38,7 +42,7 @@ export class ShoppingSyncConsumer implements EventConsumer, OnModuleInit {
   }
 
   /** Roda na transação da entrega. */
-  async handle(event: IntegrationEvent): Promise<void> {
+  async handle(event: EventOf<StockEvent>): Promise<void> {
     const scope = await this.scopes.resolve(event.userId);
     if (event.householdId && event.householdId !== scope.householdId) return;
     const list = await this.lists.lockActive(scope);

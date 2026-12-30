@@ -56,9 +56,18 @@ export type StockOutConfirmedEvent = z.infer<
   typeof StockOutConfirmedEventSchema
 >;
 
+/** Lote de produtos criado ou produto excluído (ADR-0030). */
+export const CatalogChangedEventSchema = z.object({
+  type: z.literal('CatalogChanged'),
+  ...origin,
+  reason: z.enum(['batch_created', 'product_removed']),
+});
+export type CatalogChangedEvent = z.infer<typeof CatalogChangedEventSchema>;
+
 export const IntegrationEventSchema = z.discriminatedUnion('type', [
   IntakeConfirmedEventSchema,
   StockOutConfirmedEventSchema,
+  CatalogChangedEventSchema,
 ]);
 export type IntegrationEvent = z.infer<typeof IntegrationEventSchema>;
 export type IntegrationEventType = IntegrationEvent['type'];

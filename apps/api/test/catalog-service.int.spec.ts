@@ -15,6 +15,7 @@ import { ApplyStockChanges } from '../src/modules/inventory/application/use-case
 import { EstimateConsumption } from '../src/modules/inventory/application/use-cases/estimate-consumption.js';
 import { ListStockHistory } from '../src/modules/inventory/application/use-cases/list-stock-history.js';
 import { householdScope } from '../src/shared/household-scope/household-scope.js';
+import { Outbox } from '../src/shared/outbox/outbox.js';
 import { productInput } from './catalog-fakes.js';
 import { createTestDb, type TestDb } from './test-db.js';
 
@@ -40,7 +41,7 @@ describe('ProductService transactions', () => {
         ...stock,
       },
       lists ?? new ShoppingDataService(new ShoppingListRepository(db.tx)),
-      { evaluate: async () => {} },
+      new Outbox(db.tx),
       db.tx,
       { info: () => {}, warn: () => {} },
     );

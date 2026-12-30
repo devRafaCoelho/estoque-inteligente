@@ -45,6 +45,10 @@ export class EstimateConsumption {
     });
   }
 
+  lastOutAt(scope: InventoryScope): Promise<Date | null> {
+    return this.ledger.lastOutAt(scope);
+  }
+
   /** Recalcula e grava as médias dos produtos com histórico estável. */
   async refresh(
     scope: InventoryScope,

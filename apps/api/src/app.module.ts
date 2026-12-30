@@ -1,5 +1,6 @@
 import { Module, type DynamicModule } from '@nestjs/common';
-import { CompatModule } from './legacy-bridge/compat/compat.module.js';
+import { NotificationsDataModule } from './modules/notifications/notifications-data.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ShoppingModule } from './modules/shopping/shopping.module.js';
 import { ShoppingDataModule } from './modules/shopping/shopping-data.module.js';
 import { ShoppingDataService } from './modules/shopping/shopping-data.service.js';
@@ -32,15 +33,16 @@ export class AppModule {
     config: AppConfig,
     logger: AppLogger = createLogger(config),
   ): DynamicModule {
-    const account = AccountModule.withCompat(CompatModule);
+    const account = AccountModule.withDeps(NotificationsDataModule);
     const catalog = CatalogModule.withDeps({
-      imports: [InventoryLedgerModule, ShoppingDataModule, CompatModule],
+      imports: [InventoryLedgerModule, ShoppingDataModule],
     });
     const household = HouseholdModule.withDeps({
       imports: [account, catalog, ShoppingDataModule],
       attachers: [CatalogDirectoryService, ShoppingDataService],
     });
     const inventory = InventoryModule.withDeps(catalog);
+    const notifications = NotificationsModule.withDeps([account, catalog]);
     return {
       module: AppModule,
       imports: [
@@ -60,7 +62,8 @@ export class AppModule {
         catalog,
         inventory,
         FinanceModule,
-        DashboardModule.withDeps(CompatModule),
+        notifications,
+        DashboardModule.withDeps(notifications),
         ShoppingModule.withDeps([account, catalog, inventory]),
       ],
     };
