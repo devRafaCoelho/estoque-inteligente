@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** em execução
 
 ## Cobertura
 | CA | Tasks |
@@ -27,7 +27,7 @@
 
 ## Painel
 
-- [ ] **EI-173. Definir o contrato do painel**
+- [x] **EI-173. Definir o contrato do painel**
   - **Atende:** CA-07 (RF-05)
   - **Camada:** contracts
   - **Depende de:** —
@@ -40,12 +40,12 @@
   - **Validação:** unit
   - **Teste:** `packages/contracts/src/dashboard.spec.ts` (criar) + cenários:
     1. Dado um painel vazio então é aceito.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `DashboardStatsResponse` em `packages/contracts/src/dashboard.ts`.
+  - **Resultado:** pass — `pnpm --filter @estoque/contracts test`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-174. Consultar o resumo do painel**
+- [x] **EI-174. Consultar o resumo do painel**
   - **Atende:** CA-01, CA-02, CA-03, CA-04, CA-06 (RF-01 a RF-03)
   - **Camada:** api
   - **Depende de:** EI-173
@@ -58,12 +58,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/src/modules/dashboard/dashboard-stats.query.int.spec.ts` (criar) + cenários:
     1. Dado produtos variados então as contagens batem.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `DashboardStatsQuery` com três comandos SQL fixos.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts dashboard-stats.query` (5 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** CQRS: `DashboardStatsQuery` devolve o formato da tela sem passar por domínio. N+1: contagens com `COUNT(*) FILTER` e total de alertas com `COUNT(*) OVER ()`.
 
-- [ ] **EI-175. Migrar a rota do painel**
+- [x] **EI-175. Migrar a rota do painel**
   - **Atende:** CA-05, CA-07 (RF-04, RF-05)
   - **Camada:** api
   - **Depende de:** EI-174
@@ -76,10 +76,10 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/dashboard.int.spec.ts` (criar) + cenários:
     1. Dado reavaliação falha então 200.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `GET /api/dashboard/stats` no Nest, com `DashboardAlertsRefresh` ligado ao monitor legado; rota legada removida.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts test/dashboard` (3 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

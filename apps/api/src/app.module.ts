@@ -6,6 +6,7 @@ import { ShoppingDataService } from './modules/shopping/shopping-data.service.js
 import { AccountModule } from './modules/account/account.module.js';
 import { CatalogDirectoryService } from './modules/catalog/catalog-directory.service.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { FinanceModule } from './modules/finance/finance.module.js';
 import { HouseholdModule } from './modules/household/household.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
@@ -59,6 +60,7 @@ export class AppModule {
         catalog,
         inventory,
         FinanceModule,
+        DashboardModule.withDeps(CompatModule),
         ShoppingModule.withDeps([account, catalog, inventory]),
       ],
     };
