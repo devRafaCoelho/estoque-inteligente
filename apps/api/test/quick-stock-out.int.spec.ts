@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   STOCK_ALERTS,
   type StockAlerts,
-} from '../src/modules/inventory/application/ports/stock-alerts.js';
+} from '../src/modules/catalog/catalog.collaborators.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
 
@@ -72,6 +72,7 @@ describe('quick stock-out routes', () => {
     expect((await product(me.markOut())).quantity).toBe(0);
     const movements = await me.movements();
     expect(movements.map((m) => m.quantity.toNumber())).toEqual([4]);
+    await app.deliver();
     await vi.waitFor(
       async () =>
         expect(
@@ -88,9 +89,10 @@ describe('quick stock-out routes', () => {
       .mockRejectedValue(new Error('down'));
     try {
       expect((await product(me.markOut())).quantity).toBe(0);
+      await app.deliver();
       await vi.waitFor(() =>
         expect(app.logs()).toContainEqual(
-          expect.objectContaining({ event: 'inventory.alerts_failed' }),
+          expect.objectContaining({ event: 'outbox.delivery_failed' }),
         ),
       );
     } finally {

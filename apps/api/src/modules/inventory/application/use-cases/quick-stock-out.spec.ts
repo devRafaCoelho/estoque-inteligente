@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { stockOutFakes } from '../../../../../test/inventory-fakes.js';
 import {
   InsufficientStockError,
@@ -55,22 +55,22 @@ describe('quick stock-out', () => {
     expect(f.ledger.audits).toMatchObject([{ origin: 'quick_mark_out' }]);
   });
 
-  it('survives failing alerts [CA-12]', async () => {
+  it('publishes an event only when the balance changes [CA-02]', async () => {
     const f = stockOutFakes();
     const id = f.product('Leite', 4);
     await f.consume.execute(f.scope, id, { quantity: 1 });
-    await vi.waitFor(() =>
-      expect(f.alerts.evaluated).toEqual([f.scope.userId]),
-    );
-
-    f.alerts.broken = true;
-    expect((await f.markOut.execute(f.scope, id)).quantity).toBe(0);
-    await vi.waitFor(() =>
-      expect(f.logger.events.at(-1)).toEqual({
-        event: 'alertsFailed',
+    await f.markOut.execute(f.scope, id);
+    await f.markOut.execute(f.scope, id);
+    expect(f.events.stockOuts).toMatchObject([
+      {
+        stockOutId: null,
         userId: f.scope.userId,
-        reason: 'Error',
-      }),
-    );
+        items: [{ productId: id, name: 'Leite' }],
+      },
+      { stockOutId: null, items: [{ itemId: null }] },
+    ]);
+    expect(f.events.stockOuts.map((e) => e.items[0]?.quantity.value)).toEqual([
+      1, 3,
+    ]);
   });
 });

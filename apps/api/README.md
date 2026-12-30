@@ -72,17 +72,25 @@ Os eventos `inventory.intake_drafted`, `inventory.parse_fallback`, `inventory.re
 
 `inventory` atende `/api/stock-outs`. O saldo disponível e os avisos dos itens são sempre calculados no servidor.
 
-`POST /api/products/:id/consume` e `/mark-out` alteram o saldo direto e ficam até a Etapa 7 ([ADR-0026](../../docs/adr/0026-atalhos-de-baixa-durante-a-migracao.md)). A porta `StockAlerts` vem de `legacy-bridge/compat/` e é chamada depois do commit.
+`POST /api/products/:id/consume` e `/mark-out` alteram o saldo direto e ficam até a Etapa 7 ([ADR-0026](../../docs/adr/0026-atalhos-de-baixa-durante-a-migracao.md)). Quando o saldo muda, publicam `StockOutConfirmed` com `stockOutId` nulo.
 
-Eventos: `inventory.stock_out_drafted`, `inventory.quick_stock_out` e `inventory.alerts_failed`.
+Eventos: `inventory.stock_out_drafted` e `inventory.quick_stock_out`.
 
 ### Confirmação e idempotência
 
-`ConfirmIntake` e `ConfirmStockOut` alteram o estoque uma única vez por rascunho. `Confirmer` envolve os dois em transação e idempotência e reavalia alertas depois do commit. Respeite a ordem dos locks: chave, rascunho, nomes do catálogo e produtos por id. Os repositórios só gravam rascunhos (`WHERE status = 'draft'`).
+`ConfirmIntake` e `ConfirmStockOut` alteram o estoque uma única vez por rascunho. `Confirmer` envolve os dois em transação e idempotência. Respeite a ordem dos locks: chave, rascunho, nomes do catálogo e produtos por id. Os repositórios só gravam rascunhos (`WHERE status = 'draft'`).
 
-Com `Idempotency-Key`, repetir a mesma requisição em até 24 h devolve a resposta original com `Idempotent-Replayed: true`. O controller entrega ao caso de uso a função que monta a resposta, para que o JSON guardado seja o do contrato. O gasto da entrada é gravado por `CompatPurchaseRecorder` até a Etapa 5.
+Com `Idempotency-Key`, repetir a mesma requisição em até 24 h devolve a resposta original com `Idempotent-Replayed: true`. O controller entrega ao caso de uso a função que monta a resposta, para que o JSON guardado seja o do contrato.
 
 Eventos: `inventory.intake_confirmed`, `inventory.stock_out_confirmed`, `idempotency.replayed` e `idempotency.mismatch`.
+
+### Outbox
+
+Os casos de uso publicam eventos pela porta `EventPublisher`, na mesma transação. `OutboxWorker` entrega na subida e após cada commit; em `NODE_ENV=test` ele não inicia sozinho, e os testes chamam `app.deliver()`.
+
+Para reagir a um evento, implemente `EventConsumer` e registre-o em `EventConsumers` no `onModuleInit`. `handle` roda na transação que grava `processed_events`. O nome do consumidor é estável. Após 8 falhas o evento fica com `failed_at` preenchido; para reenfileirar, zere `attempts` e `failed_at` e reinicie a API.
+
+Eventos: `outbox.delivered`, `outbox.delivery_failed`, `outbox.dead` e `outbox.worker_failed`.
 
 ## Convivência com o legado
 

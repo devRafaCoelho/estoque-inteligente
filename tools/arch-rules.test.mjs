@@ -64,6 +64,10 @@ const INVALID = {
     ['finance/finance.service.ts', 'inventory/domain/intake.ts'],
     ['notifications/adapters/out/sender.ts', 'inventory/domain/intake.ts'],
   ].map(([from, to]) => [`${MODULES}/${from}`, `${MODULES}/${to}`]),
+  'inventory-no-consumers': [
+    ['inventory/inventory.module.ts', 'finance/finance.service.ts'],
+    ['inventory/inventory.module.ts', 'shopping/shopping.service.ts'],
+  ].map(([from, to]) => [`${MODULES}/${from}`, `${MODULES}/${to}`]),
   'legacy-bridge-only': [
     ['apps/api/src/main.ts', 'legacy/api/src/app.js'],
     [`${SHARED}/outbox.ts`, 'legacy/api/src/app.js'],

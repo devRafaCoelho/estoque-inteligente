@@ -47,13 +47,6 @@ export class PinoInventoryLogger implements InventoryLogger {
     );
   }
 
-  alertsFailed(fields: Event<'alertsFailed'>) {
-    this.logger.warn(
-      { event: 'inventory.alerts_failed', ...fields },
-      'inventory.alerts_failed',
-    );
-  }
-
   stockOutConfirmed(fields: Event<'stockOutConfirmed'>) {
     this.logger.info(
       { event: 'inventory.stock_out_confirmed', ...fields },

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { stockOutFakes } from '../../../../../test/inventory-fakes.js';
 import {
   EmptyConfirmationError,
@@ -16,7 +16,6 @@ const respond = ({ stockOut, products }: ConfirmedStockOut) => ({
   status: stockOut.status,
   balances: products.map((p) => p.quantity),
 });
-const settle = () => new Promise((r) => setTimeout(r, 5));
 
 async function setup(balance = 5) {
   const f = stockOutFakes();
@@ -86,9 +85,10 @@ describe('ConfirmStockOut', () => {
     ).rejects.toThrow(StockProductNotFoundError);
     expect(f.ledger.balanceOf(f.productId)).toBe(5);
     expect(f.stockOuts.rows.get(f.id)?.status).toBe('draft');
+    expect(f.events.stockOuts).toHaveLength(0);
   });
 
-  it('replays without refreshing alerts [CA-08]', async () => {
+  it('replays without publishing again [CA-08]', async () => {
     const f = await setup();
     const first = await f.confirm([f.item(2)], 'k');
     expect(await f.confirm([f.item(2)], 'k')).toEqual({
@@ -98,17 +98,8 @@ describe('ConfirmStockOut', () => {
     await expect(f.confirm([f.item(3)], 'k')).rejects.toThrow(
       IdempotencyKeyReusedError,
     );
-    await vi.waitFor(() => expect(f.alerts.evaluated).toHaveLength(1));
-    await settle();
-    expect(f.alerts.evaluated).toHaveLength(1);
-  });
-
-  it('survives failing alerts [CA-13]', async () => {
-    const f = await setup();
-    f.alerts.broken = true;
-    await f.confirm([f.item(2)]);
-    await vi.waitFor(() =>
-      expect(f.logger.events.at(-1)?.event).toBe('alertsFailed'),
-    );
+    expect(f.events.stockOuts).toMatchObject([
+      { stockOutId: f.id, userId: f.scope.userId },
+    ]);
   });
 });

@@ -5,10 +5,12 @@ import type {
   IdempotencyClaim,
   IdempotencyGuard,
 } from '../src/modules/inventory/application/ports/idempotency-guard.js';
-import type {
-  PurchaseRecorder,
-  PurchaseToRecord,
-} from '../src/modules/inventory/application/ports/purchase-recorder.js';
+import type { EventPublisher } from '../src/modules/inventory/application/ports/event-publisher.js';
+import {
+  purchaseOf,
+  type IntakeConfirmed,
+  type StockOutConfirmed,
+} from '../src/modules/inventory/domain/events.js';
 import {
   IdempotencyKeyReusedError,
   IntakeNotDraftError,
@@ -17,7 +19,6 @@ import {
 import { QuickStockOut } from '../src/modules/inventory/application/quick-stock-out.js';
 import { QuickConsume } from '../src/modules/inventory/application/use-cases/quick-consume.js';
 import { QuickMarkOut } from '../src/modules/inventory/application/use-cases/quick-mark-out.js';
-import type { StockAlerts } from '../src/modules/inventory/application/ports/stock-alerts.js';
 import { CancelStockOut } from '../src/modules/inventory/application/use-cases/cancel-stock-out.js';
 import { ClearStockOutDrafts } from '../src/modules/inventory/application/use-cases/clear-stock-out-drafts.js';
 import { CreateStockOutDraft } from '../src/modules/inventory/application/use-cases/create-stock-out-draft.js';
@@ -467,9 +468,6 @@ export class RecordingLogger implements InventoryLogger {
   quickStockOut(f: object) {
     this.record('quickStockOut', f);
   }
-  alertsFailed(f: object) {
-    this.record('alertsFailed', f);
-  }
   stockOutConfirmed(f: object) {
     this.record('stockOutConfirmed', f);
   }
@@ -651,13 +649,18 @@ export function textParserOf(items: [string, number][]) {
   return parser;
 }
 
-export class FakeStockAlerts implements StockAlerts {
-  readonly evaluated: string[] = [];
-  broken = false;
+export class InMemoryEventPublisher implements EventPublisher {
+  readonly intakes: (IntakeConfirmed & { purchaseId: string | null })[] = [];
+  readonly stockOuts: StockOutConfirmed[] = [];
 
-  async evaluate(userId: string) {
-    if (this.broken) throw new Error('alerts down');
-    this.evaluated.push(userId);
+  async intakeConfirmed(event: IntakeConfirmed) {
+    const purchaseId = purchaseOf(event) ? randomUUID() : null;
+    this.intakes.push({ ...event, purchaseId });
+    return purchaseId;
+  }
+
+  async stockOutConfirmed(event: StockOutConfirmed) {
+    this.stockOuts.push(event);
   }
 }
 
@@ -669,32 +672,25 @@ export function stockOutFakes() {
   const logger = new RecordingLogger();
   const stockOutDrafter = new StockOutDrafter(uow, stockOuts, clock, logger);
   catalog.ledger = ledger;
-  const alerts = new FakeStockAlerts();
-  const confirmer = new Confirmer(
-    uow,
-    new InMemoryIdempotencyGuard(),
-    alerts,
-    logger,
-  );
+  const events = new InMemoryEventPublisher();
+  const confirmer = new Confirmer(uow, new InMemoryIdempotencyGuard());
   const intakes = new InMemoryIntakeRepository();
-  const purchases = new InMemoryPurchaseRecorder();
-  const quick = new QuickStockOut(uow, f.apply, catalog, alerts, logger);
+  const quick = new QuickStockOut(uow, f.apply, catalog, events, clock, logger);
   return {
     ...f,
     stockOuts,
     catalog,
     logger,
     stockOutDrafter,
-    alerts,
+    events,
     confirmer,
-    purchases,
     createIn: new CreateManualIntake(uow, intakes, catalog, clock, logger),
     confirmIn: new ConfirmIntake(
       confirmer,
       intakes,
       f.apply,
       catalog,
-      purchases,
+      events,
       clock,
       logger,
     ),
@@ -704,6 +700,7 @@ export function stockOutFakes() {
       ledger,
       f.apply,
       catalog,
+      events,
       clock,
       logger,
     ),
@@ -751,19 +748,5 @@ export class InMemoryIdempotencyGuard implements IdempotencyGuard {
     const body = await work();
     this.stored.set(id, { hash, body });
     return { body, replayed: false };
-  }
-}
-
-export class InMemoryPurchaseRecorder implements PurchaseRecorder {
-  readonly rows: PurchaseToRecord[] = [];
-
-  async record(purchase: PurchaseToRecord) {
-    this.rows.push(purchase);
-    return {
-      id: randomUUID(),
-      totalAmount: purchase.total,
-      storeName: purchase.storeName,
-      purchasedAt: purchase.purchasedAt,
-    };
   }
 }

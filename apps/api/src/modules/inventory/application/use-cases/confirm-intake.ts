@@ -1,5 +1,5 @@
 import { LinkedProductNotFoundError } from '../../domain/errors.js';
-import { purchaseOf, type IntakePurchase } from '../../domain/events.js';
+import { purchaseOf } from '../../domain/events.js';
 import type {
   Intake,
   IntakeItem,
@@ -14,6 +14,7 @@ import {
 } from '../confirmation.js';
 import { found } from '../intake-drafts.js';
 import type { Clock } from '../ports/clock.js';
+import type { EventPublisher } from '../ports/event-publisher.js';
 import type { Guarded } from '../ports/idempotency-guard.js';
 import type { IntakeRepository } from '../ports/intake-repository.js';
 import type { InventoryLogger } from '../ports/inventory-logger.js';
@@ -22,11 +23,6 @@ import type {
   ProductCatalog,
   ProductView,
 } from '../ports/product-catalog.js';
-import type {
-  PurchaseRecorder,
-  PurchaseToRecord,
-  RecordedPurchase,
-} from '../ports/purchase-recorder.js';
 import { linkedIds } from '../stock-out-drafts.js';
 import type { ApplyStockChanges } from './apply-stock-changes.js';
 
@@ -42,10 +38,18 @@ export interface IntakeConfirmationInput extends IntakeRevision {
   purchasedAt?: Date | null;
 }
 
+/** Gasto que será criado a partir do evento publicado (ADR-0028). */
+export interface ReservedPurchase {
+  readonly id: string;
+  readonly totalAmount: number;
+  readonly storeName: string | null;
+  readonly purchasedAt: Date;
+}
+
 export interface ConfirmedIntake {
   readonly intake: Intake;
   readonly products: ProductView[];
-  readonly purchase: RecordedPurchase | null;
+  readonly purchase: ReservedPurchase | null;
 }
 
 const detailsOf = (item: IntakeItem): IntakeProductDetails => ({
@@ -54,30 +58,13 @@ const detailsOf = (item: IntakeItem): IntakeProductDetails => ({
   unitPrice: item.unitPrice?.amount ?? null,
 });
 
-const toRecord = (purchase: IntakePurchase): PurchaseToRecord => ({
-  userId: purchase.userId,
-  intakeId: purchase.intakeId,
-  storeName: purchase.storeName,
-  purchasedAt: purchase.purchasedAt,
-  total: purchase.total.amount,
-  lines: purchase.lines.map((line) => ({
-    productId: line.productId,
-    name: line.name,
-    quantity: line.quantity.value,
-    unit: line.quantity.unit,
-    unitPrice: line.unitPrice.amount,
-    total: line.total.amount,
-    category: line.category,
-  })),
-});
-
 export class ConfirmIntake {
   constructor(
     private readonly confirmer: Confirmer,
     private readonly intakes: IntakeRepository,
     private readonly apply: ApplyStockChanges,
     private readonly catalog: ProductCatalog,
-    private readonly purchases: PurchaseRecorder,
+    private readonly events: EventPublisher,
     private readonly clock: Clock,
     private readonly logger: InventoryLogger,
   ) {}
@@ -161,11 +148,18 @@ export class ConfirmIntake {
         productId,
       })),
     );
+    const purchaseId = await this.events.intakeConfirmed(event);
     return {
       intake: saved,
-      purchase: purchase
-        ? await this.purchases.record(toRecord(purchase))
-        : null,
+      purchase:
+        purchase && purchaseId
+          ? {
+              id: purchaseId,
+              totalAmount: purchase.total.amount,
+              storeName: purchase.storeName,
+              purchasedAt: purchase.purchasedAt,
+            }
+          : null,
       products: await viewsInOrder(this.catalog, scope, ids),
     };
   }

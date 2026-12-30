@@ -4,7 +4,6 @@ import {
   type InjectionToken,
   type OnModuleInit,
   type Provider,
-  type Type,
 } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { APP_CONFIG, type AppConfig } from '../../shared/config/config.js';
@@ -111,9 +110,11 @@ import { QuickConsume } from './application/use-cases/quick-consume.js';
 import { QuickMarkOut } from './application/use-cases/quick-mark-out.js';
 import { ApplyStockChanges } from './application/use-cases/apply-stock-changes.js';
 import {
-  STOCK_ALERTS,
-  type StockAlerts,
-} from './application/ports/stock-alerts.js';
+  EVENT_PUBLISHER,
+  type EventPublisher,
+} from './application/ports/event-publisher.js';
+import { OutboxEventPublisher } from './adapters/out/outbox-event-publisher.js';
+import { Outbox } from '../../shared/outbox/outbox.js';
 import { QuickStockOutController } from './adapters/in/http/quick-stock-out.controller.js';
 import { Confirmer } from './application/confirmation.js';
 import { ConfirmStockOut } from './application/use-cases/confirm-stock-out.js';
@@ -124,10 +125,6 @@ import {
 import { SharedIdempotencyGuard } from './adapters/out/shared-idempotency-guard.js';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store.js';
 import { ConfirmIntake } from './application/use-cases/confirm-intake.js';
-import {
-  PURCHASE_RECORDER,
-  type PurchaseRecorder,
-} from './application/ports/purchase-recorder.js';
 import { InventoryLedgerModule } from './inventory-ledger.module.js';
 
 /** Dependência declarada com o tipo que o token entrega. */
@@ -175,7 +172,7 @@ const parser = dep<TextParser>(TEXT_PARSER);
 const estimates = dep<EstimateConsumption>(EstimateConsumption);
 const outDrafter = dep<StockOutDrafter>(StockOutDrafter);
 const apply = dep<ApplyStockChanges>(ApplyStockChanges);
-const alerts = dep<StockAlerts>(STOCK_ALERTS);
+const events = dep<EventPublisher>(EVENT_PUBLISHER);
 const confirmer = dep<Confirmer>(Confirmer);
 const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
 
@@ -263,7 +260,12 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
     useCase(UpdateStockOut, uow, stockOuts, ledger, clock),
     useCase(CancelStockOut, uow, stockOuts, clock),
     useCase(ClearStockOutDrafts, stockOuts, clock),
-    useCase(QuickStockOut, uow, apply, catalog, alerts, logger),
+    provide(
+      EVENT_PUBLISHER,
+      [dep<Outbox>(Outbox)],
+      (outbox) => new OutboxEventPublisher(outbox),
+    ),
+    useCase(QuickStockOut, uow, apply, catalog, events, clock, logger),
     useCase(QuickConsume, dep<QuickStockOut>(QuickStockOut)),
     useCase(QuickMarkOut, dep<QuickStockOut>(QuickStockOut)),
     provide(
@@ -271,13 +273,7 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       [dep<IdempotencyStore>(IdempotencyStore)],
       (store) => new SharedIdempotencyGuard(store),
     ),
-    useCase(
-      Confirmer,
-      uow,
-      dep<IdempotencyGuard>(IDEMPOTENCY_GUARD),
-      alerts,
-      logger,
-    ),
+    useCase(Confirmer, uow, dep<IdempotencyGuard>(IDEMPOTENCY_GUARD)),
     useCase(
       ConfirmStockOut,
       confirmer,
@@ -285,6 +281,7 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       ledger,
       apply,
       catalog,
+      events,
       clock,
       logger,
     ),
@@ -294,7 +291,7 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       intakes,
       apply,
       catalog,
-      dep<PurchaseRecorder>(PURCHASE_RECORDER),
+      events,
       clock,
       logger,
     ),
@@ -308,15 +305,11 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
   exports: [IntakeDraftsFacade],
 })
 export class InventoryModule implements OnModuleInit {
-  /** `catalog` é a mesma instância de `CatalogModule` usada pela aplicação.
-   * `collaborators` fornece as portas de outros contextos. */
-  static withDeps(
-    catalogModule: DynamicModule,
-    collaborators: Type,
-  ): DynamicModule {
+  /** `catalogModule` é a mesma instância usada pela aplicação. */
+  static withDeps(catalogModule: DynamicModule): DynamicModule {
     return {
       module: InventoryModule,
-      imports: [InventoryLedgerModule, catalogModule, collaborators],
+      imports: [InventoryLedgerModule, catalogModule],
     };
   }
 

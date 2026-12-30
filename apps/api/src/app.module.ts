@@ -53,7 +53,7 @@ export class AppModule {
         account,
         HouseholdScopeModule.forRoot(household),
         catalog,
-        InventoryModule.withDeps(catalog, CompatModule),
+        InventoryModule.withDeps(catalog),
       ],
     };
   }

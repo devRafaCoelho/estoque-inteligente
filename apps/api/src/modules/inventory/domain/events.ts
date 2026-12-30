@@ -23,7 +23,8 @@ export interface IntakeConfirmed {
 }
 
 export interface StockOutConfirmedItem {
-  readonly itemId: string;
+  /** Nulo nos atalhos de baixa. */
+  readonly itemId: string | null;
   readonly productId: string;
   readonly name: string;
   /** Quantidade que saiu de fato, na unidade do produto. */
@@ -32,7 +33,8 @@ export interface StockOutConfirmedItem {
 
 export interface StockOutConfirmed {
   readonly type: 'StockOutConfirmed';
-  readonly stockOutId: string;
+  /** Nulo nos atalhos de baixa (ADR-0028). */
+  readonly stockOutId: string | null;
   readonly userId: string;
   readonly householdId: string | null;
   readonly occurredAt: Date;
