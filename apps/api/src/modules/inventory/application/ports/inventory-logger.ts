@@ -32,6 +32,9 @@ export interface InventoryLogger {
     userId: string;
     itemCount: number;
     purchaseId: string | null;
+    source: IntakeSource;
+    /** A pessoa alterou os itens interpretados antes de confirmar. */
+    corrected: boolean;
   }): void;
   nfLogFailed(event: { stateCode: string }): void;
 }

@@ -161,6 +161,9 @@ describe('telemetry', () => {
     expect(
       describeSql('SELECT * FROM unnest($1) u JOIN products p ON true'),
     ).toEqual({ operation: 'SELECT' });
+    expect(
+      describeSql('SELECT (SELECT 1 FROM items) AS i FROM intakes'),
+    ).toEqual({ operation: 'SELECT', table: 'intakes' });
     expect(describeSql('BEGIN')).toEqual({ operation: 'BEGIN' });
     expect(describeSql('-- x')).toEqual({ operation: 'OTHER' });
   });

@@ -129,7 +129,9 @@ Eventos: `assistant.replied`, `assistant.llm_fallback` e `assistant.tool_failed`
 
 Com `OTEL_EXPORTER_OTLP_ENDPOINT`, a API exporta traces, métricas e logs, e o `X-Request-Id` gerado é o trace id ([ADR-0033](../../docs/adr/0033-telemetria-explicita-e-opcional.md)). Para medir um trecho novo, use `traced()` de `src/shared/telemetry/tracing.ts`, só com atributos de poucos valores e sem dados do usuário. `SENTRY_DSN` liga o envio de erros inesperados.
 
-Eventos: `telemetry.export_failed`.
+As métricas ficam em `src/shared/telemetry/metrics.ts`; painel, SLOs e alertas, em [`observability/`](../../observability/README.md). `POST /internal/jobs/outbox-retry` reenfileira eventos falhos.
+
+Eventos: `telemetry.export_failed` e `outbox.requeued`.
 
 ## Imagem Docker
 

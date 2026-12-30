@@ -2,7 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { TransactionRunner } from '../database/transaction-runner.js';
 import type { EventLogger } from '../logging/logger.js';
-import { traced, type SpanControl } from '../telemetry/tracing.js';
+import {
+  count,
+  observeOutboxFailed,
+  recordOutboxLag,
+} from '../telemetry/metrics.js';
+import {
+  telemetryEnabled,
+  traced,
+  type SpanControl,
+} from '../telemetry/tracing.js';
 import { EventConsumers, type EventConsumer } from './event-consumers.js';
 import { IntegrationEventSchema, type IntegrationEvent } from './events.js';
 
@@ -26,12 +35,15 @@ interface Claimed {
   payload: unknown;
   attempts: number;
   traceParent: string | null;
+  lag: number;
 }
 
 /** Entrega eventos pendentes, pelo menos uma vez, a cada consumidor. */
 @Injectable()
 export class OutboxDispatcher {
   private cleanedAt = 0;
+  private failed = 0;
+  private stopObserving?: () => void;
 
   constructor(
     @Inject(TransactionRunner) private readonly db: TransactionRunner,
@@ -40,9 +52,34 @@ export class OutboxDispatcher {
     @Inject(PinoLogger) private readonly logger: EventLogger,
   ) {}
 
+  /** Publica quantos eventos estão parados, sem consultar o banco. */
+  observe(): void {
+    for (const outcome of ['delivered', 'retry', 'dead']) {
+      count('outboxDeliveries', { outcome }, 0);
+    }
+    this.stopObserving = observeOutboxFailed(() => this.failed);
+  }
+
+  unobserve(): void {
+    this.stopObserving?.();
+  }
+
+  /** Devolve à fila os eventos que esgotaram as tentativas. */
+  async retryFailed(eventId?: string): Promise<number> {
+    // `processed_events` impede repetir o que já foi aplicado.
+    const only = eventId ?? null;
+    const requeued = await this.db.client.$executeRaw`
+      UPDATE outbox_events
+      SET failed_at = NULL, attempts = 0, available_at = now()
+      WHERE failed_at IS NOT NULL
+        AND (${only}::uuid IS NULL OR id = ${only}::uuid)`;
+    this.logger.info({ event: 'outbox.requeued', requeued }, 'outbox.requeued');
+    return requeued;
+  }
+
   /** Entrega tudo o que está disponível e devolve quantos eventos tratou. */
   async drain(stopped: () => boolean = () => false): Promise<number> {
-    let count = 0;
+    let handled = 0;
     while (!stopped()) {
       const claimed = await this.claim();
       if (!claimed) break;
@@ -60,10 +97,15 @@ export class OutboxDispatcher {
         },
         (span) => this.deliver(claimed, span),
       );
-      count += 1;
+      handled += 1;
     }
-    if (count) await this.cleanup();
-    return count;
+    if (handled) await this.cleanup();
+    if (telemetryEnabled()) {
+      this.failed = await this.db.client.outboxEvent.count({
+        where: { failedAt: { not: null } },
+      });
+    }
+    return handled;
   }
 
   /** Milissegundos até o próximo evento pendente, ou `null`. */
@@ -98,7 +140,8 @@ export class OutboxDispatcher {
         LIMIT 1
         FOR UPDATE SKIP LOCKED)
       RETURNING id::text AS id, type, payload, attempts,
-        trace_parent AS "traceParent"`;
+        trace_parent AS "traceParent",
+        EXTRACT(EPOCH FROM (now() - occurred_at))::float8 AS lag`;
     return row;
   }
 
@@ -139,6 +182,8 @@ export class OutboxDispatcher {
         { event: 'outbox.delivered', ...fields },
         'outbox.delivered',
       );
+      count('outboxDeliveries', { outcome: 'delivered' });
+      recordOutboxLag(type, claimed.lag);
       return;
     }
     span.fail(attempts >= MAX_ATTEMPTS ? 'dead' : 'delivery_failed');
@@ -149,6 +194,7 @@ export class OutboxDispatcher {
         UPDATE outbox_events SET failed_at = now(), last_error = ${lastError}
         WHERE id = ${eventId}::uuid AND attempts = ${attempts}`;
       this.warn('outbox.dead', fields);
+      count('outboxDeliveries', { outcome: 'dead' });
       return;
     }
     await client.$executeRaw`
@@ -156,6 +202,7 @@ export class OutboxDispatcher {
       SET last_error = ${lastError},
           available_at = now() + make_interval(secs => ${retryDelaySeconds(attempts)}::int)
       WHERE id = ${eventId}::uuid AND attempts = ${attempts}`;
+    count('outboxDeliveries', { outcome: 'retry' });
   }
 
   private async consume(

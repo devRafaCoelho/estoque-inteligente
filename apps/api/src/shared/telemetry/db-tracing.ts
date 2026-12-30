@@ -22,6 +22,21 @@ const SOURCE = new RegExp(
   'gi',
 );
 
+/** Primeira tabela fora de subconsultas; senão, a primeira encontrada. */
+function sourceOf(sql: string): string | undefined {
+  let fallback: string | undefined;
+  for (const match of sql.matchAll(SOURCE)) {
+    fallback ??= match[1];
+    let depth = 0;
+    for (const char of sql.slice(0, match.index)) {
+      if (char === '(') depth += 1;
+      else if (char === ')') depth -= 1;
+    }
+    if (depth === 0) return match[1];
+  }
+  return fallback;
+}
+
 /** Operação e tabela de um comando, sem nenhum valor. */
 export function describeSql(sql: string): {
   operation: string;
@@ -33,9 +48,7 @@ export function describeSql(sql: string): {
     return { operation };
   }
   const target = TARGETS[operation];
-  const table = target
-    ? target.exec(sql)?.[1]
-    : [...sql.matchAll(SOURCE)].map((m) => m[1]).find(Boolean);
+  const table = target ? target.exec(sql)?.[1] : sourceOf(sql);
   return table ? { operation, table: table.toLowerCase() } : { operation };
 }
 

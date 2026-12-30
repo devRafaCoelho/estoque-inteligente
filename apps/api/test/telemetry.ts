@@ -30,6 +30,21 @@ export function startTestTelemetry() {
         .flatMap((m) => m.scopeMetrics)
         .flatMap((s) => s.metrics);
     },
+    /** Pontos de uma métrica; em histogramas, o valor é a contagem. */
+    async points(name: string) {
+      const metric = (await this.metrics()).find(
+        (m) => m.descriptor.name === name,
+      );
+      const points: { attributes: object; value: unknown }[] =
+        metric?.dataPoints ?? [];
+      return points.map(({ attributes, value }) => ({
+        attributes: attributes as Record<string, unknown>,
+        value:
+          typeof value === 'number'
+            ? value
+            : Number(Reflect.get(Object(value), 'count')),
+      }));
+    },
     /** Tudo o que os spans carregariam para fora. */
     dump: () =>
       JSON.stringify(

@@ -17,13 +17,16 @@ import {
 export const SERVICE_NAME = 'estoque-inteligente-api';
 
 let enabled = false;
+let generation = 0;
 
 /** Só `telemetry.ts` liga e desliga. */
 export function setTelemetryEnabled(value: boolean): void {
   enabled = value;
+  generation += 1;
 }
 
 export const telemetryEnabled = () => enabled;
+export const telemetryGeneration = () => generation;
 
 export const tracer = () => trace.getTracer(SERVICE_NAME);
 

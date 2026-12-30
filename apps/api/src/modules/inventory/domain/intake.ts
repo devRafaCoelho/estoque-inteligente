@@ -86,6 +86,27 @@ function buildIntakeItems(inputs: readonly IntakeItemInput[]) {
   }));
 }
 
+const fingerprint = (items: readonly IntakeItem[]) =>
+  items
+    .filter((item) => !item.excluded)
+    .map((item) =>
+      JSON.stringify([
+        item.name.trim(),
+        item.quantity.thousandths,
+        item.quantity.unit,
+        item.category || 'other',
+        item.productId?.toLowerCase() ?? null,
+      ]),
+    )
+    .sort()
+    .join('\n');
+
+/** Se a revisão mudou o que foi interpretado. Ordem e preço não contam. */
+export const wasCorrected = (
+  before: readonly IntakeItem[],
+  after: readonly IntakeItem[],
+): boolean => fingerprint(before) !== fingerprint(after);
+
 /** Agregado de uma entrada de estoque. */
 export class Intake {
   private constructor(private state: IntakeState) {}
