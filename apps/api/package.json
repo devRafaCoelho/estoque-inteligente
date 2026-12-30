@@ -6,7 +6,7 @@
   "scripts": {
     "generate": "prisma generate",
     "build": "prisma generate && tsc -p tsconfig.build.json",
-    "dev": "prisma generate && node --watch-path=./src --watch-path=../../legacy/api/src ../../tools/dev-api.mjs",
+    "dev": "prisma generate && node --watch-path=./src ../../tools/dev-api.mjs",
     "start": "node dist/main.js",
     "start:container": "node dist/container.js",
     "typecheck": "prisma generate && tsc --noEmit",
@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@estoque/contracts": "workspace:*",
-    "@estoque/legacy-api": "workspace:*",
     "@nestjs/common": "^12.8.0",
     "@nestjs/core": "^12.8.0",
     "@nestjs/jwt": "^12.0.6",

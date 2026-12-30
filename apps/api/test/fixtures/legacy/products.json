@@ -1,0 +1,212 @@
+{
+  "": [
+    {
+      "id": "<id>",
+      "name": "Água",
+      "category": "beverages",
+      "quantity": 9,
+      "unit": "un",
+      "minQuantity": 1,
+      "stockStatus": "ok",
+      "avgUnitPrice": null,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": 7,
+      "active": true
+    },
+    {
+      "id": "<id>",
+      "name": "Arroz",
+      "category": "grocery",
+      "quantity": 1.5,
+      "unit": "un",
+      "minQuantity": 2,
+      "stockStatus": "low",
+      "avgUnitPrice": 6.5,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": true
+    },
+    {
+      "id": "<id>",
+      "name": "banana",
+      "category": "produce",
+      "quantity": 0,
+      "unit": "un",
+      "minQuantity": 1,
+      "stockStatus": "out",
+      "avgUnitPrice": null,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": true
+    }
+  ],
+  "?status=out": [
+    {
+      "id": "<id>",
+      "name": "banana",
+      "category": "produce",
+      "quantity": 0,
+      "unit": "un",
+      "minQuantity": 1,
+      "stockStatus": "out",
+      "avgUnitPrice": null,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": true
+    }
+  ],
+  "?status=low": [
+    {
+      "id": "<id>",
+      "name": "Arroz",
+      "category": "grocery",
+      "quantity": 1.5,
+      "unit": "un",
+      "minQuantity": 2,
+      "stockStatus": "low",
+      "avgUnitPrice": 6.5,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": true
+    }
+  ],
+  "?status=ok": [
+    {
+      "id": "<id>",
+      "name": "Água",
+      "category": "beverages",
+      "quantity": 9,
+      "unit": "un",
+      "minQuantity": 1,
+      "stockStatus": "ok",
+      "avgUnitPrice": null,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": 7,
+      "active": true
+    }
+  ],
+  "?category=grocery": [
+    {
+      "id": "<id>",
+      "name": "Arroz",
+      "category": "grocery",
+      "quantity": 1.5,
+      "unit": "un",
+      "minQuantity": 2,
+      "stockStatus": "low",
+      "avgUnitPrice": 6.5,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": true
+    }
+  ],
+  "?active=false": [
+    {
+      "id": "<id>",
+      "name": "Leite",
+      "category": "other",
+      "quantity": 3,
+      "unit": "un",
+      "minQuantity": 0,
+      "stockStatus": "ok",
+      "avgUnitPrice": null,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": false
+    }
+  ],
+  "?active=true&page=2&pageSize=1": [
+    {
+      "id": "<id>",
+      "name": "Água",
+      "category": "beverages",
+      "quantity": 9,
+      "unit": "un",
+      "minQuantity": 1,
+      "stockStatus": "ok",
+      "avgUnitPrice": null,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": 7,
+      "active": true
+    },
+    {
+      "id": "<id>",
+      "name": "Arroz",
+      "category": "grocery",
+      "quantity": 1.5,
+      "unit": "un",
+      "minQuantity": 2,
+      "stockStatus": "low",
+      "avgUnitPrice": 6.5,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": true
+    },
+    {
+      "id": "<id>",
+      "name": "banana",
+      "category": "produce",
+      "quantity": 0,
+      "unit": "un",
+      "minQuantity": 1,
+      "stockStatus": "out",
+      "avgUnitPrice": null,
+      "lastPurchasedAt": null,
+      "lastConsumedAt": null,
+      "avgWeeklyUsage": null,
+      "repurchaseDays": null,
+      "active": true
+    }
+  ],
+  "detail": {
+    "id": "<id>",
+    "name": "Arroz",
+    "category": "grocery",
+    "quantity": 5,
+    "unit": "kg",
+    "minQuantity": 1,
+    "stockStatus": "ok",
+    "avgUnitPrice": 6.5,
+    "lastPurchasedAt": "<date>",
+    "lastConsumedAt": null,
+    "avgWeeklyUsage": null,
+    "repurchaseDays": 30,
+    "active": true,
+    "notes": null,
+    "consumptionCycleDays": null,
+    "createdAt": "<date>",
+    "updatedAt": "<date>",
+    "movements": [
+      {
+        "id": "<id>",
+        "type": "in",
+        "quantity": 5,
+        "unit": "kg",
+        "quantityBefore": 0,
+        "quantityAfter": 5,
+        "note": "Cadastro inicial",
+        "createdAt": "<date>"
+      }
+    ]
+  }
+}

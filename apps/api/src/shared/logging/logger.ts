@@ -11,9 +11,6 @@ import {
 
 export type AppLogger = Logger;
 
-/** Aplicação que atende a requisição no processo único. */
-export type Upstream = 'nest' | 'legacy';
-
 const REDACTED = [
   'password',
   'token',
@@ -47,14 +44,8 @@ export function createLogger(
 }
 
 /** Um log por requisição, só com os campos permitidos. */
-export function createRequestLogger(
-  logger: AppLogger,
-  upstreamOf: (req: IncomingMessage) => Upstream = () => 'nest',
-): HttpLogger {
-  const origins = new WeakMap<
-    IncomingMessage,
-    { route: string; upstream: Upstream }
-  >();
+export function createRequestLogger(logger: AppLogger): HttpLogger {
+  const routes = new WeakMap<IncomingMessage, string>();
 
   const fields = (
     req: IncomingMessage,
@@ -62,7 +53,7 @@ export function createRequestLogger(
     durationMs: number,
   ) => ({
     method: req.method,
-    ...origins.get(req),
+    route: routes.get(req),
     status: res.statusCode,
     durationMs,
     userId:
@@ -80,10 +71,7 @@ export function createRequestLogger(
     genReqId: (req, res) => {
       const id = resolveRequestId(req.headers['x-request-id']);
       // O Express altera `req.url` dentro dos roteadores.
-      origins.set(req, {
-        route: loggablePath(req.url),
-        upstream: upstreamOf(req),
-      });
+      routes.set(req, loggablePath(req.url));
       res.setHeader(REQUEST_ID_HEADER, id);
       return id;
     },

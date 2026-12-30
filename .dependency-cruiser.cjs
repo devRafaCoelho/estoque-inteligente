@@ -20,33 +20,24 @@ module.exports = {
       'contracts-independent',
       'Os contratos não dependem das aplicações.',
       { path: '^packages/contracts/' },
-      { path: '^(apps|legacy)/' },
+      { path: '^apps/' },
     ),
     forbid(
       'no-cross-app',
       'O web não importa a API.',
       { path: '^apps/web/' },
-      { path: '^(apps/api|legacy/api)/' },
+      { path: '^apps/api/' },
     ),
     forbid(
       'no-cross-app',
       'A API não importa o web.',
-      { path: '^(apps/api|legacy/api)/' },
+      { path: '^apps/api/' },
       { path: '^apps/web/' },
-    ),
-    forbid(
-      'legacy-bridge-only',
-      'Só apps/api/src/legacy-bridge/ acessa o legado.',
-      {
-        path: '^apps/api/',
-        pathNot: ['^apps/api/src/legacy-bridge/', '^apps/api/test/'],
-      },
-      { path: '^legacy/' },
     ),
     forbid(
       'no-circular',
       'Dependências circulares não são permitidas no código novo.',
-      { pathNot: '^legacy/' },
+      {},
       { circular: true },
     ),
     forbid(

@@ -15,14 +15,12 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/config/package.json packages/config/
-COPY legacy/api/package.json legacy/api/
 
 FROM manifests AS build
 RUN pnpm install --frozen-lockfile --filter "@estoque/api..."
 COPY packages/config packages/config
 COPY packages/contracts packages/contracts
 COPY apps/api apps/api
-COPY legacy/api/src/embedded.d.ts legacy/api/src/
 RUN pnpm --filter "@estoque/api..." build
 
 FROM manifests AS prod-deps
@@ -40,8 +38,6 @@ COPY --from=build /app/packages/contracts/dist packages/contracts/dist
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY apps/api/prisma/schema.prisma apps/api/prisma/
 COPY apps/api/prisma/migrations apps/api/prisma/migrations
-COPY legacy/api/src legacy/api/src
-COPY legacy/api/assets legacy/api/assets
 
 WORKDIR /app/apps/api
 USER node

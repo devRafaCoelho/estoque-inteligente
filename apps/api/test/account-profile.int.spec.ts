@@ -91,16 +91,12 @@ describe('profile routes', () => {
     expect((await prefs(token)).preferences).toMatchObject(changes);
   });
 
-  it('serves the migrated routes only from Nest [CA-17]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated(
-      [
-        ['PATCH', '/api/users/me'],
-        ['GET', '/api/users/me/preferences'],
-        ['PATCH', '/api/users/me/preferences'],
-        ['POST', '/api/users/me/password'],
-      ],
-      token,
-    );
+  it('documents its routes [CA-17]', async () => {
+    await app.expectDocumented([
+      ['PATCH', '/api/users/me'],
+      ['GET', '/api/users/me/preferences'],
+      ['PATCH', '/api/users/me/preferences'],
+      ['POST', '/api/users/me/password'],
+    ]);
   });
 });

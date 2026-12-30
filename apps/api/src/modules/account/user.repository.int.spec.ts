@@ -1,15 +1,10 @@
-import { createRequire } from 'node:module';
 import { UserSchema } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { query } from '../../../test/database.js';
+import { legacyFixture, masked } from '../../../test/legacy-fixtures.js';
 import { createTestDb, type TestDb } from '../../../test/test-db.js';
 import { toUser } from './account.mapper.js';
 import { AuthIdentityRepository } from './auth-identity.repository.js';
 import { UserRepository } from './user.repository.js';
-
-const { UserDto } = createRequire(import.meta.url)(
-  '@estoque/legacy-api/src/dto/v1/userDto.js',
-) as { UserDto(row: unknown, providers: string[]): unknown };
 
 describe('UserRepository and AuthIdentityRepository', () => {
   let db: TestDb;
@@ -42,13 +37,8 @@ describe('UserRepository and AuthIdentityRepository', () => {
     const providers = await identities.listProviders(row.id);
     const mapped = toUser(row, providers);
 
-    const [legacy] = await query(db.url, 'SELECT * FROM users WHERE id = $1', [
-      row.id,
-    ]);
     expect(providers).toEqual(['local']);
-    expect(UserSchema.parse(mapped)).toEqual(
-      JSON.parse(JSON.stringify(UserDto(legacy, providers))),
-    );
+    expect(masked(UserSchema.parse(mapped))).toEqual(legacyFixture('user'));
     expect((await users.findByEmail('ana@example.com'))?.id).toBe(row.id);
   });
 

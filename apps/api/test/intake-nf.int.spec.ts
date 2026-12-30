@@ -126,22 +126,18 @@ describe('invoice routes', () => {
   });
 
   it('serves every route of the spec from Nest [CA-18]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated(
-      [
-        ['GET', '/api/intakes'],
-        ['POST', '/api/intakes'],
-        ['POST', '/api/intakes/clear-drafts'],
-        ['POST', '/api/intakes/parse-text'],
-        ['POST', '/api/intakes/parse-image'],
-        ['POST', '/api/intakes/parse-nf-qr'],
-        ['GET', '/api/intakes/:id'],
-        ['PATCH', '/api/intakes/:id'],
-        ['POST', '/api/intakes/:id/cancel'],
-        ['GET', '/api/nf/coverage'],
-        ['GET', '/api/nf/collector-stats'],
-      ],
-      token,
-    );
+    await app.expectDocumented([
+      ['GET', '/api/intakes'],
+      ['POST', '/api/intakes'],
+      ['POST', '/api/intakes/clear-drafts'],
+      ['POST', '/api/intakes/parse-text'],
+      ['POST', '/api/intakes/parse-image'],
+      ['POST', '/api/intakes/parse-nf-qr'],
+      ['GET', '/api/intakes/:id'],
+      ['PATCH', '/api/intakes/:id'],
+      ['POST', '/api/intakes/:id/cancel'],
+      ['GET', '/api/nf/coverage'],
+      ['GET', '/api/nf/collector-stats'],
+    ]);
   });
 });

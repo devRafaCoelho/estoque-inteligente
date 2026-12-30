@@ -103,15 +103,13 @@ describe('finance routes', () => {
     });
   });
 
-  it('requires auth and left the legacy app [CA-11]', async () => {
-    const me = await stockUser(app);
+  it('requires auth and documents its routes [CA-11]', async () => {
     await app.fail(app.call('GET', '/api/finance/summary'), 401);
-    await app.expectMigrated(
+    await app.expectDocumented(
       ['summary', 'by-category', 'series', 'tips'].map((r) => [
         'GET',
         `/api/finance/${r}`,
       ]),
-      me.token,
     );
   });
 });

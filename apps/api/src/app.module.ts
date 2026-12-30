@@ -5,6 +5,7 @@ import { ShoppingModule } from './modules/shopping/shopping.module.js';
 import { ShoppingDataModule } from './modules/shopping/shopping-data.module.js';
 import { ShoppingDataService } from './modules/shopping/shopping-data.service.js';
 import { AccountModule } from './modules/account/account.module.js';
+import { AssistantModule } from './modules/assistant/assistant.module.js';
 import { CatalogDirectoryService } from './modules/catalog/catalog-directory.service.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
@@ -43,6 +44,7 @@ export class AppModule {
     });
     const inventory = InventoryModule.withDeps(catalog);
     const notifications = NotificationsModule.withDeps([account, catalog]);
+    const shopping = ShoppingModule.withDeps([account, catalog, inventory]);
     return {
       module: AppModule,
       imports: [
@@ -64,7 +66,8 @@ export class AppModule {
         FinanceModule,
         notifications,
         DashboardModule.withDeps(notifications),
-        ShoppingModule.withDeps([account, catalog, inventory]),
+        shopping,
+        AssistantModule.withDeps([account, catalog, inventory, shopping]),
       ],
     };
   }

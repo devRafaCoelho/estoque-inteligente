@@ -9,7 +9,7 @@
     "typecheck": "pnpm --filter @estoque/contracts build && pnpm -r typecheck",
     "lint": "eslint .",
     "format:check": "prettier --check .",
-    "lint:arch": "depcruise apps packages legacy --config .dependency-cruiser.cjs",
+    "lint:arch": "depcruise apps packages --config .dependency-cruiser.cjs",
     "test": "pnpm -r test && node --test \"tools/*.test.mjs\"",
     "test:e2e": "node tools/run-e2e.mjs",
     "test:image": "node tools/smoke-image.mjs",

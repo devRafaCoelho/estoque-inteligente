@@ -9,18 +9,18 @@ import { seedCatalogs } from '../src/shared/database/seed-catalogs.js';
 import { OutboxDispatcher } from '../src/shared/outbox/outbox-dispatcher.js';
 import { createMigratedDatabase, query } from './database.js';
 import { readProblem } from './probe.controller.js';
-import { startSingleProcess } from './single-process.js';
+import { startApiServer } from './api-server.js';
 
 export const PASSWORD = 'Senha@1234';
 export const uniqueEmail = () => `${randomUUID()}@example.com`;
 
-/** Processo único com banco próprio e atalhos para testes de contrato. */
+/** API com banco próprio e atalhos para testes de contrato. */
 export async function startContractApp(
   overrides: [InjectionToken, unknown][] = [],
   env: Record<string, string> = {},
 ) {
   const db = await createMigratedDatabase();
-  const s = await startSingleProcess(db, [], overrides, env);
+  const s = await startApiServer(db, [], overrides, env);
   await seedCatalogs(s.get(PrismaService));
 
   const call = (
@@ -29,11 +29,10 @@ export async function startContractApp(
     options: {
       token?: string;
       body?: unknown;
-      base?: string;
       headers?: Record<string, string>;
     } = {},
   ) =>
-    fetch((options.base ?? s.url) + path, {
+    fetch(s.url + path, {
       method,
       headers: {
         ...options.headers,
@@ -46,16 +45,7 @@ export async function startContractApp(
         options.body === undefined ? undefined : JSON.stringify(options.body),
     });
 
-  const upstreamOf = (res: Response) =>
-    s
-      .logs()
-      .find(
-        (log) =>
-          'upstream' in log &&
-          log.requestId === res.headers.get('x-request-id'),
-      )?.upstream;
-
-  /** Exige resposta do Nest, no status pedido e exatamente dentro do contrato. */
+  /** Exige resposta no status pedido e exatamente dentro do contrato. */
   async function ok<T>(
     pending: Promise<Response>,
     schema: ZodType<T>,
@@ -64,7 +54,6 @@ export async function startContractApp(
     const res = await pending;
     const body: unknown = await res.json();
     expect({ status: res.status, body }).toMatchObject({ status });
-    expect(upstreamOf(res)).toBe('nest');
     const parsed = schema.parse(body);
     expect(body).toEqual(parsed);
     return parsed;
@@ -91,8 +80,8 @@ export async function startContractApp(
       201,
     );
 
-  /** A rota consta no OpenAPI e não existe mais no legado avulso. */
-  async function expectMigrated(routes: [string, string][], token: string) {
+  /** As rotas constam no OpenAPI. */
+  async function expectDocumented(routes: [string, string][]) {
     const doc = (await (await call('GET', '/api/docs-json')).json()) as {
       paths: Record<string, Record<string, unknown>>;
     };
@@ -102,12 +91,6 @@ export async function startContractApp(
         doc.paths[documented]?.[method.toLowerCase()],
         `${method} ${path}`,
       ).toBeDefined();
-      const res = await call(method, path.replace(/:\w+/g, randomUUID()), {
-        token,
-        base: s.legacyUrl,
-      });
-      expect(res.status, `${method} ${path} no legado`).toBe(404);
-      expect(await res.json()).toEqual({ error: 'Rota não encontrada' });
     }
   }
 
@@ -118,8 +101,7 @@ export async function startContractApp(
     ok,
     fail,
     signUp,
-    upstreamOf,
-    expectMigrated,
+    expectDocumented,
     /** Entrega os eventos pendentes do outbox. */
     deliver: () => s.get(OutboxDispatcher).drain(),
     sql: <T extends pg.QueryResultRow = pg.QueryResultRow>(

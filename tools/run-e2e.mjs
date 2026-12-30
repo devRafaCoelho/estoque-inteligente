@@ -1,10 +1,9 @@
-// Roda os testes de integração da API Nest e o teste de fluxo do legado
-// contra o processo único, sempre em bancos locais descartáveis.
+// Roda os testes de integração da API e o teste de fluxo contra o processo
+// compilado, sempre em bancos locais descartáveis.
 // Uso: pnpm test:e2e
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,10 +17,7 @@ import {
   setupDatabase,
 } from './db-setup.mjs';
 
-const apiDir = fileURLToPath(new URL('../legacy/api', import.meta.url));
-const apiPackage = createRequire(path.join(apiDir, 'package.json'))(
-  './package.json',
-);
+const flowTest = fileURLToPath(new URL('./api-flow.mjs', import.meta.url));
 const nestDir = fileURLToPath(new URL('../apps/api', import.meta.url));
 const READY_TIMEOUT_MS = 30_000;
 const TEST_TIMEOUT_MS = 120_000;
@@ -149,8 +145,7 @@ async function main() {
     server.stderr.on('data', (d) => output.push(String(d)));
     await waitUntilReady(server, env.BASE_URL);
 
-    const testFile = apiPackage.scripts['test:e2e'].replace(/^node /, '');
-    const test = spawn(process.execPath, [path.join(apiDir, testFile)], {
+    const test = spawn(process.execPath, [flowTest], {
       cwd,
       env,
       stdio: 'inherit',

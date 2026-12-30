@@ -155,8 +155,7 @@ describe('POST /api/intakes/parse-image', () => {
   });
 
   it('moves the route out of legacy [CA-18]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated([['POST', '/api/intakes/parse-image']], token);
+    await app.expectDocumented([['POST', '/api/intakes/parse-image']]);
     const doc = await (await app.call('GET', '/api/docs-json')).text();
     expect(doc).toContain('multipart/form-data');
   });

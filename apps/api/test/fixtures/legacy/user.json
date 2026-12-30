@@ -1,0 +1,21 @@
+{
+  "id": "<id>",
+  "firstName": "Ana",
+  "lastName": "Souza",
+  "name": "Ana Souza",
+  "email": "ana@example.com",
+  "avatarUrl": null,
+  "phone": null,
+  "cpf": "12345678909",
+  "zipCode": null,
+  "street": null,
+  "streetNumber": null,
+  "complement": null,
+  "neighborhood": null,
+  "city": "Recife",
+  "defaultState": "SP",
+  "status": "active",
+  "authProviders": ["local"],
+  "lastLoginAt": "<date>",
+  "createdAt": "<date>"
+}

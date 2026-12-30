@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module';
 import {
   HouseholdResponseSchema,
   ProductBatchResponseSchema,
@@ -17,21 +16,18 @@ import {
   type ContractApp,
 } from './contract-client.js';
 
-interface LegacyProducts {
-  list(userId: string, filters: object): Promise<unknown>;
-  get(userId: string, id: string): Promise<unknown>;
-}
+import { legacyFixture, masked } from './legacy-fixtures.js';
+
+const legacy = legacyFixture<Record<string, unknown>>('products');
+
 interface Person {
   id: string;
   token: string;
 }
 
-const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
-
 describe('product routes', () => {
   let app: ContractApp;
   let prisma: PrismaService;
-  let legacy: LegacyProducts;
 
   const person = async (): Promise<Person> => {
     const user = await prisma.user.create({
@@ -60,32 +56,6 @@ describe('product routes', () => {
   beforeAll(async () => {
     app = await startContractApp();
     prisma = app.get(PrismaService);
-    const load = createRequire(import.meta.url);
-    const products = load(
-      '@estoque/legacy-api/src/repositories/ProductRepository.js',
-    ) as {
-      list(userId: string, filters: object): Promise<object[]>;
-      findById(userId: string, id: string): Promise<object>;
-    };
-    const movements = load(
-      '@estoque/legacy-api/src/repositories/StockMovementRepository.js',
-    ) as { listByProduct(userId: string, id: string): Promise<object[]> };
-    const dto = load('@estoque/legacy-api/src/dto/v1/productDto.js') as {
-      ProductListDto(row: object): unknown;
-      ProductDetailDto(row: object, movements: object[]): unknown;
-    };
-    // Mesma montagem que o serviço legado removido fazia.
-    legacy = {
-      list: async (userId, filters) =>
-        (await products.list(userId, filters)).map((r) =>
-          dto.ProductListDto(r),
-        ),
-      get: async (userId, id) =>
-        dto.ProductDetailDto(
-          await products.findById(userId, id),
-          await movements.listByProduct(userId, id),
-        ),
-    };
   });
   afterAll(() => app.close());
 
@@ -108,18 +78,18 @@ describe('product routes', () => {
       data: items.map((p) => ({ ...p, userId: me.id })),
     });
 
-    const cases: [string, object][] = [
-      ['', {}],
-      ['?status=out', { status: 'out' }],
-      ['?status=low', { status: 'low' }],
-      ['?status=ok', { status: 'ok' }],
-      ['?category=grocery', { category: 'grocery' }],
-      ['?active=false', { active: false }],
-      ['?active=true&page=2&pageSize=1', { active: true }],
+    const cases = [
+      '',
+      '?status=out',
+      '?status=low',
+      '?status=ok',
+      '?category=grocery',
+      '?active=false',
+      '?active=true&page=2&pageSize=1',
     ];
-    for (const [query, filters] of cases) {
-      expect(await list(me, query)).toEqual({
-        products: plain(await legacy.list(me.id, filters)),
+    for (const query of cases) {
+      expect(masked(await list(me, query))).toEqual({
+        products: legacy[query],
       });
     }
     expect((await list(me)).products).toHaveLength(3);
@@ -202,7 +172,7 @@ describe('product routes', () => {
         note: 'Cadastro inicial',
       },
     ]);
-    expect(loaded).toEqual(plain(await legacy.get(me.id, product.id)));
+    expect(masked(loaded)).toEqual(legacy.detail);
     await app.fail(
       call(me, 'POST', '', { name: 'X', category: 'grains' }),
       422,
@@ -396,22 +366,18 @@ describe('product routes', () => {
       await call(me, 'POST', `/${id}/mark-out`, {}),
     ]) {
       expect(res.status).toBe(200);
-      expect(app.upstreamOf(res)).toBe('nest');
     }
     expect((await detail(me, id)).quantity).toBe(0);
 
     await app.fail(app.call('GET', '/api/products'), 401);
-    await app.expectMigrated(
-      [
-        ['GET', '/api/products'],
-        ['POST', '/api/products'],
-        ['POST', '/api/products/batch'],
-        ['GET', '/api/products/:id'],
-        ['PATCH', '/api/products/:id'],
-        ['DELETE', '/api/products/:id'],
-      ],
-      me.token,
-    );
+    await app.expectDocumented([
+      ['GET', '/api/products'],
+      ['POST', '/api/products'],
+      ['POST', '/api/products/batch'],
+      ['GET', '/api/products/:id'],
+      ['PATCH', '/api/products/:id'],
+      ['DELETE', '/api/products/:id'],
+    ]);
   });
 
   it('logs events without the searched text', async () => {

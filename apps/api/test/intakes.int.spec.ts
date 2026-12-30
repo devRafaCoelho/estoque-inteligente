@@ -154,7 +154,6 @@ describe('intake draft routes', () => {
       body: { storeName: intake.storeName, items: intake.items },
     });
     expect(confirmed.status).toBe(200);
-    expect(app.upstreamOf(confirmed)).toBe('nest');
     const product = await prisma.product.findFirstOrThrow({
       where: { userId: user.id },
     });
@@ -203,17 +202,13 @@ describe('intake draft routes', () => {
   });
 
   it('moves the routes out of legacy [CA-18]', async () => {
-    const { token } = await app.signUp();
-    await app.expectMigrated(
-      [
-        ['GET', '/api/intakes'],
-        ['POST', '/api/intakes'],
-        ['POST', '/api/intakes/clear-drafts'],
-        ['GET', '/api/intakes/:id'],
-        ['PATCH', '/api/intakes/:id'],
-        ['POST', '/api/intakes/:id/cancel'],
-      ],
-      token,
-    );
+    await app.expectDocumented([
+      ['GET', '/api/intakes'],
+      ['POST', '/api/intakes'],
+      ['POST', '/api/intakes/clear-drafts'],
+      ['GET', '/api/intakes/:id'],
+      ['PATCH', '/api/intakes/:id'],
+      ['POST', '/api/intakes/:id/cancel'],
+    ]);
   });
 });

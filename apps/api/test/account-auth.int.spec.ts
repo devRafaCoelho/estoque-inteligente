@@ -68,7 +68,7 @@ describe('auth routes', () => {
     expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
   });
 
-  it('keeps sessions and accounts compatible with legacy [CA-03]', async () => {
+  it('keeps sessions and accounts compatible with legacy [CA-03] [018 CA-03]', async () => {
     const email = uniqueEmail();
     const [row] = await app.sql<{ id: string; email: string }>(
       `INSERT INTO users (first_name, email, password_hash) VALUES ('Bia', $1, $2) RETURNING id, email`,
@@ -77,10 +77,8 @@ describe('auth routes', () => {
     if (!row) throw new Error('missing user');
 
     const { token } = await app.ok(login(email), SessionResponseSchema);
-    const legacy = await app.call('GET', '/api/chat/session', { token });
 
-    expect(legacy.status).toBe(200);
-    expect(app.upstreamOf(legacy)).toBe('legacy');
+    await app.ok(me(token), UserResponseSchema);
     await app.ok(me(app.legacyToken(row)), UserResponseSchema);
   });
 
@@ -103,26 +101,21 @@ describe('auth routes', () => {
     await app.fail(me(token), 404, 'Usuário não encontrado');
   });
 
-  it('serves the migrated routes only from Nest [CA-17]', async () => {
-    const { token } = await app.signUp();
-
-    await app.expectMigrated(
-      [
-        ['POST', '/api/auth/register'],
-        ['POST', '/api/auth/login'],
-        ['GET', '/api/auth/me'],
-        ['POST', '/api/auth/google'],
-        ['POST', '/api/auth/apple'],
-        ['POST', '/api/auth/link/google'],
-        ['POST', '/api/auth/link/apple'],
-        ['POST', '/api/auth/forgot-password'],
-        ['POST', '/api/auth/reset-password'],
-        ['PATCH', '/api/users/me'],
-        ['GET', '/api/users/me/preferences'],
-        ['PATCH', '/api/users/me/preferences'],
-        ['POST', '/api/users/me/password'],
-      ],
-      token,
-    );
+  it('documents its routes [CA-17]', async () => {
+    await app.expectDocumented([
+      ['POST', '/api/auth/register'],
+      ['POST', '/api/auth/login'],
+      ['GET', '/api/auth/me'],
+      ['POST', '/api/auth/google'],
+      ['POST', '/api/auth/apple'],
+      ['POST', '/api/auth/link/google'],
+      ['POST', '/api/auth/link/apple'],
+      ['POST', '/api/auth/forgot-password'],
+      ['POST', '/api/auth/reset-password'],
+      ['PATCH', '/api/users/me'],
+      ['GET', '/api/users/me/preferences'],
+      ['PATCH', '/api/users/me/preferences'],
+      ['POST', '/api/users/me/password'],
+    ]);
   });
 });

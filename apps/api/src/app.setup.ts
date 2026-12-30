@@ -14,12 +14,10 @@ import { setupOpenApi } from './shared/openapi/openapi.js';
 export function setupApp(
   app: INestApplication,
   logger: AppLogger,
-  { standalone = true }: { standalone?: boolean } = {},
 ): INestApplication {
   app.useLogger(app.get(Logger));
   // Antes de qualquer outro middleware, para toda resposta ter id e log.
-  // No processo único, quem registra e desliga é o servidor da frente.
-  if (standalone) app.use(createRequestLogger(logger));
+  app.use(createRequestLogger(logger));
   const { corsOrigins } = app.get<AppConfig>(APP_CONFIG);
   app.enableCors({
     // Requisições sem `Origin` passam; origem desconhecida fica sem liberação.
@@ -27,6 +25,6 @@ export function setupApp(
     exposedHeaders: [REQUEST_ID_HEADER, REPLAYED_HEADER],
   });
   setupOpenApi(app);
-  if (standalone) app.enableShutdownHooks();
+  // O desligamento fica com `startup/shutdown.ts`.
   return app;
 }

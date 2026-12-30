@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -18,14 +18,14 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `chore/ei-193-remove-legacy` | EI-193, EI-194, EI-195, EI-196 | *(execução)* |
+| `feat/ei-191-assistant-routes` | EI-193, EI-194, EI-195, EI-196 | [#91](https://github.com/devRafaCoelho/estoque-inteligente/pull/91) |
 | `docs/ei-197-close-stage-6` | EI-197, EI-198 | *(execução)* |
 
 ---
 
 ## Remoção
 
-- [ ] **EI-193. Servir tudo pelo Nest**
+- [x] **EI-193. Servir tudo pelo Nest**
   - **Atende:** CA-01 (RF-01)
   - **Camada:** api
   - **Depende de:** EI-192
@@ -38,12 +38,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/server.int.spec.ts` (novo) + cenários:
     1. Dado rota desconhecida então 404.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `server.ts` usa o servidor HTTP do Nest; `legacy-bridge/` e o campo `upstream` saíram.
+  - **Resultado:** pass — `test/server.int.spec.ts`: 11 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** O desligamento gracioso continua controlando o mesmo servidor, sem os hooks do Nest.
 
-- [ ] **EI-194. Desvincular os testes do legado**
+- [x] **EI-194. Desvincular os testes do legado**
   - **Atende:** CA-03 (RF-03)
   - **Camada:** api
   - **Depende de:** EI-193
@@ -56,12 +56,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/account-auth.int.spec.ts` (alterar) + cenários:
     1. Dado hash legado então login aceito.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Respostas do legado gravadas em `test/fixtures/legacy/`; token HS256 fixo; fluxo movido para `tools/api-flow.mjs`.
+  - **Resultado:** pass — `account-auth.int.spec.ts` e `pnpm test:e2e` passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-195. Remover `legacy/` do repositório**
+- [x] **EI-195. Remover `legacy/` do repositório**
   - **Atende:** CA-02 (RF-02)
   - **Camada:** infra
   - **Depende de:** EI-194
@@ -74,12 +74,12 @@
   - **Validação:** manual
   - **Teste:** Busca no repositório + cenários:
     1. Dado `git grep` então nada encontrado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `legacy/` e suas referências removidos.
+  - **Resultado:** pass — `git grep` sem referências em código e configuração. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-196. Ajustar a imagem Docker**
+- [x] **EI-196. Ajustar a imagem Docker**
   - **Atende:** CA-04 (RNF-02)
   - **Camada:** infra
   - **Depende de:** EI-195
@@ -92,10 +92,10 @@
   - **Validação:** manual
   - **Teste:** `pnpm test:image` + cenários:
     1. Dado SIGTERM então saída 0.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Imagem e teste de fumaça sem o legado.
+  - **Resultado:** pass — `pnpm test:image` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 
@@ -140,7 +140,7 @@
 ---
 
 ## Decisões tomadas
-1. **Remoção num único PR** — servidor, testes e build dependem uns dos outros.
+1. **Remoção num único PR** — servidor, testes e build dependem uns dos outros. O PR também leva EI-191 e EI-192.
 
 ## Fora de escopo
 - Conversão do web — Etapa 7.

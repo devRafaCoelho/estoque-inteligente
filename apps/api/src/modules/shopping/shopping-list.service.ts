@@ -69,6 +69,14 @@ export class ShoppingListService {
     return this.detail(scope, await this.lists.ensureActive(scope));
   }
 
+  /** Itens pendentes, sem criar a lista quando ela não existe. */
+  async pendingItems(scope: HouseholdScope): Promise<ShoppingItem[]> {
+    const list = await this.lists.findActive(scope);
+    if (!list) return [];
+    const items = await this.lists.items(list.id);
+    return items.filter((i) => !i.checked).map(toItemDto);
+  }
+
   async preview(
     scope: HouseholdScope,
     mode = 'rules',

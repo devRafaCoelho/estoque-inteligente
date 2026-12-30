@@ -19,7 +19,7 @@ const depcruise = path.join(
   'dependency-cruiser.mjs',
 );
 
-const ROOTS = ['apps', 'packages', 'legacy'];
+const ROOTS = ['apps', 'packages'];
 const EXTERNAL = ['zod', '@nestjs/common', '@prisma/client'];
 const INSTALLED = [...EXTERNAL, 'vitest'];
 const MODULES = 'apps/api/src/modules';
@@ -31,13 +31,10 @@ const INVALID = {
   'contracts-independent': [
     [CONTRACTS, 'apps/web/src/main.jsx'],
     [CONTRACTS, 'apps/api/src/main.ts'],
-    [CONTRACTS, 'legacy/api/src/app.js'],
   ],
   'no-cross-app': [
     ['apps/web/src/main.jsx', 'apps/api/src/a.ts'],
-    ['apps/web/src/main.jsx', 'legacy/api/src/app.js'],
     ['apps/api/src/b.ts', 'apps/web/src/b.jsx'],
-    ['legacy/api/src/b.js', 'apps/web/src/b.jsx'],
   ],
   'domain-pure': [
     'inventory/adapters/out/repo.ts',
@@ -68,10 +65,6 @@ const INVALID = {
     ['inventory/inventory.module.ts', 'finance/finance.service.ts'],
     ['inventory/inventory.module.ts', 'shopping/shopping.service.ts'],
   ].map(([from, to]) => [`${MODULES}/${from}`, `${MODULES}/${to}`]),
-  'legacy-bridge-only': [
-    ['apps/api/src/main.ts', 'legacy/api/src/app.js'],
-    [`${SHARED}/outbox.ts`, 'legacy/api/src/app.js'],
-  ],
   'shared-independent': [
     [`${SHARED}/outbox.ts`, `${MODULES}/catalog/catalog.service.ts`],
     [`${SHARED}/outbox.ts`, `${MODULES}/inventory/inventory.module.ts`],

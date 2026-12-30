@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module';
 import { Controller, Get } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
@@ -15,14 +14,8 @@ import {
   HOUSEHOLD_SCOPE_RESOLVER,
   type HouseholdScopeResolver,
 } from '../src/shared/household-scope/household-scope.resolver.js';
-import { createMigratedDatabase, query } from './database.js';
-import { startSingleProcess, type SingleProcess } from './single-process.js';
-
-interface LegacyScope {
-  resolveScope(userId: string): Promise<HouseholdScope>;
-  resolveHouseholdUserIds(userId: string): Promise<string[]>;
-  scopePredicate(scope: HouseholdScope): { clause: string; values: unknown[] };
-}
+import { startApiServer, type TestApiServer } from './api-server.js';
+import { createMigratedDatabase } from './database.js';
 
 @Controller('probe')
 @Scoped()
@@ -34,12 +27,11 @@ class ScopedProbe {
   }
 }
 
-describe('HouseholdScope parity with legacy', () => {
+describe('HouseholdScope resolution', () => {
   let db: string;
-  let s: SingleProcess;
+  let s: TestApiServer;
   let prisma: PrismaService;
   let resolver: HouseholdScopeResolver;
-  let legacy: LegacyScope;
 
   const user = (name: string) =>
     prisma.user.create({
@@ -64,16 +56,13 @@ describe('HouseholdScope parity with legacy', () => {
 
   beforeAll(async () => {
     db = await createMigratedDatabase();
-    s = await startSingleProcess(db, [ScopedProbe]);
+    s = await startApiServer(db, [ScopedProbe]);
     prisma = s.get(PrismaService);
     resolver = s.get<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER);
-    legacy = createRequire(import.meta.url)(
-      '@estoque/legacy-api/src/utils/resolveScope.js',
-    ) as LegacyScope;
   });
   afterAll(() => s.close());
 
-  it('selects the same records and members as legacy [CA-12]', async () => {
+  it('selects the records and members of each scope [CA-12]', async () => {
     const [solo, owner, member, other] = [
       await user('solo'),
       await user('owner'),
@@ -82,30 +71,25 @@ describe('HouseholdScope parity with legacy', () => {
     ];
     const home = await household(owner.id, [member.id]);
     const away = await household(other.id);
-    await product(solo.id);
-    await product(owner.id, home);
-    await product(member.id, home);
+    const mine = (await product(solo.id)).id;
+    const shared = [
+      (await product(owner.id, home)).id,
+      (await product(member.id, home)).id,
+    ].sort();
     // Dados individuais anteriores ao convite ficam fora do escopo da casa.
     await product(member.id);
-    await product(other.id, away);
+    const theirs = (await product(other.id, away)).id;
 
-    const sizes: number[] = [];
-    for (const { id } of [solo, owner, member, other]) {
+    const cases: [string, string | null, string[], string[]][] = [
+      [solo.id, null, [solo.id], [mine]],
+      [owner.id, home, [owner.id, member.id], shared],
+      [member.id, home, [owner.id, member.id], shared],
+      [other.id, away, [other.id], [theirs]],
+    ];
+    for (const [id, householdId, members, ids] of cases) {
       const scope = await resolver.resolve(id);
-      const expected = await legacy.resolveScope(id);
-      expect(scope).toEqual(expected);
-      expect(await resolver.memberIds(scope)).toEqual(
-        await legacy.resolveHouseholdUserIds(id),
-      );
-
-      const { clause, values } = legacy.scopePredicate(expected);
-      const ids = (
-        await query<{ id: string }>(
-          db,
-          `SELECT id FROM products WHERE ${clause} ORDER BY id`,
-          values,
-        )
-      ).map((r) => r.id);
+      expect(scope).toEqual({ userId: id, householdId });
+      expect(await resolver.memberIds(scope)).toEqual(members);
       const viaWhere = await prisma.product.findMany({
         where: scopeWhere(scope),
         orderBy: { id: 'asc' },
@@ -115,9 +99,7 @@ describe('HouseholdScope parity with legacy', () => {
         SELECT p.id FROM products p WHERE ${scopeSql(scope, 'p')} ORDER BY p.id`;
       expect(viaWhere.map((r) => r.id)).toEqual(ids);
       expect(viaSql.map((r) => r.id)).toEqual(ids);
-      sizes.push(ids.length);
     }
-    expect(sizes).toEqual([1, 2, 2, 1]);
   });
 
   it('delivers the scope to a scoped route [CA-12]', async () => {

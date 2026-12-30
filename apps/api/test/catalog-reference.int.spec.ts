@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module';
 import {
   BrazilianStateListResponseSchema,
   CategoryListResponseSchema,
@@ -9,21 +8,15 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startContractApp, type ContractApp } from './contract-client.js';
 
-interface LegacyCatalog {
-  listCategories(): Promise<unknown>;
-  listUnits(): Promise<unknown>;
-  listStates(): Promise<unknown>;
-}
+import { legacyFixture } from './legacy-fixtures.js';
+
+const legacy = legacyFixture<Record<string, unknown>>('reference');
 
 describe('reference routes', () => {
   let app: ContractApp;
-  let legacy: LegacyCatalog;
 
   beforeAll(async () => {
     app = await startContractApp();
-    legacy = createRequire(import.meta.url)(
-      '@estoque/legacy-api/src/services/CatalogService.js',
-    ) as LegacyCatalog;
   });
   afterAll(() => app.close());
 
@@ -58,29 +51,26 @@ describe('reference routes', () => {
         app.call('GET', '/api/product-categories'),
         CategoryListResponseSchema,
       ),
-    ).toEqual(await legacy.listCategories());
+    ).toEqual(legacy.categories);
     expect(
       await app.ok(
         app.call('GET', '/api/stock-units'),
         StockUnitListResponseSchema,
       ),
-    ).toEqual(await legacy.listUnits());
+    ).toEqual(legacy.units);
     expect(
       await app.ok(
         app.call('GET', '/api/brazilian-states'),
         BrazilianStateListResponseSchema,
       ),
-    ).toEqual(await legacy.listStates());
+    ).toEqual(legacy.states);
   });
 
-  it('serves the migrated routes only from Nest [CA-16]', async () => {
-    await app.expectMigrated(
-      [
-        ['GET', '/api/product-categories'],
-        ['GET', '/api/stock-units'],
-        ['GET', '/api/brazilian-states'],
-      ],
-      '',
-    );
+  it('documents its routes [CA-16]', async () => {
+    await app.expectDocumented([
+      ['GET', '/api/product-categories'],
+      ['GET', '/api/stock-units'],
+      ['GET', '/api/brazilian-states'],
+    ]);
   });
 });

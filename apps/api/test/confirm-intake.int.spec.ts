@@ -208,7 +208,7 @@ describe('intake confirmation route', () => {
       totalAmount: 20,
       storeName: 'Antiga',
     });
-    await app.expectMigrated([['POST', '/api/intakes/:id/confirm']], me.token);
+    await app.expectDocumented([['POST', '/api/intakes/:id/confirm']]);
   });
 
   it('confirms 200 items well within the time limit', async () => {
