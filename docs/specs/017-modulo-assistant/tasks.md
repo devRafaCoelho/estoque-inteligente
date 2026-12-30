@@ -1,0 +1,153 @@
+# 017 — Tasks: Módulo do assistente
+
+**Spec:** [spec.md](./spec.md) · [design.md](./design.md)
+**Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
+**Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
+**Status geral:** em planejamento
+
+## Cobertura
+| CA | Tasks |
+|----|-------|
+| CA-01 | EI-191 |
+| CA-02 | EI-187, EI-191, EI-192 |
+| CA-03 | EI-189, EI-192 |
+| CA-04 | EI-189, EI-192 |
+| CA-05 | EI-189, EI-192 |
+| CA-06 | EI-190, EI-192 |
+| CA-07 | EI-188, EI-192 |
+| CA-08 | EI-189, EI-192 |
+| CA-09 | EI-187, EI-192 |
+| CA-10 | EI-197 (spec 018) |
+
+## Pull requests
+| Branch | Tasks | PR |
+|--------|-------|----|
+| `feat/ei-187-assistant-foundation` | EI-187, EI-188, EI-189, EI-190 | *(execução)* |
+| `feat/ei-191-assistant-routes` | EI-191, EI-192 | *(execução)* |
+
+---
+
+## Fundação
+
+- [ ] **EI-187. Definir os contratos do chat**
+  - **Atende:** CA-02, CA-09 (RF-02, RF-06)
+  - **Camada:** contracts
+  - **Depende de:** —
+  - **Problema:** Faltam os schemas do chat.
+  - **Onde:** `packages/contracts/src/chat.ts` (novo).
+  - **Fix:** Criar os schemas.
+  - **Precedente:** `packages/contracts/src/notification.ts`.
+  - **Conceito:** —
+  - **Aceite:** O corpo do web legado é aceito.
+  - **Validação:** unit
+  - **Teste:** `packages/contracts/src/chat.spec.ts` (criar) + cenários:
+    1. Dado `sessionId` nulo então é aceito.
+  - **Done:** *(execução)*
+  - **Resultado:** *(execução)*
+  - **Achados:** *(execução)*
+  - **Aprendizado:** *(execução)*
+
+- [ ] **EI-188. Introduzir a porta `RateLimiter`**
+  - **Atende:** CA-07 (RF-05)
+  - **Camada:** api
+  - **Depende de:** —
+  - **Problema:** O limitador é uma classe concreta e ignora o chat.
+  - **Onde:** `apps/api/src/shared/rate-limit/` (alterar).
+  - **Fix:** Criar a porta assíncrona e ligar `AI_CHAT_DAILY_LIMIT`.
+  - **Precedente:** `DailyRateLimiter`.
+  - **Conceito:** Rate limit — `06-api-rest.md` §8
+  - **Aceite:** Cotas de chat e parse independentes.
+  - **Validação:** unit
+  - **Teste:** `apps/api/src/shared/rate-limit/rate-limit.spec.ts` (estender) + cenários:
+    1. Dado cota de chat esgotada então parse segue livre.
+  - **Done:** *(execução)*
+  - **Resultado:** *(execução)*
+  - **Achados:** *(execução)*
+  - **Aprendizado:** *(execução)*
+
+- [ ] **EI-189. Modelar contexto e ferramentas**
+  - **Atende:** CA-03, CA-04, CA-05, CA-08 (RF-03)
+  - **Camada:** api
+  - **Depende de:** —
+  - **Problema:** As ferramentas vivem no legado.
+  - **Onde:** `apps/api/src/modules/assistant/domain/` e `application/` (novos).
+  - **Fix:** Portar contexto, heurística e as cinco ferramentas.
+  - **Precedente:** `modules/notifications/`.
+  - **Conceito:** Hexagonal — `04-arquitetura.md` §4
+  - **Aceite:** Ferramentas testadas em memória.
+  - **Validação:** unit
+  - **Teste:** `apps/api/src/modules/assistant/application/assistant.spec.ts` (criar) + cenários:
+    1. Dado "comprei 2kg de arroz" então rascunho.
+  - **Done:** *(execução)*
+  - **Resultado:** *(execução)*
+  - **Achados:** *(execução)*
+  - **Aprendizado:** *(execução)*
+
+- [ ] **EI-190. Implementar o adapter de IA**
+  - **Atende:** CA-06 (RF-04)
+  - **Camada:** api
+  - **Depende de:** EI-189
+  - **Problema:** Falta um `LlmProvider`.
+  - **Onde:** `apps/api/src/modules/assistant/adapters/out/gemini-llm-provider.ts` (novo).
+  - **Fix:** Chamar `chat/completions` com ferramentas e prazo.
+  - **Precedente:** `modules/inventory/adapters/out/ai/ai-client.ts`.
+  - **Conceito:** Adapter — `04-arquitetura.md` §7
+  - **Aceite:** Respostas e falhas são traduzidas.
+  - **Validação:** unit
+  - **Teste:** `apps/api/src/modules/assistant/adapters/out/gemini-llm-provider.spec.ts` (criar) + cenários:
+    1. Dado prazo esgotado então falha classificada.
+  - **Done:** *(execução)*
+  - **Resultado:** *(execução)*
+  - **Achados:** *(execução)*
+  - **Aprendizado:** *(execução)*
+
+---
+
+## API
+
+- [ ] **EI-191. Persistir conversas**
+  - **Atende:** CA-01, CA-02 (RF-01, RF-02)
+  - **Camada:** api
+  - **Depende de:** EI-189
+  - **Problema:** Falta o repositório.
+  - **Onde:** `apps/api/src/modules/assistant/adapters/out/prisma-chat-repository.ts` (novo).
+  - **Fix:** Implementar com Prisma.
+  - **Precedente:** `PrismaNotificationRepository`.
+  - **Conceito:** —
+  - **Aceite:** Ordem e isolamento garantidos.
+  - **Validação:** integration
+  - **Teste:** `apps/api/src/modules/assistant/adapters/out/prisma-chat-repository.int.spec.ts` (criar) + cenários:
+    1. Dado aberturas paralelas então uma conversa.
+  - **Done:** *(execução)*
+  - **Resultado:** *(execução)*
+  - **Achados:** *(execução)*
+  - **Aprendizado:** *(execução)*
+
+- [ ] **EI-192. Migrar as rotas do chat**
+  - **Atende:** CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-08, CA-09 (RF-01 a RF-06)
+  - **Camada:** api
+  - **Depende de:** EI-191
+  - **Problema:** As rotas seguem no legado.
+  - **Onde:** `apps/api/src/modules/assistant/adapters/` (novo) e pontes legadas (remover).
+  - **Fix:** Ligar os módulos, expor as rotas e remover as pontes.
+  - **Precedente:** `NotificationsModule`.
+  - **Conceito:** —
+  - **Aceite:** Respostas dentro do contrato.
+  - **Validação:** contract
+  - **Teste:** `apps/api/test/assistant.int.spec.ts` (criar) + cenários:
+    1. Dado limite atingido então 429.
+  - **Done:** *(execução)*
+  - **Resultado:** *(execução)*
+  - **Achados:** *(execução)*
+  - **Aprendizado:** *(execução)*
+
+---
+
+## Decisões tomadas
+1. **Validação de navegador única** no fim da etapa (EI-197).
+
+## Fora de escopo
+- Novas ferramentas — fora da spec.
+
+## Follow-ups
+- —

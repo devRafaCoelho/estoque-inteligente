@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 6](./05-roadmap.md#etapa-6--notificações-e-assistente-desligar-o-legado) — ainda não iniciada.
+**Etapa atual:** [Etapa 6](./05-roadmap.md#etapa-6--notificações-e-assistente-desligar-o-legado) — em andamento.
 
 ## O que existe hoje
 
@@ -35,7 +35,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Ler as seções do material citadas na Etapa 6 do [roadmap](./05-roadmap.md#etapa-6--notificações-e-assistente-desligar-o-legado).
-2. Especificar `016-modulo-notifications` com `especificar-feature`, começando em EI-178. Na Etapa 6, substituir as implementações de `legacy-bridge/compat/` e as pontes do assistente, e decidir se o agendador dispensa a reavaliação de alertas antes do painel ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
+2. Executar as specs [016](./specs/016-modulo-notifications/spec.md), [017](./specs/017-modulo-assistant/spec.md) e [018](./specs/018-desligar-legado/spec.md), começando em EI-178. Na Etapa 6, substituir as implementações de `legacy-bridge/compat/` e as pontes do assistente, e decidir se o agendador dispensa a reavaliação de alertas antes do painel ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
 
 ### Pendências que não bloqueiam
 
