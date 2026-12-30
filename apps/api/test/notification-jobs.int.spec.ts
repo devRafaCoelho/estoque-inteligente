@@ -55,7 +55,7 @@ describe('notification jobs', () => {
     const b = await subscriber();
     const gone = await subscriber();
     await a.product('Arroz', 0);
-    await b.markOut(await b.product('Sal', 2));
+    await b.stockOut(await b.product('Sal', 2), 2);
     await gone.product('Café', 0);
     await gone.call('DELETE', '/api/users/me');
 

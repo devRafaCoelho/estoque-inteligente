@@ -18,7 +18,7 @@ export const ProblemExtensionsSchema = z.object({
 });
 export type ProblemExtensions = z.infer<typeof ProblemExtensionsSchema>;
 
-/** Corpo de erro no formato RFC 9457, com os campos de compatibilidade do ADR-0020. */
+/** Corpo de erro no formato RFC 9457. */
 export const ProblemDetailsSchema = ProblemExtensionsSchema.extend({
   type: z.string(),
   title: z.string(),
@@ -26,11 +26,5 @@ export const ProblemDetailsSchema = ProblemExtensionsSchema.extend({
   detail: z.string(),
   instance: z.string(),
   errors: z.array(FieldErrorSchema).optional(),
-  // Compatibilidade com o web legado: igual a `detail`.
-  error: z.string(),
-  // Compatibilidade com o web legado: lista de mensagens ou objeto.
-  details: z
-    .union([z.array(z.string()), z.record(z.string(), z.unknown())])
-    .optional(),
 });
 export type ProblemDetails = z.infer<typeof ProblemDetailsSchema>;

@@ -43,9 +43,9 @@ export class RateLimitGuard implements CanActivate {
       return true;
     } catch (error) {
       if (error instanceof ProblemException) {
-        const details = error.problem.details;
-        if (details && !Array.isArray(details)) {
-          res.setHeader('X-RateLimit-Limit', String(details.limit));
+        const limit = error.problem.extensions?.limit;
+        if (limit !== undefined) {
+          res.setHeader('X-RateLimit-Limit', String(limit));
         }
         res.setHeader('X-RateLimit-Remaining', '0');
         res.setHeader('Retry-After', '3600');

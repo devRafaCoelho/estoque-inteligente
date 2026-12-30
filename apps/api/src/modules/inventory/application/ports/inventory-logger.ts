@@ -22,11 +22,6 @@ export interface InventoryLogger {
     itemCount: number;
     discardedCount: number;
   }): void;
-  quickStockOut(event: {
-    kind: 'consume' | 'mark_out';
-    productId: string;
-    userId: string;
-  }): void;
   stockOutConfirmed(event: {
     stockOutId: string;
     userId: string;

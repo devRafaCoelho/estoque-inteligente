@@ -166,7 +166,7 @@ describe('intake confirmation route', () => {
     expect(dated.purchase?.purchasedAt).toBe('2026-11-10T00:00:00.000Z');
   });
 
-  it('applies once with or without a key [CA-07] [CA-08] [CA-09]', async () => {
+  it('applies once with distinct or equal keys [CA-07] [CA-08] [CA-09]', async () => {
     const me = await person();
     const items = [item('Arroz', 1, { unitPrice: 2 })];
     const plain = await me.draft();
@@ -185,6 +185,24 @@ describe('intake confirmation route', () => {
     const again = await me.confirm(keyed, items, 'k');
     expect(again.headers.get('idempotent-replayed')).toBe('true');
     expect(await ok(Promise.resolve(again))).toEqual(a);
+    expect((await me.products())[0]?.quantity.toNumber()).toBe(2);
+  });
+
+  it('refuses a confirmation without a key [022 CA-04]', async () => {
+    const me = await person();
+    await me.add(2);
+    const id = await me.draft();
+
+    const problem = await app.fail(
+      app.call('POST', `/api/intakes/${id}/confirm`, {
+        token: me.token,
+        body: { items: [item('Arroz', 1)] },
+        withoutIdempotencyKey: true,
+      }),
+      422,
+    );
+
+    expect(problem.errors?.[0]?.field).toBe('Idempotency-Key');
     expect((await me.products())[0]?.quantity.toNumber()).toBe(2);
   });
 

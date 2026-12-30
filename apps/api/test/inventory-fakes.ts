@@ -16,9 +16,6 @@ import {
   IntakeNotDraftError,
   StockOutNotDraftError,
 } from '../src/modules/inventory/domain/errors.js';
-import { QuickStockOut } from '../src/modules/inventory/application/quick-stock-out.js';
-import { QuickConsume } from '../src/modules/inventory/application/use-cases/quick-consume.js';
-import { QuickMarkOut } from '../src/modules/inventory/application/use-cases/quick-mark-out.js';
 import { CancelStockOut } from '../src/modules/inventory/application/use-cases/cancel-stock-out.js';
 import { ClearStockOutDrafts } from '../src/modules/inventory/application/use-cases/clear-stock-out-drafts.js';
 import { CreateStockOutDraft } from '../src/modules/inventory/application/use-cases/create-stock-out-draft.js';
@@ -473,9 +470,6 @@ export class RecordingLogger implements InventoryLogger {
   stockOutDrafted(f: object) {
     this.record('stockOutDrafted', f);
   }
-  quickStockOut(f: object) {
-    this.record('quickStockOut', f);
-  }
   stockOutConfirmed(f: object) {
     this.record('stockOutConfirmed', f);
   }
@@ -683,7 +677,6 @@ export function stockOutFakes() {
   const events = new InMemoryEventPublisher();
   const confirmer = new Confirmer(uow, new InMemoryIdempotencyGuard());
   const intakes = new InMemoryIntakeRepository();
-  const quick = new QuickStockOut(uow, f.apply, catalog, events, clock, logger);
   return {
     ...f,
     stockOuts,
@@ -712,8 +705,6 @@ export function stockOutFakes() {
       clock,
       logger,
     ),
-    consume: new QuickConsume(quick),
-    markOut: new QuickMarkOut(quick),
     product: (
       name: string,
       quantity: number,

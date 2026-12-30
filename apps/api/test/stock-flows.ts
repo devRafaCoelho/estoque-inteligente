@@ -2,7 +2,6 @@ import {
   HouseholdResponseSchema,
   IntakeConfirmResponseSchema,
   IntakeResponseSchema,
-  ProductResponseSchema,
   StockOutConfirmResponseSchema,
   StockOutResponseSchema,
 } from '@estoque/contracts';
@@ -76,18 +75,6 @@ export async function stockUser(app: ContractApp) {
           items: [{ productId, name: 'Item', quantity, unit: 'un' }],
         }),
         StockOutConfirmResponseSchema,
-      );
-    },
-    async consume(productId: string, quantity: number) {
-      return app.ok(
-        call('POST', `/api/products/${productId}/consume`, { quantity }),
-        ProductResponseSchema,
-      );
-    },
-    async markOut(productId: string) {
-      return app.ok(
-        call('POST', `/api/products/${productId}/mark-out`, {}),
-        ProductResponseSchema,
       );
     },
     async product(

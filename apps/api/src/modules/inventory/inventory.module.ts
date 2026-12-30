@@ -107,9 +107,6 @@ import {
 } from './application/ports/stock-ledger.js';
 import { PrismaStockOutRepository } from './adapters/out/persistence/prisma-stock-out-repository.js';
 import { StockOutsController } from './adapters/in/http/stock-outs.controller.js';
-import { QuickStockOut } from './application/quick-stock-out.js';
-import { QuickConsume } from './application/use-cases/quick-consume.js';
-import { QuickMarkOut } from './application/use-cases/quick-mark-out.js';
 import { ApplyStockChanges } from './application/use-cases/apply-stock-changes.js';
 import {
   EVENT_PUBLISHER,
@@ -117,7 +114,6 @@ import {
 } from './application/ports/event-publisher.js';
 import { OutboxEventPublisher } from './adapters/out/outbox-event-publisher.js';
 import { Outbox } from '../../shared/outbox/outbox.js';
-import { QuickStockOutController } from './adapters/in/http/quick-stock-out.controller.js';
 import { Confirmer } from './application/confirmation.js';
 import { ConfirmStockOut } from './application/use-cases/confirm-stock-out.js';
 import {
@@ -179,12 +175,7 @@ const confirmer = dep<Confirmer>(Confirmer);
 const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
 
 @Module({
-  controllers: [
-    IntakesController,
-    NfController,
-    StockOutsController,
-    QuickStockOutController,
-  ],
+  controllers: [IntakesController, NfController, StockOutsController],
   providers: [
     provide(
       INTAKE_REPOSITORY,
@@ -267,9 +258,6 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       [dep<Outbox>(Outbox)],
       (outbox) => new OutboxEventPublisher(outbox),
     ),
-    useCase(QuickStockOut, uow, apply, catalog, events, clock, logger),
-    useCase(QuickConsume, dep<QuickStockOut>(QuickStockOut)),
-    useCase(QuickMarkOut, dep<QuickStockOut>(QuickStockOut)),
     provide(
       IDEMPOTENCY_GUARD,
       [dep<IdempotencyStore>(IdempotencyStore)],

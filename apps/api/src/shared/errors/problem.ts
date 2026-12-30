@@ -1,12 +1,14 @@
-import type { FieldError, ProblemDetails } from '@estoque/contracts';
-
-export type LegacyDetails = NonNullable<ProblemDetails['details']>;
+import type {
+  FieldError,
+  ProblemDetails,
+  ProblemExtensions,
+} from '@estoque/contracts';
 
 export interface Problem {
   status: number;
   detail?: string;
   errors?: FieldError[];
-  details?: LegacyDetails;
+  extensions?: ProblemExtensions;
 }
 
 interface ProblemKind {
@@ -113,13 +115,12 @@ export function toProblemDetails(
   const kind = kindOf(problem.status);
   const detail = problem.detail ?? kind.detail;
   return {
+    ...problem.extensions,
     type: `urn:estoque-inteligente:problem:${kind.code}`,
     title: kind.title,
     status: problem.status,
     detail,
     instance,
     ...(problem.errors && { errors: problem.errors }),
-    error: detail,
-    ...(problem.details && { details: problem.details }),
   };
 }

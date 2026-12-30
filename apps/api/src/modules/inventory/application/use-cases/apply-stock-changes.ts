@@ -14,8 +14,6 @@ export type StockOperation = { readonly productId: string } & (
       readonly allowZero?: boolean;
       readonly itemName?: string;
     }
-  | { readonly kind: 'empty' }
-  | { readonly kind: 'correct'; readonly quantity: Quantity }
 );
 
 /** Decide a variação, acomodando unidades diferentes como o legado. */
@@ -28,10 +26,6 @@ function decide(balance: StockBalance, op: StockOperation): StockChange {
         allowZero: op.allowZero,
         itemName: op.itemName,
       });
-    case 'empty':
-      return balance.empty();
-    case 'correct':
-      return balance.correct(op.quantity.relabel(balance.unit));
   }
 }
 

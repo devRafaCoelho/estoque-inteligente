@@ -1,6 +1,8 @@
 // Teste de fluxo da API v1 — alimenta o banco com usuário + produtos via HTTP.
 // Requer o servidor rodando em BASE_URL. Executado por `pnpm test:e2e`.
 
+import { randomUUID } from 'node:crypto';
+
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3001';
 
 let passed = 0;
@@ -16,12 +18,13 @@ function assert(cond, label) {
   }
 }
 
-async function api(path, { method = 'GET', token, body } = {}) {
+async function api(path, { method = 'GET', token, body, key } = {}) {
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(key ? { 'Idempotency-Key': key } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -32,6 +35,25 @@ async function api(path, { method = 'GET', token, body } = {}) {
     data = null;
   }
   return { status: res.status, data };
+}
+
+const confirm = (path, token, items) =>
+  api(`${path}/confirm`, {
+    method: 'POST',
+    token,
+    body: { items },
+    key: randomUUID(),
+  });
+
+async function stockOut(token, { id, name, unit }, quantity) {
+  const draft = await api('/api/stock-outs', {
+    method: 'POST',
+    token,
+    body: { items: [{ productId: id }] },
+  });
+  return confirm(`/api/stock-outs/${draft.data.stockOut.id}`, token, [
+    { productId: id, name, unit, quantity },
+  ]);
 }
 
 async function main() {
@@ -129,10 +151,43 @@ async function main() {
       minQuantity: 3,
     },
   ];
-  for (const p of seed) {
+  const withBalance = await api('/api/products', {
+    method: 'POST',
+    token,
+    body: seed[0],
+  });
+  assert(withBalance.status === 422, 'criar produto com saldo retorna 422');
+  const items = [];
+  for (const { quantity, ...p } of seed) {
     const r = await api('/api/products', { method: 'POST', token, body: p });
     assert(r.status === 201, `cria produto ${p.name} (201)`);
+    if (quantity > 0) {
+      const { name, unit, category } = p;
+      items.push({
+        productId: r.data.product.id,
+        name,
+        unit,
+        category,
+        quantity,
+      });
+    }
   }
+
+  const draft = await api('/api/intakes', {
+    method: 'POST',
+    token,
+    body: { items },
+  });
+  assert(draft.status === 201, 'POST /api/intakes cria rascunho (201)');
+  const intakePath = `/api/intakes/${draft.data.intake.id}`;
+  const noKey = await api(`${intakePath}/confirm`, {
+    method: 'POST',
+    token,
+    body: { items },
+  });
+  assert(noKey.status === 422, 'confirmar sem Idempotency-Key retorna 422');
+  const intake = await confirm(intakePath, token, items);
+  assert(intake.status === 200, 'entrada confirmada grava o saldo');
 
   // 6. Listar todos
   const listAll = await api('/api/products', { token });
@@ -167,35 +222,24 @@ async function main() {
   // 9. Consumir Arroz (5 -> 3)
   console.log('\n[Movimentos] Consumo e baixa');
   const arroz = byName['Arroz'];
-  const consume = await api(`/api/products/${arroz.id}/consume`, {
-    method: 'POST',
-    token,
-    body: { quantity: 2, note: 'Almoço da semana' },
-  });
+  const consume = await stockOut(token, arroz, 2);
   assert(
-    consume.status === 200 && consume.data.product.quantity === 3,
-    'consume reduz Arroz para 3',
+    consume.status === 200 && consume.data.products[0].quantity === 3,
+    'baixa reduz Arroz para 3',
   );
 
   // 9b. Consumir mais que o estoque -> 400
-  const overConsume = await api(`/api/products/${arroz.id}/consume`, {
-    method: 'POST',
-    token,
-    body: { quantity: 999 },
-  });
+  const overConsume = await stockOut(token, arroz, 999);
   assert(overConsume.status === 400, 'consumir acima do estoque retorna 400');
 
-  // 10. Mark-out Leite
+  // 10. Zerar Leite
   const leite = byName['Leite'];
-  const markOut = await api(`/api/products/${leite.id}/mark-out`, {
-    method: 'POST',
-    token,
-  });
+  const markOut = await stockOut(token, leite, leite.quantity);
   assert(
     markOut.status === 200 &&
-      markOut.data.product.quantity === 0 &&
-      markOut.data.product.stockStatus === 'out',
-    'mark-out zera Leite',
+      markOut.data.products[0].quantity === 0 &&
+      markOut.data.products[0].stockStatus === 'out',
+    'baixa total zera Leite',
   );
 
   // 11. Detalhe com histórico de movimentos

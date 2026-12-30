@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ProductConsumeRequestSchema,
   StockOutCreateRequestSchema,
   StockOutUpdateRequestSchema,
 } from './stock-out.js';
@@ -27,9 +26,6 @@ describe('stock-out contracts', () => {
       ],
     };
     expect(StockOutUpdateRequestSchema.parse(body)).toEqual(body);
-    expect(
-      ProductConsumeRequestSchema.parse({ quantity: 2, note: null }),
-    ).toEqual({ quantity: 2, note: null });
   });
 
   it('defaults the source and limits drafts [CA-04] [CA-13]', () => {
@@ -42,15 +38,6 @@ describe('stock-out contracts', () => {
     expect(
       StockOutUpdateRequestSchema.safeParse({ items: Array(201).fill(item) })
         .success,
-    ).toBe(false);
-  });
-
-  it('limits the shortcut note [CA-09]', () => {
-    expect(
-      ProductConsumeRequestSchema.safeParse({
-        quantity: 1,
-        note: 'x'.repeat(1001),
-      }).success,
     ).toBe(false);
   });
 });

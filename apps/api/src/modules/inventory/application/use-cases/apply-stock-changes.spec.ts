@@ -68,38 +68,36 @@ describe('ApplyStockChanges', () => {
       ),
     ).rejects.toThrow(InsufficientStockError);
     await expect(
-      apply.execute(scope, [{ kind: 'empty', productId: 'missing' }], {
-        origin: 'quick_mark_out',
-      }),
+      apply.execute(
+        scope,
+        [{ kind: 'decrease', productId: 'missing', quantity: un(1) }],
+        { origin: 'stock_out' },
+      ),
     ).rejects.toThrow(StockProductNotFoundError);
 
     expect(ledger.balanceOf(productId)).toBe(5);
     expect(ledger.movements).toHaveLength(0);
   });
 
-  it('handles corrections, emptying and mismatched units', async () => {
+  it('handles mismatched units', async () => {
     const { scope, ledger, apply } = inventoryFakes();
     const productId = ledger.add(scope, 5);
 
-    const [corrected, added, removed, emptied] = await apply.execute(
+    const [added, removed] = await apply.execute(
       scope,
       [
-        { kind: 'correct', productId, quantity: un(7) },
         { kind: 'increase', productId, quantity: Quantity.of(1, 'kg') },
         { kind: 'decrease', productId, quantity: un(2) },
-        { kind: 'empty', productId },
       ],
-      { origin: 'correction' },
+      { origin: 'intake' },
     );
 
-    expect(corrected?.movement).toBeNull();
     expect(added?.movement?.quantity.unit).toBe('kg');
-    expect(removed?.balance.quantity.value).toBe(6);
+    expect(removed?.balance.quantity.value).toBe(4);
     expect(removed?.balance.unit).toBe('kg');
-    expect(emptied?.balance.quantity.value).toBe(0);
     expect(ledger.audits[0]).toMatchObject({
       actorId: scope.userId,
-      origin: 'correction',
+      origin: 'intake',
     });
   });
 });

@@ -63,34 +63,33 @@ describe('ProductService', () => {
       kind: 'bad-request',
       issues: [{ field: 'products.0' }],
     });
-    await f.flush();
     expect(f.alerted).toEqual([]);
   });
 
-  it('ignores a failure while announcing a batch [CA-15]', async () => {
-    f.failures.alerts = true;
-
+  it('creates empty products without announcing the batch [022 CA-02]', async () => {
     const result = await f.service.createBatch(f.scope, [productInput('Sal')]);
-    await f.flush();
 
-    expect(result.createdCount).toBe(1);
-    expect(f.events).toContainEqual(
-      expect.objectContaining({ event: 'catalog.event_failed' }),
-    );
+    expect(result.created).toMatchObject([{ quantity: 0, stockStatus: 'out' }]);
+    expect(f.alerted).toEqual([]);
   });
 
   it('updates and removes a product [CA-10, CA-11]', async () => {
-    const { id } = await f.service.create(f.scope, productInput('Sal', 3));
+    const { id } = await f.service.create(f.scope, productInput('Sal'));
 
-    expect(await f.service.update(f.scope, id, { quantity: 1 })).toMatchObject({
-      quantity: 1,
-      stockStatus: 'low',
+    expect(
+      await f.service.update(f.scope, id, {
+        minQuantity: 4,
+      }),
+    ).toMatchObject({
+      minQuantity: 4,
+      quantity: 0,
     });
     expect(await f.service.remove(f.scope, id)).toEqual({
       deleted: true,
       productId: id,
     });
     expect(f.cleaned).toEqual([id]);
+    expect(f.alerted).toEqual([f.scope.userId]);
     await expect(f.service.get(f.scope, id)).rejects.toMatchObject({
       kind: 'not-found',
     });

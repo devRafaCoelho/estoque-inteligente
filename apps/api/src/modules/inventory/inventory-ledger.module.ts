@@ -64,9 +64,9 @@ import { ListStockHistory } from './application/use-cases/list-stock-history.js'
     },
     {
       provide: PRODUCT_STOCK,
-      inject: [ApplyStockChanges, ListStockHistory],
-      useFactory: (apply: ApplyStockChanges, history: ListStockHistory) =>
-        new ProductStockAdapter(apply, history),
+      inject: [ListStockHistory],
+      useFactory: (history: ListStockHistory) =>
+        new ProductStockAdapter(history),
     },
   ],
   exports: [

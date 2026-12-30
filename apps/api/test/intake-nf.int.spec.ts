@@ -2,6 +2,7 @@ import {
   IntakeResponseSchema,
   NfCoverageResponseSchema,
   NfStatsResponseSchema,
+  ProblemExtensionsSchema,
 } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -10,6 +11,9 @@ import {
 } from '../src/modules/inventory/adapters/out/nf/portal-client.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
 import { fakePortals, NF_SAMPLES, nfKey, nfQr } from './fake-nf.js';
+
+const extensionsOf = (problem: unknown) =>
+  ProblemExtensionsSchema.parse(problem);
 
 describe('invoice routes', () => {
   let app: ContractApp;
@@ -59,13 +63,15 @@ describe('invoice routes', () => {
     );
   });
 
-  it('keeps legacy errors and records attempts [CA-07] [CA-15]', async () => {
+  it('answers with typed extensions and records attempts [CA-07] [CA-15]', async () => {
     const { token } = await app.signUp();
     expect(
-      (await app.fail(parse(token, { accessKey: '123' }), 400)).details,
+      extensionsOf(await app.fail(parse(token, { accessKey: '123' }), 400)),
     ).toEqual({ code: 'nf_invalid_payload', reason: 'notFound' });
     expect(
-      (await app.fail(parse(token, { accessKey: nfKey('AM') }), 422)).details,
+      extensionsOf(
+        await app.fail(parse(token, { accessKey: nfKey('AM') }), 422),
+      ),
     ).toEqual({
       code: 'nf_uf_unsupported',
       stateCode: 'AM',
@@ -77,11 +83,15 @@ describe('invoice routes', () => {
         throw new Error('down');
       };
       expect(
-        (await app.fail(parse(token, { accessKey: nfKey('SP') }), 502)).details,
+        extensionsOf(
+          await app.fail(parse(token, { accessKey: nfKey('SP') }), 502),
+        ),
       ).toEqual({ code: 'nf_fetch_failed', fallback: 'photo' });
       portal = async () => new Response('<p>nada</p>');
       expect(
-        (await app.fail(parse(token, { accessKey: nfKey('SP') }), 422)).details,
+        extensionsOf(
+          await app.fail(parse(token, { accessKey: nfKey('SP') }), 422),
+        ),
       ).toMatchObject({ code: 'nf_empty_items', fallback: 'photo' });
     } finally {
       portal = fakePortals;

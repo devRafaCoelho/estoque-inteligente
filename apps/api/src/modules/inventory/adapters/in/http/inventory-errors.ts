@@ -20,7 +20,7 @@ import {
   type ReceiptFailure,
 } from '../../../domain/errors.js';
 
-// Só os códigos que o legado expunha seguem em `details`.
+// Só os códigos úteis ao cliente seguem como extensão.
 const RECEIPT: Partial<Record<ReceiptFailure, [number, boolean]>> = {
   ai_not_configured: [503, false],
   empty_image: [400, false],
@@ -44,20 +44,19 @@ export function toProblem(error: InventoryError): Problem {
     return {
       status: 400,
       detail,
-      details: { code: 'nf_invalid_payload', reason: error.reason },
+      extensions: { code: 'nf_invalid_payload', reason: error.reason },
     };
   }
   if (error instanceof NfCollectionError) {
-    const { stateCode, supported, consultaUrl, portalMessage } = error.info;
+    const { stateCode, supported, consultaUrl } = error.info;
     return {
       status: NF_GATEWAY.has(error.code) ? 502 : 422,
       detail: error.detail,
-      details: {
+      extensions: {
         code: error.code,
         ...(stateCode && { stateCode }),
         ...(supported && { supported }),
         ...(consultaUrl && { consultaUrl }),
-        ...(portalMessage && { portalMessage }),
         fallback: 'photo',
       },
     };
@@ -65,7 +64,7 @@ export function toProblem(error: InventoryError): Problem {
   if (error instanceof ReceiptParseError) {
     const [status, exposed] = RECEIPT[error.code] ?? [422, false];
     return exposed
-      ? { status, detail, details: { code: error.code } }
+      ? { status, detail, extensions: { code: error.code } }
       : { status, detail };
   }
   if (

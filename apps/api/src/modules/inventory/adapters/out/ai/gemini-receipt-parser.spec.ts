@@ -60,7 +60,7 @@ describe('GeminiReceiptParser', () => {
       parserFor(fetcher, logger).parse(image, []),
     );
     expect(problem.status).toBe(expected);
-    expect(problem.details).toEqual(code ? { code } : undefined);
+    expect(problem.extensions).toEqual(code ? { code } : undefined);
     expect(logger.events).toHaveLength(1);
     expect(Object.keys(logger.events[0] ?? {})).toEqual(['event', 'code']);
   });

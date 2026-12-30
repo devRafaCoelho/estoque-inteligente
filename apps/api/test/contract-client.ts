@@ -30,12 +30,24 @@ export async function startContractApp(
       token?: string;
       body?: unknown;
       headers?: Record<string, string>;
+      /** Omite a chave que as confirmações recebem por padrão. */
+      withoutIdempotencyKey?: boolean;
     } = {},
   ) =>
     fetch(s.url + path, {
       method,
       headers: {
-        ...options.headers,
+        ...(method === 'POST' &&
+          path.endsWith('/confirm') &&
+          !options.withoutIdempotencyKey && {
+            'idempotency-key': randomUUID(),
+          }),
+        ...Object.fromEntries(
+          Object.entries(options.headers ?? {}).map(([name, value]) => [
+            name.toLowerCase(),
+            value,
+          ]),
+        ),
         ...(options.token && { Authorization: `Bearer ${options.token}` }),
         ...(options.body !== undefined && {
           'Content-Type': 'application/json',

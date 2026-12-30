@@ -41,7 +41,7 @@ export type IntakeConfirmedEvent = z.infer<typeof IntakeConfirmedEventSchema>;
 export const StockOutConfirmedEventSchema = z.object({
   type: z.literal('StockOutConfirmed'),
   ...origin,
-  /** Nulo nos atalhos de baixa (ADR-0026). */
+  /** Nulo só em eventos antigos dos atalhos de baixa (ADR-0032). */
   stockOutId: id.nullable(),
   items: z.array(
     z.object({
@@ -56,7 +56,7 @@ export type StockOutConfirmedEvent = z.infer<
   typeof StockOutConfirmedEventSchema
 >;
 
-/** Lote de produtos criado ou produto excluído (ADR-0030). */
+/** Produto excluído (ADR-0030). `batch_created` só existe em eventos antigos. */
 export const CatalogChangedEventSchema = z.object({
   type: z.literal('CatalogChanged'),
   ...origin,

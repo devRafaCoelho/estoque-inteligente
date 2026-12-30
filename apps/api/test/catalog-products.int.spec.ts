@@ -45,6 +45,33 @@ describe('product routes', () => {
         201,
       )
     ).product;
+  /** Produto com o saldo e o histórico gravados antes do ADR-0032. */
+  const stocked = async (
+    who: Person,
+    {
+      quantity,
+      ...body
+    }: { name: string; quantity: number; unit?: 'un' | 'kg' },
+  ) => {
+    const { id } = await create(who, body);
+    await prisma.product.update({
+      where: { id },
+      data: { quantity, lastPurchasedAt: new Date() },
+    });
+    await prisma.stockMovement.create({
+      data: {
+        userId: who.id,
+        productId: id,
+        type: 'in',
+        quantity,
+        unit: body.unit ?? 'un',
+        quantityBefore: 0,
+        quantityAfter: quantity,
+        note: 'Cadastro inicial',
+      },
+    });
+    return { id };
+  };
   const list = (who: Person, query = '') =>
     app.ok(call(who, 'GET', query), ProductListResponseSchema);
   const detail = async (who: Person, id: string) =>
@@ -143,25 +170,26 @@ describe('product routes', () => {
     await app.fail(call(me, 'GET', '?cursor=invalid'), 422, 'Cursor inválido');
   });
 
-  it('creates a product with its initial movement [CA-06, CA-07]', async () => {
+  it('creates an empty product and reads old movements [CA-06, CA-07]', async () => {
     const me = await person();
-
-    const product = await create(me, {
+    const body = {
       name: 'Arroz',
-      quantity: 5,
-      unit: 'kg',
+      unit: 'kg' as const,
       category: 'grocery',
       avgUnitPrice: 6.5,
       repurchaseDays: 30,
       notes: '',
-    });
+    };
 
-    expect(product).toMatchObject({
-      quantity: 5,
-      stockStatus: 'ok',
+    const fresh = await create(await person(), body);
+    expect(fresh).toMatchObject({
+      quantity: 0,
+      stockStatus: 'out',
+      lastPurchasedAt: null,
       movements: [],
     });
-    expect(product.lastPurchasedAt).not.toBeNull();
+
+    const product = await stocked(me, { ...body, quantity: 5 });
     const loaded = await detail(me, product.id);
     expect(loaded.movements).toMatchObject([
       {
@@ -207,12 +235,12 @@ describe('product routes', () => {
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
   });
 
-  it('creates batches partially and refreshes alerts [CA-09, CA-15]', async () => {
+  it('creates batches partially without raising alerts [CA-09, CA-15]', async () => {
     const me = await person();
-    await create(me, { name: 'Arroz', quantity: 5 });
+    await stocked(me, { name: 'Arroz', quantity: 5 });
 
     const result = await app.ok(
-      batch(me, [{ name: 'Café', quantity: 0 }, { name: 'arroz' }]),
+      batch(me, [{ name: 'Café' }, { name: 'arroz' }]),
       ProductBatchResponseSchema,
       201,
     );
@@ -227,7 +255,7 @@ describe('product routes', () => {
       await prisma.notification.count({
         where: { userId: me.id, productId: result.created[0]?.id },
       }),
-    ).toBe(1);
+    ).toBe(0);
     const problem = await app.fail(
       batch(me, [{ name: 'Arroz' }]),
       400,
@@ -240,12 +268,11 @@ describe('product routes', () => {
 
   it('updates a product [CA-10]', async () => {
     const me = await person();
-    const { id } = await create(me, { name: 'Arroz', quantity: 5 });
+    const { id } = await stocked(me, { name: 'Arroz', quantity: 5 });
 
     const { product } = await app.ok(
       call(me, 'PATCH', `/${id}`, {
         minQuantity: 6,
-        quantity: 5,
         notes: 'Atacado',
       }),
       ProductDetailResponseSchema,
@@ -257,39 +284,26 @@ describe('product routes', () => {
       notes: 'Atacado',
     });
     expect(product.movements).toHaveLength(1);
-    expect(
-      (
-        await app.ok(
-          call(me, 'PATCH', `/${id}`, { quantity: 2.5 }),
-          ProductDetailResponseSchema,
-        )
-      ).product.quantity,
-    ).toBe(2.5);
     await app.fail(call(me, 'PATCH', `/${id}`, {}), 422);
   });
 
-  it('audits initial stock and corrections through inventory [008 CA-14]', async () => {
+  it('rejects a balance on create and update [022 CA-02]', async () => {
     const me = await person();
-    const { id } = await create(me, { name: 'Arroz', quantity: 5 });
+    const { id } = await stocked(me, { name: 'Arroz', quantity: 5 });
 
-    const { product } = await app.ok(
-      call(me, 'PATCH', `/${id}`, { quantity: 7 }),
-      ProductDetailResponseSchema,
-    );
+    for (const [request, field] of [
+      [call(me, 'POST', '', { name: 'Sal', quantity: 3 }), 'quantity'],
+      [batch(me, [{ name: 'Sal', quantity: 3 }]), 'products.0.quantity'],
+      [call(me, 'PATCH', `/${id}`, { quantity: 7 }), 'quantity'],
+      [call(me, 'PATCH', `/${id}`, { name: 'X', quantity: 7 }), 'quantity'],
+    ] as const) {
+      const problem = await app.fail(request, 422);
+      expect(problem.errors?.[0]?.field).toBe(field);
+    }
 
     expect(app.get(PRODUCT_STOCK)).toBeInstanceOf(ProductStockAdapter);
-    expect(product.quantity).toBe(7);
-    expect(product.movements).toHaveLength(1);
-    expect(
-      await app.sql(
-        `SELECT quantity_before::float8 AS before, quantity_after::float8 AS after,
-           actor_id::text AS actor, origin
-         FROM stock_balance_audits WHERE product_id = $1 ORDER BY changed_at`,
-        [id],
-      ),
-    ).toEqual([
-      { before: 0, after: 5, actor: me.id, origin: 'initial' },
-      { before: 5, after: 7, actor: me.id, origin: 'correction' },
+    expect((await list(me)).products).toMatchObject([
+      { name: 'Arroz', quantity: 5 },
     ]);
   });
 
@@ -307,7 +321,7 @@ describe('product routes', () => {
     await prisma.householdMember.create({
       data: { householdId: household.id, userId: member.id, role: 'member' },
     });
-    const { id } = await create(owner, { name: 'Arroz', quantity: 5 });
+    const { id } = await stocked(owner, { name: 'Arroz', quantity: 5 });
     await prisma.stockMovement.create({
       data: {
         userId: member.id,
@@ -332,7 +346,7 @@ describe('product routes', () => {
 
   it('removes a product and keeps its history [CA-11]', async () => {
     const me = await person();
-    const { id } = await create(me, { name: 'Arroz', quantity: 5 });
+    const { id } = await stocked(me, { name: 'Arroz', quantity: 5 });
     const shopping = await prisma.shoppingList.create({
       data: { userId: me.id },
     });
@@ -357,17 +371,17 @@ describe('product routes', () => {
     await app.fail(call(me, 'DELETE', `/${id}`), 404);
   });
 
-  it('serves every product route from Nest [CA-16]', async () => {
+  it('no longer serves the stock-out shortcuts [022 CA-03]', async () => {
     const me = await person();
-    const { id } = await create(me, { name: 'Arroz', quantity: 5 });
+    const { id } = await stocked(me, { name: 'Arroz', quantity: 5 });
 
     for (const res of [
       await call(me, 'POST', `/${id}/consume`, { quantity: 2 }),
       await call(me, 'POST', `/${id}/mark-out`, {}),
     ]) {
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(404);
     }
-    expect((await detail(me, id)).quantity).toBe(0);
+    expect((await detail(me, id)).quantity).toBe(5);
 
     await app.fail(app.call('GET', '/api/products'), 401);
     await app.expectDocumented([

@@ -66,12 +66,6 @@ export type StockOutConfirmRequest = z.infer<
   typeof StockOutConfirmRequestSchema
 >;
 
-export const ProductConsumeRequestSchema = z.object({
-  quantity,
-  note: z.string().max(1000).nullable().optional(),
-});
-export type ProductConsumeRequest = z.infer<typeof ProductConsumeRequestSchema>;
-
 // Saídas: tolerantes com dados antigos, porque uma falha aqui vira 500.
 
 export const StockOutItemSchema = z.object({
@@ -122,9 +116,6 @@ export const StockOutListResponseSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 export type StockOutListResponse = z.infer<typeof StockOutListResponseSchema>;
-
-export const ProductResponseSchema = z.object({ product: ProductSchema });
-export type ProductResponse = z.infer<typeof ProductResponseSchema>;
 
 export const StockOutConfirmResponseSchema = z.object({
   stockOut: StockOutSchema,

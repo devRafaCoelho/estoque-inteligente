@@ -57,7 +57,7 @@ describe('auth routes', () => {
       422,
       'Dados inválidos',
     );
-    expect(Array.isArray(problem.details)).toBe(true);
+    expect(Array.isArray(problem.errors)).toBe(true);
   });
 
   it('answers 409 to one of two concurrent registrations [CA-02]', async () => {

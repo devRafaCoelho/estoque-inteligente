@@ -11,7 +11,6 @@ import {
 const webBody = {
   name: 'Arroz',
   category: 'grocery',
-  quantity: 2.5,
   unit: 'kg',
   minQuantity: 0,
   avgUnitPrice: null,
@@ -24,7 +23,6 @@ describe('product contracts', () => {
     expect(ProductCreateRequestSchema.parse({ name: 'Sal' })).toEqual({
       name: 'Sal',
       category: 'other',
-      quantity: 0,
       unit: 'un',
       minQuantity: 1,
     });
@@ -42,7 +40,7 @@ describe('product contracts', () => {
     for (const extra of [
       { category: 'grains' },
       { unit: 'ton' },
-      { quantity: -1 },
+      { minQuantity: -1 },
       { repurchaseDays: 1.5 },
     ]) {
       expect(
@@ -53,6 +51,23 @@ describe('product contracts', () => {
     expect(
       ProductBatchCreateRequestSchema.safeParse({ products: [] }).success,
     ).toBe(false);
+  });
+
+  it('rejects a balance on create and update [022 CA-02]', () => {
+    for (const quantity of [0, 3, null]) {
+      const body = { name: 'Sal', quantity };
+      for (const schema of [
+        ProductCreateRequestSchema,
+        ProductUpdateRequestSchema,
+      ]) {
+        expect(schema.safeParse(body).error?.issues[0]?.path).toEqual([
+          'quantity',
+        ]);
+      }
+      expect(
+        ProductBatchCreateRequestSchema.safeParse({ products: [body] }).success,
+      ).toBe(false);
+    }
   });
 
   it('parses query strings [CA-05]', () => {

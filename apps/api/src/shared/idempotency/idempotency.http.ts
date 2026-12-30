@@ -22,17 +22,21 @@ interface HttpResponse {
 }
 
 export interface HttpIdempotency {
-  /** Ausente quando o cliente não enviou chave (ADR-0027). */
-  claim(
-    body: unknown,
-  ): (IdempotentRequest & { readonly key: string }) | undefined;
+  claim(body: unknown): IdempotentRequest & { readonly key: string };
   send<T>(result: IdempotentResult<T>): T;
 }
 
 export function readIdempotencyKey(
   value: string | string[] | undefined,
-): string | undefined {
-  if (value === undefined) return undefined;
+): string {
+  if (value === undefined) {
+    throw toValidationException([
+      {
+        message: 'Informe o header Idempotency-Key',
+        path: [IDEMPOTENCY_KEY_HEADER],
+      },
+    ]);
+  }
   const parsed = IdempotencyKeySchema.safeParse(value);
   if (parsed.success) return parsed.data;
   throw toValidationException(
@@ -43,12 +47,12 @@ export function readIdempotencyKey(
   );
 }
 
-/** Documenta o header opcional no OpenAPI. */
-export const AcceptsIdempotencyKey = () =>
+/** Documenta o header obrigatório no OpenAPI (ADR-0032). */
+export const RequiresIdempotencyKey = () =>
   applyDecorators(
     ApiHeader({
       name: IDEMPOTENCY_KEY_HEADER,
-      required: false,
+      required: true,
       description: `Repetir a requisição com a mesma chave em até 24 h devolve a resposta original com ${REPLAYED_HEADER}: true.`,
       schema: { type: 'string', minLength: 1, maxLength: 255 },
     }),
@@ -61,10 +65,12 @@ export const Idempotency = createParamDecorator(
     const res = http.getResponse<HttpResponse>();
     const key = readIdempotencyKey(req.headers['idempotency-key']);
     return {
-      claim: (body) =>
-        key === undefined
-          ? undefined
-          : { key, method: req.method, path: req.path.toLowerCase(), body },
+      claim: (body) => ({
+        key,
+        method: req.method,
+        path: req.path.toLowerCase(),
+        body,
+      }),
       send: ({ body, replayed }) => {
         if (replayed) res.setHeader(REPLAYED_HEADER, 'true');
         return body;

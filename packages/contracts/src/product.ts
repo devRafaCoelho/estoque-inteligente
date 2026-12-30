@@ -14,6 +14,13 @@ const notes = z.string().nullable();
 
 // Entradas
 
+// O saldo só muda por rascunho confirmado (ADR-0032).
+const noBalance = z
+  .never({
+    error: 'O saldo só muda por uma entrada ou baixa confirmada',
+  })
+  .optional();
+
 export const ProductListQuerySchema = z.object({
   category: ProductCategorySchema.optional(),
   status: StockStatusSchema.optional(),
@@ -31,7 +38,7 @@ export type ProductListQuery = z.infer<typeof ProductListQuerySchema>;
 export const ProductCreateRequestSchema = z.object({
   name,
   category: ProductCategorySchema.default('other'),
-  quantity: quantity.default(0),
+  quantity: noBalance,
   unit: StockUnitSchema.default('un'),
   minQuantity: quantity.default(1),
   avgUnitPrice: price.optional(),
@@ -51,7 +58,7 @@ export const ProductUpdateRequestSchema = atLeastOneField(
   z.object({
     name: name.optional(),
     category: ProductCategorySchema.optional(),
-    quantity: quantity.optional(),
+    quantity: noBalance,
     unit: StockUnitSchema.optional(),
     minQuantity: quantity.optional(),
     avgUnitPrice: price.optional(),

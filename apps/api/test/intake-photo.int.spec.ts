@@ -151,7 +151,7 @@ describe('POST /api/intakes/parse-image', () => {
       );
     }
     const problem = await app.fail(upload(token, null), 429);
-    expect(problem.details).toMatchObject({ code: 'ai_daily_limit' });
+    expect(problem).toMatchObject({ code: 'ai_daily_limit' });
   });
 
   it('moves the route out of legacy [CA-18]', async () => {

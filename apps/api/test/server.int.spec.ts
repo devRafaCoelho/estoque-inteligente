@@ -131,7 +131,7 @@ describe('API server', () => {
 
       expect(res.status).toBe(413);
       expect(await res.json()).toMatchObject({
-        error: 'Imagem muito grande (máximo 1 MB)',
+        detail: 'Imagem muito grande (máximo 1 MB)',
       });
     });
   });
