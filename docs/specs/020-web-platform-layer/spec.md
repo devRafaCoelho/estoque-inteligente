@@ -1,6 +1,6 @@
 # 020 — Camada de plataforma do web
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** web (plataforma)
 **Etapa:** [7](../../05-roadmap.md#etapa-7--web-em-typescript-com-contratos)
 **ADRs relacionados:** [ADR-0007](../../adr/0007-app-nativo-com-capacitor.md), [ADR-0009](../../adr/0009-imagem-do-cupom-nao-e-persistida.md), [ADR-0031](../../adr/0031-organizacao-do-web-e-cliente-tipado.md)
