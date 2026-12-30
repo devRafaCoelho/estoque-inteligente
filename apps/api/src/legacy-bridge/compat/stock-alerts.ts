@@ -1,4 +1,5 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
+import type { DashboardAlertsRefresh } from '../../modules/dashboard/dashboard.collaborators.js';
 import type { StockAlerts } from '../../modules/catalog/catalog.collaborators.js';
 import {
   EventConsumers,
@@ -10,7 +11,7 @@ import { evaluateLegacyStockAlerts } from '../legacy-app.js';
 /** Transitório até o módulo `notifications` (Etapa 6). */
 @Injectable()
 export class CompatStockAlerts
-  implements StockAlerts, EventConsumer, OnModuleInit
+  implements StockAlerts, DashboardAlertsRefresh, EventConsumer, OnModuleInit
 {
   readonly name = 'notifications.refresh-alerts';
   readonly types = ['IntakeConfirmed', 'StockOutConfirmed'] as const;

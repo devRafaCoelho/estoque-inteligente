@@ -9,3 +9,4 @@ export * from './nf.js';
 export * from './stock-out.js';
 export * from './finance.js';
 export * from './shopping-list.js';
+export * from './dashboard.js';

@@ -30,7 +30,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-165-shopping-foundation` | EI-165, EI-166, EI-167, EI-168 | [#82](https://github.com/devRafaCoelho/estoque-inteligente/pull/82) |
-| `feat/ei-169-shopping-routes` | EI-169, EI-170, EI-171, EI-172 | *(execução)* |
+| `feat/ei-169-shopping-routes` | EI-169, EI-170, EI-171, EI-172 | [#83](https://github.com/devRafaCoelho/estoque-inteligente/pull/83) |
 
 ---
 
