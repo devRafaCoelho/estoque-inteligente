@@ -32,6 +32,8 @@ FROM base AS runtime
 ENV NODE_ENV=production \
     EMAIL_PREVIEW_DIR=/tmp/email-previews \
     CHECKPOINT_DISABLE=1
+# Id público do repositório cujo workflow de jobs pode chamar a API.
+ENV INTERNAL_JOBS_GITHUB_REPOSITORY_ID=1516650071
 
 COPY --from=prod-deps /app ./
 COPY --from=build /app/packages/contracts/dist packages/contracts/dist

@@ -25,6 +25,8 @@ export interface AppConfig {
   };
   uploadMaxMb: number;
   nf: { priorityStates: string[]; mockCollector: boolean };
+  /** Sem nenhum dos dois, os jobs internos ficam desligados. */
+  internalJobs: { secret: string | null; githubRepositoryId: string | null };
   /** Chaves vazias desligam o Web Push. */
   vapid: { subject: string; publicKey: string; privateKey: string };
 }
@@ -113,6 +115,13 @@ const EnvSchema = z.object({
     .string()
     .default('')
     .transform((value) => value || 'mailto:noreply@estoque-inteligente.local'),
+  INTERNAL_JOBS_SECRET: z
+    .union([z.literal(''), z.string().min(32)])
+    .default(''),
+  INTERNAL_JOBS_GITHUB_REPOSITORY_ID: z
+    .string()
+    .regex(/^[0-9]*$/)
+    .default(''),
   LOG_LEVEL: z
     .enum(['error', 'warn', 'info', 'http', 'debug'])
     .default('info')
@@ -158,6 +167,10 @@ export function parseConfig(
     nf: {
       priorityStates: env.NF_PRIORITY_STATES,
       mockCollector: env.NF_MOCK_COLLECTOR,
+    },
+    internalJobs: {
+      secret: env.INTERNAL_JOBS_SECRET || null,
+      githubRepositoryId: env.INTERNAL_JOBS_GITHUB_REPOSITORY_ID || null,
     },
     vapid: {
       subject: env.VAPID_SUBJECT,

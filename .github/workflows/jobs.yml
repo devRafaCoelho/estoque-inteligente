@@ -1,0 +1,34 @@
+name: Jobs
+
+# 9h20 e 18h20 em Brasília. Espaçado para poupar as horas gratuitas (ADR-0030).
+on:
+  schedule:
+    - cron: '20 12,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: internal-jobs
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.repository == 'devRafaCoelho/estoque-inteligente' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node tools/run-jobs.mjs
+        env:
+          API_URL: ${{ vars.API_URL || 'https://estoque-inteligente-service-api.onrender.com' }}
+          INTERNAL_JOBS_SECRET: ${{ secrets.INTERNAL_JOBS_SECRET }}

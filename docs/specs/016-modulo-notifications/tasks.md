@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -29,7 +29,7 @@
 |--------|-------|----|
 | `feat/ei-178-notifications-foundation` | EI-178, EI-179, EI-180 | [#87](https://github.com/devRafaCoelho/estoque-inteligente/pull/87) |
 | `feat/ei-181-notifications-routes` | EI-181, EI-182, EI-183 | [#88](https://github.com/devRafaCoelho/estoque-inteligente/pull/88) |
-| `feat/ei-184-notification-jobs` | EI-184, EI-185, EI-186 | *(execução)* |
+| `feat/ei-184-notification-jobs` | EI-184, EI-185, EI-186 | [#89](https://github.com/devRafaCoelho/estoque-inteligente/pull/89) |
 
 ---
 
@@ -151,7 +151,7 @@
 
 ## Jobs
 
-- [ ] **EI-184. Proteger os endpoints internos**
+- [x] **EI-184. Proteger os endpoints internos**
   - **Atende:** CA-10 (RNF-03)
   - **Camada:** api
   - **Depende de:** EI-183
@@ -164,12 +164,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/shared/internal-jobs/internal-jobs.spec.ts` (criar) + cenários:
     1. Dado token de outro repositório então 401.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `InternalJobsAuth` com segredo e OIDC do GitHub, acionado pelo guard global em controllers `@InternalJobs()`.
+  - **Resultado:** pass — `internal-jobs.spec.ts`: 15 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** O guard global delega a checagem, então uma rota de job nunca fica aberta por esquecimento. O token OIDC é restrito ao id do repositório, ao workflow `jobs.yml` e à `main`.
 
-- [ ] **EI-185. Expor os jobs de monitor e digest**
+- [x] **EI-185. Expor os jobs de monitor e digest**
   - **Atende:** CA-07, CA-10, CA-12 (RF-05, RF-07)
   - **Camada:** api
   - **Depende de:** EI-184
@@ -182,12 +182,12 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/notification-jobs.int.spec.ts` (criar) + cenários:
     1. Dado credencial válida então alertas e digest.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `POST /internal/jobs/stock-monitor` e `/internal/jobs/email-digest`, fora do OpenAPI.
+  - **Resultado:** pass — `test/notification-jobs.int.spec.ts`: 3 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Sessões de usuário são recusadas nos jobs, e o segredo de job não abre rotas de usuário.
 
-- [ ] **EI-186. Agendar os jobs no GitHub Actions**
+- [x] **EI-186. Agendar os jobs no GitHub Actions**
   - **Atende:** CA-11 (RF-07)
   - **Camada:** infra
   - **Depende de:** EI-185
@@ -200,10 +200,10 @@
   - **Validação:** unit
   - **Teste:** `tools/run-jobs.test.mjs` (criar) + cenários:
     1. Dado uma API simulada então os dois jobs são chamados.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `.github/workflows/jobs.yml` e `tools/run-jobs.mjs`; o id do repositório aceito vem na imagem Docker.
+  - **Resultado:** pass — `node --test tools/run-jobs.test.mjs`: 4 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

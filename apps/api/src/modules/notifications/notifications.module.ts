@@ -26,6 +26,7 @@ import { DASHBOARD_ALERTS_REFRESH } from '../dashboard/dashboard.collaborators.j
 import { InventoryDirectory } from '../inventory/adapters/in/inventory-directory.js';
 import { InventoryLedgerModule } from '../inventory/inventory-ledger.module.js';
 import { AlertsConsumer } from './adapters/in/alerts.consumer.js';
+import { NotificationJobsController } from './adapters/in/http/notification-jobs.controller.js';
 import { registerNotificationsErrors } from './adapters/in/http/notifications-errors.js';
 import { NotificationsController } from './adapters/in/http/notifications.controller.js';
 import { NotificationsFacade } from './adapters/in/notifications.facade.js';
@@ -103,7 +104,7 @@ const dispatcher = dep<Dispatcher>(Dispatcher);
 const alerts = dep<EvaluateAlerts>(EvaluateAlerts);
 
 @Module({
-  controllers: [NotificationsController],
+  controllers: [NotificationsController, NotificationJobsController],
   providers: [
     provide(
       UNIT_OF_WORK,

@@ -43,6 +43,7 @@ describe('parseConfig', () => {
         priorityStates: ['SP', 'MG', 'BA', 'RJ', 'PR'],
         mockCollector: false,
       },
+      internalJobs: { secret: null, githubRepositoryId: null },
       vapid: {
         subject: 'mailto:noreply@estoque-inteligente.local',
         publicKey: '',
