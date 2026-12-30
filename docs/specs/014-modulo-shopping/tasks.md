@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em execução
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -29,7 +29,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-165-shopping-foundation` | EI-165, EI-166, EI-167, EI-168 | *(execução)* |
+| `feat/ei-165-shopping-foundation` | EI-165, EI-166, EI-167, EI-168 | [#82](https://github.com/devRafaCoelho/estoque-inteligente/pull/82) |
 | `feat/ei-169-shopping-routes` | EI-169, EI-170, EI-171, EI-172 | *(execução)* |
 
 ---
@@ -112,7 +112,7 @@
 
 ## API
 
-- [ ] **EI-169. Migrar as rotas da lista**
+- [x] **EI-169. Migrar as rotas da lista**
   - **Atende:** CA-01, CA-02, CA-03, CA-04, CA-05, CA-06, CA-13 (RF-01 a RF-04)
   - **Camada:** api
   - **Depende de:** EI-168
@@ -125,12 +125,12 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/shopping.int.spec.ts` (criar) + cenários:
     1. Dado o fluxo completo então cada resposta obedece ao contrato.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `ShoppingListService` e `ShoppingListController` com as oito rotas da lista.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts test/shopping` (16 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Camadas: o controller só valida e delega, `ShoppingListService` coordena a transação e `ShoppingListRepository` concentra o SQL. As regras puras ficam em `list-items.ts`.
 
-- [ ] **EI-170. Migrar o compartilhamento por link**
+- [x] **EI-170. Migrar o compartilhamento por link**
   - **Atende:** CA-07, CA-08, CA-09 (RF-05, RNF-01)
   - **Camada:** api
   - **Depende de:** EI-169
@@ -143,12 +143,12 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/shopping-share.int.spec.ts` (criar) + cenários:
     1. Dado link revogado então 404.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `ShoppingShareService`, `ShoppingShareRepository` e os controllers de compartilhamento. Links de contas excluídas ou sem acesso deixam de valer.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts test/shopping-share` (5 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Segurança: o banco guarda só o SHA-256 do token, a visão pública usa um DTO restrito e `loggablePath` oculta o token nos logs e no campo `instance` dos erros.
 
-- [ ] **EI-171. Sincronizar a lista com os eventos**
+- [x] **EI-171. Sincronizar a lista com os eventos**
   - **Atende:** CA-10, CA-11 (RF-06, RF-07)
   - **Camada:** api
   - **Depende de:** EI-170
@@ -161,12 +161,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/shopping.int.spec.ts` (estender) + cenários:
     1. Dado entrada confirmada então o item sai.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Consumidor `shopping.sync-list` em `shopping-sync.consumer.ts`.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts test/shopping`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Eventos de domínio: a lista reage a `IntakeConfirmed` e `StockOutConfirmed` sem que `inventory` a conheça. Na baixa, o saldo atual é relido, então a ordem de entrega não importa.
 
-- [ ] **EI-172. Retirar a lista do legado**
+- [x] **EI-172. Retirar a lista do legado**
   - **Atende:** CA-15, CA-16, CA-17 (RF-09, RF-10)
   - **Camada:** api
   - **Depende de:** EI-171
@@ -179,10 +179,10 @@
   - **Validação:** contract
   - **Teste:** `apps/api/test/shopping.int.spec.ts` (estender) + cenários:
     1. Dado pedido de sugestões ao assistente então vem a proposta.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Código da lista removido do legado; o assistente lê a lista por `chat-queries.ts`. CA-17 é conferido no navegador em EI-176.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts test/shopping` e testes legados. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

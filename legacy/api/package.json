@@ -14,9 +14,6 @@
     "test:stock-rules": "node tests/stockRules.test.mjs",
     "test:nudge-policy": "node tests/consumptionNudgePolicy.test.mjs",
     "test:propose-intake": "node tests/proposeIntake.test.mjs",
-    "test:shopping-spend": "node tests/shoppingListSpend.test.mjs",
-    "test:shopping-share": "node tests/shoppingListShare.test.mjs",
-    "test:shopping-share-privacy": "node tests/shoppingListSharePrivacy.test.mjs",
     "test:household-scope": "node tests/householdScope.test.mjs",
     "notifications:digest": "node src/scripts/sendNotificationDigests.js"
   },

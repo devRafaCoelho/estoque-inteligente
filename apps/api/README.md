@@ -98,6 +98,12 @@ Eventos: `outbox.delivered`, `outbox.delivery_failed`, `outbox.dead` e `outbox.w
 
 Eventos: `finance.purchase_recorded`.
 
+### Lista de compras
+
+`shopping` atende `/api/shopping-lists`, inclusive os links públicos. Para uma nova regra de sugestão, implemente `SuggestionRule` e inclua-a em `defaultGenerator()`. O consumidor `shopping.sync-list` atualiza a lista após entradas e baixas.
+
+Eventos: `shopping.list_generated`, `shopping.list_synced`, `shopping.share_created` e `shopping.share_revoked`.
+
 ## Convivência com o legado
 
 Uma rota registrada num controller do Nest passa a ser atendida por ele automaticamente. Antes de criar uma rota com parâmetro, confira se ela não captura um caminho fixo do legado. O despachante aceita segmentos fixos e parâmetros simples (`:id`).

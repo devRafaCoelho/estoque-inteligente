@@ -1,5 +1,4 @@
 const IntakeDraftsBridge = require("./IntakeDraftsBridge");
-const ShoppingListService = require("./ShoppingListService");
 const ChatQueriesBridge = require("./ChatQueriesBridge");
 const { buildChatContext, answerFromContext } = require("./ChatContextService");
 const { formatBRLAmount } = require("../utils/money");
@@ -272,7 +271,7 @@ async function runProposeIntake(userId, args = {}) {
 async function runProposeShoppingList(userId, args = {}) {
   const mode = args.mode === "rules" || !args.mode ? "rules" : "rules";
   try {
-    const preview = await ShoppingListService.previewSuggestions(userId, { mode });
+    const preview = await ChatQueriesBridge.shoppingPreview(userId);
     const newItems = preview.newSuggestions || [];
     const names = newItems.slice(0, 8).map((item) => item.name);
     const pendingNames = preview.pendingNames || [];

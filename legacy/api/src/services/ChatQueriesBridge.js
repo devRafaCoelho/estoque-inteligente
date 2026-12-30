@@ -16,4 +16,6 @@ module.exports = {
   },
   financeSummary: (userId) => call("financeSummary", userId),
   financeTips: (userId, period = {}) => call("financeTips", userId, period),
+  shoppingList: (userId) => call("shoppingList", userId),
+  shoppingPreview: (userId) => call("shoppingPreview", userId),
 };

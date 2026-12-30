@@ -212,7 +212,6 @@ describe('single process', () => {
     ],
     ['missing token', '/api/chat/session', { headers: ORIGIN }],
     ['unknown route', '/does-not-exist', {}],
-    ['shared link', '/api/shopping-lists/shares/public/unknown-link', {}],
   ])('keeps the legacy response for %s [CA-06]', async (_n, path, init) => {
     await expectParity(path, () => init);
   });

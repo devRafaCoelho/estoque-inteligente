@@ -155,7 +155,8 @@ describe('request logging in the single process', () => {
   ])('logs legacy request %s without the link token [CA-07]', async (path) => {
     testLogs.length = 0;
 
-    const res = await fetch(`${url}${path}`);
+    // Método sem rota no Nest, para cair no legado.
+    const res = await fetch(`${url}${path}`, { method: 'PUT' });
 
     expect(requestLogs()).toHaveLength(1);
     expect(requestLogs()[0]).toMatchObject({
@@ -165,6 +166,20 @@ describe('request logging in the single process', () => {
       userId: 'legacy-user',
     });
     expect(testLogs.join('')).not.toContain('link-secret');
+  });
+
+  it('hides the link token in Nest logs and errors [CA-07]', async () => {
+    testLogs.length = 0;
+
+    const res = await fetch(`${url}/api/shopping-lists/shares/public/s3cr3t`);
+
+    expect(res.status).toBe(404);
+    expect(requestLogs()[0]).toMatchObject({
+      route: '/api/shopping-lists/shares/public/:token',
+      upstream: 'nest',
+    });
+    expect(testLogs.join('')).not.toContain('s3cr3t');
+    expect(await res.text()).not.toContain('s3cr3t');
   });
 
   it('logs a Nest request once with its upstream [CA-07]', async () => {

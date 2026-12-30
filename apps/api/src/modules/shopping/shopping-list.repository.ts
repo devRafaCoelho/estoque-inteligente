@@ -107,6 +107,8 @@ export class ShoppingListRepository {
     items: readonly NewItem[],
   ): Promise<ListItem[]> {
     if (!items.length) return [];
+    // Mesmo relógio dos eventos, que comparam as duas datas.
+    const createdAt = new Date();
     const rows = await this.db.client.shoppingListItem.createManyAndReturn({
       data: items.map((item, sortOrder) => ({
         shoppingListId: listId,
@@ -117,6 +119,7 @@ export class ShoppingListRepository {
         priority: item.priority,
         origin: item.origin,
         sortOrder,
+        createdAt,
       })),
     });
     return rows.map(toItem).sort((a, b) => a.sortOrder - b.sortOrder);
