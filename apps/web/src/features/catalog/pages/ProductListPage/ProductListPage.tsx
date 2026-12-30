@@ -1,3 +1,4 @@
+import { useDataVersion } from '../../../../shared/api/offline';
 import type { Product } from '@estoque/contracts';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -61,6 +62,8 @@ export default function ProductListPage() {
   );
   const [category, setCategory] = useState(CATEGORY_ALL_VALUE);
 
+  const dataVersion = useDataVersion();
+
   useEffect(() => {
     setStatus(resolveStatusParam(searchParams.get('status')));
   }, [searchParams]);
@@ -89,7 +92,7 @@ export default function ProductListPage() {
     return () => {
       active = false;
     };
-  }, [status, category, error]);
+  }, [status, category, error, dataVersion]);
 
   const handleStatusChange = (next: string) => {
     const resolved = resolveStatusParam(next);

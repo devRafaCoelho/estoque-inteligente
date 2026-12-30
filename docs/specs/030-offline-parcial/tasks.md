@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -17,13 +17,13 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-244-partial-offline` | EI-244, EI-245, EI-246, EI-247, EI-248 | *(execução)* |
+| `feat/ei-244-partial-offline` | EI-244, EI-245, EI-246, EI-247, EI-248 | [#110](https://github.com/devRafaCoelho/estoque-inteligente/pull/110) |
 
 ---
 
 ## Implementação
 
-- [ ] **EI-244. Detectar conexão e guardar leituras**
+- [x] **EI-244. Detectar conexão e guardar leituras**
   - **Atende:** CA-01, CA-02 (RF-01, RN-03, RF-02)
   - **Camada:** web
   - **Depende de:** —
@@ -36,12 +36,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/shared/offline/offline.spec.ts` (criar) + cenários:
     1. Dado dados carregados antes então a última cópia da mesma pessoa é devolvida
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Estado de conexão em `platform/network/` e cache em `shared/offline/read-cache.ts`.
+  - **Resultado:** pass — Os testes de `offline.spec.ts` passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** A prioridade para a rede evita servir dados velhos quando há conexão.
 
-- [ ] **EI-245. Criar a fila de baixas**
+- [x] **EI-245. Criar a fila de baixas**
   - **Atende:** CA-03, CA-04, CA-05 (RF-03, RN-01, RF-04, RN-02, RF-05)
   - **Camada:** web
   - **Depende de:** EI-244
@@ -54,12 +54,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/shared/offline/offline.spec.ts` (alterar) + cenários:
     1. Dado um rascunho local então entra na fila
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Rascunhos locais e fila em `shared/offline/stock-out-queue.ts`.
+  - **Resultado:** pass — Os testes de `offline.spec.ts` passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Gravar o id do rascunho antes de confirmar torna a repetição segura.
 
-- [ ] **EI-246. Ligar a fila às telas**
+- [x] **EI-246. Ligar a fila às telas**
   - **Atende:** CA-03, CA-05 (RF-03, RN-01, RF-05)
   - **Camada:** web
   - **Depende de:** EI-245
@@ -72,12 +72,12 @@
   - **Validação:** browser
   - **Teste:** Fluxo no navegador + cenários:
     1. Dado um rascunho local então entra na fila
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Seleção de produtos sem conexão e preview ligado à fila.
+  - **Resultado:** pass — No navegador, baixas offline foram registradas pela tela de baixa e pelo detalhe do produto. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-247. Mostrar o aviso e as pendências**
+- [x] **EI-247. Mostrar o aviso e as pendências**
   - **Atende:** CA-02, CA-04, CA-05 (RF-02, RF-04, RN-02, RF-05)
   - **Camada:** web
   - **Depende de:** EI-246
@@ -90,12 +90,12 @@
   - **Validação:** browser
   - **Teste:** Fluxo no navegador + cenários:
     1. Dado a perda de conexão então o estado offline é publicado
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Painel `OfflineStatus` e sincronização automática.
+  - **Resultado:** pass — No navegador, uma resposta perdida foi repetida com a mesma chave e aplicada uma vez. Recusas foram revisadas e pendências descartadas. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-248. Encerrar a Etapa 11**
+- [x] **EI-248. Encerrar a Etapa 11**
   - **Atende:** CA-04 (RF-04, RN-02)
   - **Camada:** docs
   - **Depende de:** EI-247
@@ -108,10 +108,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos + cenários:
     1. Dado uma resposta perdida na confirmação então repete o mesmo rascunho, corpo e chave
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Documentação atualizada.
+  - **Resultado:** pass — Leitura dos documentos confirmou o encerramento. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

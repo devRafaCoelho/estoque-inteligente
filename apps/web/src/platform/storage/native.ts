@@ -32,6 +32,7 @@ export function createNativeStorage(
         if (value !== null) values.set(key, value);
       }
     },
+    flush: () => queue,
     get: (key) => values.get(key) ?? null,
     set(key, value) {
       values.set(key, value);

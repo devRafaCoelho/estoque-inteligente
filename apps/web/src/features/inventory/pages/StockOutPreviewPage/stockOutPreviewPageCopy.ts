@@ -4,6 +4,8 @@ export const STOCK_OUT_PREVIEW_PAGE_COPY = {
   selectItemError: 'Selecione ao menos um item para confirmar',
   linkProductError: 'Vincule um produto para todos os itens ativos',
   confirmSuccess: (count: number) => `Baixa confirmada (${count} itens)`,
+  queued: 'Baixa guardada. Ela será enviada quando houver conexão.',
+  offlineHint: 'Esta baixa será enviada ao servidor assim que houver conexão.',
   confirmError: 'Erro ao confirmar baixa',
   cancelled: 'Baixa cancelada',
   cancelError: 'Erro ao cancelar',

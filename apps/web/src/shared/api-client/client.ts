@@ -1,6 +1,7 @@
 import type { ZodType } from 'zod';
 import { reportError, type ErrorTags } from '../monitoring/monitoring';
 import { ApiError } from './errors';
+import { connectivity } from '../../platform/network';
 import { clearStoredSession, getToken } from './session-store';
 
 export type QueryParams = Record<
@@ -20,6 +21,7 @@ interface ClientDeps {
   token: () => string | null;
   onUnauthorized: () => void;
   report: (error: unknown, tags?: ErrorTags) => void;
+  onReachable?: (reachable: boolean) => void;
 }
 
 // Nessas rotas, 401 significa credencial inválida.
@@ -85,6 +87,7 @@ export function createApiClient(deps: ClientDeps) {
       );
       text = await response.text();
     } catch {
+      deps.onReachable?.(false);
       throw new ApiError(
         'Sem conexão com o servidor. Verifique a internet e tente novamente.',
         0,
@@ -93,6 +96,11 @@ export function createApiClient(deps: ClientDeps) {
     }
 
     const payload = parseBody(text);
+    // Um 502 com `code` vem da própria API, que segue acessível.
+    const unavailable =
+      [502, 503, 504].includes(response.status) &&
+      !ApiError.fromResponse(response.status, payload).extensions.code;
+    deps.onReachable?.(!unavailable);
     const requestId = response.headers.get('x-request-id') ?? undefined;
     if (!response.ok) {
       if (response.status === 401 && !CREDENTIAL_PATHS.test(path)) {
@@ -157,4 +165,5 @@ export const api = createApiClient({
     }
   },
   report: reportError,
+  onReachable: connectivity.report,
 });

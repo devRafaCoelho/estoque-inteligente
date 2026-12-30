@@ -225,7 +225,7 @@ O cliente HTTP valida cada resposta com o schema do contrato. `shared/` e `platf
 ```
 app/            # router, providers, layout
 features/       # uma pasta por contexto: pages, components, hooks, api
-shared/         # ui, lib, api-client tipado, api, sessão e monitoramento
+shared/         # ui, lib, api-client tipado, api, sessão, monitoramento e offline
 platform/       # recursos nativos, cada um com implementação web e nativa
 ```
 
@@ -241,10 +241,15 @@ O código das features **nunca** chama API do navegador ou plugin do Capacitor d
 | `push` | Web Push (service worker) | `@capacitor/push-notifications` (FCM) |
 | `socialAuth` | Google Identity Services | `@capgo/capacitor-social-login` (Google bloqueia login em WebView) |
 | `share` | Clipboard e Web Share | `@capacitor/clipboard`, `@capacitor/share` e `@capacitor/browser` |
+| `network` | Eventos `online`/`offline` e resultado das chamadas | A mesma implementação |
 
 - O service worker do PWA só é registrado na web. As implementações nativas só entram no build Android.
 - CORS da API aceita a origem do web e, sempre, as do Capacitor (`capacitor://localhost`, `https://localhost`).
 - O app carrega o bundle local (`webDir: dist-android`), não um site remoto ([ADR-0007](./adr/0007-app-nativo-com-capacitor.md)).
+
+### Offline parcial
+
+[ADR-0036](./adr/0036-offline-parcial-no-cliente.md). `shared/offline/` guarda a última cópia de produtos e da lista ativa e uma fila de baixas confirmadas no preview. Ao voltar a conexão, a fila cria o rascunho, grava o id e confirma com corpo e `Idempotency-Key` fixos. Os dados acompanham a sessão: duram entre aberturas no Android e enquanto a aba existir na web.
 
 ## Infra e operação
 

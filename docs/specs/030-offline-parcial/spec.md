@@ -1,6 +1,6 @@
 # 030 — Offline parcial
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** web (shared, inventory, catalog)
 **Etapa:** [11](../../05-roadmap.md#etapa-11--offline-parcial-opcional)
 **ADRs relacionados:** [ADR-0032](../../adr/0032-encerramento-das-excecoes-da-migracao.md), [ADR-0036](../../adr/0036-offline-parcial-no-cliente.md)

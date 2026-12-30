@@ -25,7 +25,7 @@ Pacote `@estoque/web` do monorepo. Consome a API em [`apps/api`](../api/README.m
 src/
   app/          # inicialização, rotas, providers e layout
   features/     # uma pasta por contexto (pages, components, lib, api)
-  shared/       # ui, lib, api-client, api, session e monitoring
+  shared/       # ui, lib, api-client, api, session, monitoring e offline
   platform/     # storage, câmera, voz, push, login social e compartilhamento
   sw.ts         # service worker (push)
 ```
@@ -109,6 +109,7 @@ Em produção (ex.: Vercel), defina as mesmas `VITE_*` no painel e faça **redep
 
 - **Sessão:** JWT em `sessionStorage` via `platform.storage`; `AuthContext` hidrata o usuário.
 - **Entrada/baixa:** chamadas em `shared/api/inventory.ts`; preview obrigatório antes de confirmar.
+- **Offline:** `shared/offline/` guarda produtos e lista para consulta e uma fila de baixas confirmadas. Para testar no navegador, pare a API local: o service worker pode contornar o modo offline do DevTools.
 - **Voz:** `SpeechTextField` / hooks de STT no browser (Chrome/Edge melhores).
 - **NF-e:** leitura de QR/chave; se UF não suportada ou SEFAZ falhar, UI sugere foto.
 - **Lista:** modos lista/paper; compartilhar gera link; estimativa usa `avg_unit_price`.
