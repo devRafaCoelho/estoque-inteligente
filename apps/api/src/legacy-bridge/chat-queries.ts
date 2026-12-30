@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { ShoppingListService } from '../modules/shopping/shopping-list.service.js';
 import { FinanceReader } from '../modules/finance/finance-reader.js';
 import type { HouseholdScope } from '../shared/household-scope/household-scope.js';
 import {
@@ -13,6 +14,8 @@ type LegacyPeriod = { year?: unknown; month?: unknown };
 export interface LegacyChatQueries {
   financeSummary(userId: string): Promise<object>;
   financeTips(userId: string, period?: LegacyPeriod): Promise<object>;
+  shoppingList(userId: string): Promise<object>;
+  shoppingPreview(userId: string): Promise<object>;
 }
 
 const param = (value: unknown) =>
@@ -24,6 +27,7 @@ export function chatQueriesBridge(
 ): LegacyChatQueries {
   const scopes = app.get<HouseholdScopeResolver>(HOUSEHOLD_SCOPE_RESOLVER);
   const finance = app.get(FinanceReader);
+  const shopping = app.get(ShoppingListService);
 
   const read =
     <A extends unknown[]>(
@@ -47,6 +51,7 @@ export function chatQueriesBridge(
     };
 
   const noFinance = 'Não consegui ler o financeiro agora.';
+  const noList = 'Não consegui ler a lista de compras agora.';
   return {
     financeSummary: read(noFinance, (scope) => finance.summary(scope)),
     financeTips: read(noFinance, (scope, period: LegacyPeriod = {}) =>
@@ -55,5 +60,7 @@ export function chatQueriesBridge(
         month: param(period.month),
       }),
     ),
+    shoppingList: read(noList, (scope) => shopping.active(scope)),
+    shoppingPreview: read(noList, (scope) => shopping.preview(scope)),
   };
 }

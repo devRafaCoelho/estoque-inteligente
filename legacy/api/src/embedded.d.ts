@@ -31,6 +31,8 @@ declare const embedded: {
     queries: {
       financeSummary(userId: string): Promise<object>;
       financeTips(userId: string, period?: { year?: unknown; month?: unknown }): Promise<object>;
+      shoppingList(userId: string): Promise<object>;
+      shoppingPreview(userId: string): Promise<object>;
     } | null,
   ): void;
 };

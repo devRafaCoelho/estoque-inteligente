@@ -107,6 +107,8 @@ A [spec 012](./specs/012-outbox/spec.md) trouxe o outbox em `shared/outbox`. `in
 
 A [spec 013](./specs/013-modulo-finance/spec.md) trouxe o módulo `finance`. `PurchaseConsumer` cria o gasto a partir de `IntakeConfirmed`, e as rotas `/api/finance` leem views por consultas dedicadas em `queries/`. O assistente legado usa `FinanceReader` pela ponte `legacy-bridge/chat-queries.ts` ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
 
+A [spec 014](./specs/014-modulo-shopping/spec.md) trouxe o módulo `shopping`, em camadas, com as regras de sugestão como estratégias em `suggestions/`. `ShoppingSyncConsumer` retira da lista os itens comprados e recalcula sugestões após baixas. `ShoppingDataModule` atende `catalog` e `household` sem criar ciclo.
+
 ### Estrutura de pastas
 
 Módulo em camadas:

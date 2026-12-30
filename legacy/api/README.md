@@ -191,9 +191,6 @@ pnpm test:nudge-policy
 pnpm test:stock-rules
 pnpm test:propose-intake
 pnpm test:finance-tips
-pnpm test:shopping-spend
-pnpm test:shopping-share
-pnpm test:shopping-share-privacy
 pnpm test:household
 pnpm test:household-scope
 ```

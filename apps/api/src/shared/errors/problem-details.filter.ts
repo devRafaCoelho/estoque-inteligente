@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { PinoLogger } from 'nestjs-pino';
-import { pathOf } from '../logging/request-id.js';
+import { loggablePath } from '../logging/request-id.js';
 import { DomainErrorRegistry } from './domain-error.registry.js';
 import { mapError } from './map-error.js';
 import { toProblemDetails } from './problem.js';
@@ -25,7 +25,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const res = http.getResponse<Response>();
     const body = toProblemDetails(
       mapError(error, this.registry),
-      pathOf(req.originalUrl),
+      loggablePath(req.originalUrl),
     );
 
     if (body.status >= 500) {

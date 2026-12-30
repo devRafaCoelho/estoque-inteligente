@@ -1,5 +1,6 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { CompatModule } from './legacy-bridge/compat/compat.module.js';
+import { ShoppingModule } from './modules/shopping/shopping.module.js';
 import { ShoppingDataModule } from './modules/shopping/shopping-data.module.js';
 import { ShoppingDataService } from './modules/shopping/shopping-data.service.js';
 import { AccountModule } from './modules/account/account.module.js';
@@ -38,6 +39,7 @@ export class AppModule {
       imports: [account, catalog, ShoppingDataModule],
       attachers: [CatalogDirectoryService, ShoppingDataService],
     });
+    const inventory = InventoryModule.withDeps(catalog);
     return {
       module: AppModule,
       imports: [
@@ -55,8 +57,9 @@ export class AppModule {
         account,
         HouseholdScopeModule.forRoot(household),
         catalog,
-        InventoryModule.withDeps(catalog),
+        inventory,
         FinanceModule,
+        ShoppingModule.withDeps([account, catalog, inventory]),
       ],
     };
   }
