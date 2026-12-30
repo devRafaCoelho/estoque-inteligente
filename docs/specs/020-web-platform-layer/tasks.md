@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -19,13 +19,13 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-203-web-platform` | EI-203, EI-204, EI-205 | *(execução)* |
+| `feat/ei-203-web-platform` | EI-203, EI-204, EI-205 | [#95](https://github.com/devRafaCoelho/estoque-inteligente/pull/95) |
 
 ---
 
 ## Implementação
 
-- [ ] **EI-203. Isolar armazenamento e compartilhamento**
+- [x] **EI-203. Isolar armazenamento e compartilhamento**
   - **Atende:** CA-01, CA-06 (RF-01, RN-02, RF-06)
   - **Camada:** web
   - **Depende de:** EI-202
@@ -38,12 +38,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/platform.spec.ts` (criar) + cenários:
     1. Dado um valor gravado então é devolvido, e removê-lo o apaga.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Interfaces de armazenamento e compartilhamento com implementação web.
+  - **Resultado:** pass — `platform.spec.ts` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `KeyValueStorage` e `ShareService` escondem `sessionStorage` e `navigator`; `platform/index.ts` escolhe a implementação.
 
-- [ ] **EI-204. Isolar câmera, QR e voz**
+- [x] **EI-204. Isolar câmera, QR e voz**
   - **Atende:** CA-02, CA-03 (RF-02, RN-01, RF-03)
   - **Camada:** web
   - **Depende de:** EI-203
@@ -56,12 +56,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/platform.spec.ts` (estender) + cenários:
     1. Dado uma leitura de QR então a câmera é liberada.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Interfaces de câmera, QR e voz.
+  - **Resultado:** pass — `platform.spec.ts` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `CameraService` e `VoiceService` traduzem eventos do ZXing e da Web Speech para um formato próprio.
 
-- [ ] **EI-205. Isolar push e login social e proteger a fronteira**
+- [x] **EI-205. Isolar push e login social e proteger a fronteira**
   - **Atende:** CA-04, CA-05, CA-07 (RF-04, RF-05, RNF-01)
   - **Camada:** web
   - **Depende de:** EI-204
@@ -74,10 +74,10 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/platform.spec.ts` (estender) + cenários:
     1. Dado permissão negada então informa o bloqueio.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Interfaces de push e login social e regras de lint.
+  - **Resultado:** pass — `platform.spec.ts` e `tools/web-source.test.mjs` passaram. Gate: `pnpm verify` passou.
+  - **Achados:** As telas adotam a camada ao serem convertidas na spec 021.
+  - **Aprendizado:** `GoogleAuth` tem os modos `widget` e `prompt`, para acomodar o botão do Google na web e o fluxo nativo.
 
 ---
 
