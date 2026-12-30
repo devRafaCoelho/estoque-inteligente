@@ -18,6 +18,7 @@ import { HouseholdScopeModule } from './shared/household-scope/household-scope.m
 import { IdempotencyModule } from './shared/idempotency/idempotency.module.js';
 import { createLogger, type AppLogger } from './shared/logging/logger.js';
 import { loggingModule } from './shared/logging/logging.module.js';
+import { OutboxModule } from './shared/outbox/outbox.module.js';
 import { RateLimitModule } from './shared/rate-limit/rate-limit.module.js';
 import { ValidationModule } from './shared/validation/validation.module.js';
 
@@ -47,6 +48,7 @@ export class AppModule {
         EmailModule,
         RateLimitModule,
         IdempotencyModule,
+        OutboxModule,
         HealthModule,
         account,
         HouseholdScopeModule.forRoot(household),
