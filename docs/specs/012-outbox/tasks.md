@@ -26,7 +26,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-152-outbox` | EI-152, EI-153, EI-154, EI-155 | [#78](https://github.com/devRafaCoelho/estoque-inteligente/pull/78) |
-| `feat/ei-156-inventory-events` | EI-156, EI-157, EI-158 | *(execução)* |
+| `feat/ei-156-inventory-events` | EI-156, EI-157, EI-158 | [#79](https://github.com/devRafaCoelho/estoque-inteligente/pull/79) |
 
 ---
 
