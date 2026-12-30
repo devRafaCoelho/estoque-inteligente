@@ -35,3 +35,4 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0027](./0027-idempotency-key-opcional-durante-a-migracao.md) | `Idempotency-Key` opcional enquanto o web legado existir | aceita |
 | [0028](./0028-entrega-do-outbox-e-campo-purchase.md) | Entrega do outbox sob demanda, `purchase` mantido e atalhos com evento (complementa o 0010, o 0025 e o 0026) | aceita |
 | [0029](./0029-consultas-de-leitura-entre-contextos.md) | Consultas de leitura entre contextos e reavaliação de alertas antes do painel (complementa o 0005 e o 0022) | aceita |
+| [0030](./0030-gatilhos-e-agendamento-dos-alertas.md) | Alertas por evento, agendamento e leitura, com jobs internos autenticados (complementa o 0022, o 0028 e o 0029) | aceita |
