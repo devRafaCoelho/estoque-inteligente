@@ -1,6 +1,6 @@
 # ADR-0023 — Manter temporariamente o saldo informado no cadastro e na edição de produto enquanto o web legado existir
 
-**Status:** aceita
+**Status:** substituída por ADR-0032
 **Data:** 2026-12-29
 **Origem:** spec [007](../specs/007-modulo-catalog/spec.md)
 

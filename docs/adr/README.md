@@ -25,14 +25,16 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0017](./0017-branches-curtas-pr-ci-obrigatorio.md) | Branches curtas com pull request e CI obrigatório | aceita |
 | [0018](./0018-email-adiado-ate-dominio-proprio.md) | E-mail em produção adiado até existir domínio próprio (complementa o 0011) | aceita |
 | [0019](./0019-validacao-zod-nativa-do-nest.md) | Validar e documentar com o suporte nativo do Nest a Standard Schema | aceita |
-| [0020](./0020-erros-rfc-9457-compativeis-com-web-legado.md) | Erros RFC 9457 com campos de compatibilidade para o web legado | aceita |
+| [0020](./0020-erros-rfc-9457-compativeis-com-web-legado.md) | Erros RFC 9457 com campos de compatibilidade para o web legado | substituída por ADR-0032 |
 | [0021](./0021-migrations-na-subida-do-container.md) | Aplicar migrations na subida do container (complementa o 0008) | aceita |
 | [0022](./0022-efeitos-entre-contextos-antes-do-outbox.md) | Efeitos entre contextos antes do outbox (complementa o 0010) | aceita |
-| [0023](./0023-saldo-no-cadastro-de-produto-durante-a-migracao.md) | Saldo no cadastro e na edição de produto enquanto o web legado existir | aceita |
+| [0023](./0023-saldo-no-cadastro-de-produto-durante-a-migracao.md) | Saldo no cadastro e na edição de produto enquanto o web legado existir | substituída por ADR-0032 |
 | [0024](./0024-agente-escreve-todo-o-codigo.md) | O agente escreve todo o código no fluxo spec → plano → execução | aceita |
 | [0025](./0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md) | Colunas de `products` divididas entre catálogo e estoque e efeitos da confirmação até o outbox (complementa o 0010 e o 0022) | aceita |
-| [0026](./0026-atalhos-de-baixa-durante-a-migracao.md) | Atalhos de baixa imediata mantidos enquanto o web legado existir (complementa o 0023) | aceita |
-| [0027](./0027-idempotency-key-opcional-durante-a-migracao.md) | `Idempotency-Key` opcional enquanto o web legado existir | aceita |
+| [0026](./0026-atalhos-de-baixa-durante-a-migracao.md) | Atalhos de baixa imediata mantidos enquanto o web legado existir (complementa o 0023) | substituída por ADR-0032 |
+| [0027](./0027-idempotency-key-opcional-durante-a-migracao.md) | `Idempotency-Key` opcional enquanto o web legado existir | substituída por ADR-0032 |
 | [0028](./0028-entrega-do-outbox-e-campo-purchase.md) | Entrega do outbox sob demanda, `purchase` mantido e atalhos com evento (complementa o 0010, o 0025 e o 0026) | aceita |
 | [0029](./0029-consultas-de-leitura-entre-contextos.md) | Consultas de leitura entre contextos e reavaliação de alertas antes do painel (complementa o 0005 e o 0022) | aceita |
 | [0030](./0030-gatilhos-e-agendamento-dos-alertas.md) | Alertas por evento, agendamento e leitura, com jobs internos autenticados (complementa o 0022, o 0028 e o 0029) | aceita |
+| [0031](./0031-organizacao-do-web-e-cliente-tipado.md) | Web organizado por feature e cliente HTTP que valida as respostas com Zod (complementa o 0003 e o 0006) | aceita |
+| [0032](./0032-encerramento-das-excecoes-da-migracao.md) | Fim das exceções da migração: erros só RFC 9457, saldo só por rascunho e `Idempotency-Key` obrigatória (substitui 0020, 0023, 0026 e 0027) | aceita |

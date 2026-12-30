@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 7](./05-roadmap.md#etapa-7--web-em-typescript-com-contratos) — a iniciar. A Etapa 6 foi concluída em 2026-12-29.
+**Etapa atual:** [Etapa 7](./05-roadmap.md#etapa-7--web-em-typescript-com-contratos) — em andamento (specs 019 a 022).
 
 ## O que existe hoje
 

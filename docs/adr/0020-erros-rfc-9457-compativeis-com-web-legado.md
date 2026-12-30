@@ -1,6 +1,6 @@
 # ADR-0020 — Erros RFC 9457 com campos de compatibilidade para o web legado
 
-**Status:** aceita
+**Status:** substituída por ADR-0032
 **Data:** 2026-12-29
 **Origem:** spec [003](../specs/003-api-nest-esqueleto/spec.md)
 
