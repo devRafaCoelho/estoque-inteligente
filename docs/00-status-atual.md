@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** nenhuma — as etapas 0 a 11 foram concluídas. Falta o [laboratório de Kubernetes](./05-roadmap.md#laboratório--kubernetes-local-opcional).
+**Etapa atual:** nenhuma — as etapas 0 a 11 e o laboratório foram concluídos.
 
 ## O que existe hoje
 
@@ -14,6 +14,7 @@
 | App Android | `apps/web/android/` | Capacitor 8 com o mesmo código do web | APK gerado localmente ([guia](../apps/web/ANDROID.md)) |
 | Infra AWS | `infra/` | CDK: Scheduler, Lambda, SQS com DLQ e SSM | Pronta, aguardando conta AWS e deploy |
 | Observabilidade | `observability/` | OpenTelemetry, painel e alertas do Grafana, Sentry | Local no Docker Compose; Grafana Cloud e Sentry aguardam contas |
+| Laboratório Kubernetes | `labs/kubernetes/` | Manifestos para kind | Só local ([roteiro](../labs/kubernetes/README.md)) |
 | Landing page | `estoque-inteligente-lading-page/` | HTML/CSS/JS estático | Vercel (fora do escopo e do monorepo) |
 
 API, web, `docs/` e `.cursor/` vivem no monorepo pnpm [devRafaCoelho/estoque-inteligente](https://github.com/devRafaCoelho/estoque-inteligente). O [README](../README.md) explica como rodar o projeto. Os repositórios antigos da API e do web estão arquivados no GitHub.
@@ -38,7 +39,7 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 ## Próximos passos
 
 1. Tratar as pendências abaixo.
-2. Preparar o [laboratório de Kubernetes](./05-roadmap.md#laboratório--kubernetes-local-opcional).
+2. Praticar o laboratório de Kubernetes ([roteiro](../labs/kubernetes/README.md)) e escolher o que vem depois em [07-futuro.md](./07-futuro.md).
 
 ### Pendências que não bloqueiam
 
@@ -67,3 +68,4 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 | 9 | 2026-12-29 | 2026-12-29 | [025](./specs/025-aws-base-cdk/spec.md), [026](./specs/026-agendamento-e-fila-digest/spec.md), [027](./specs/027-segredos-ssm/spec.md) |
 | 10 | 2026-12-29 | 2026-12-29 | [028](./specs/028-capacitor-android/spec.md), [029](./specs/029-push-fcm/spec.md) |
 | 11 | 2026-12-29 | 2026-12-29 | [030](./specs/030-offline-parcial/spec.md) |
+| Lab | 2026-12-29 | 2026-12-29 | [031](./specs/031-laboratorio-kubernetes/spec.md) |

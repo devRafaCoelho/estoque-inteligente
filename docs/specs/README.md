@@ -46,3 +46,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [028 — App Android com Capacitor](./028-capacitor-android/spec.md) | 10 | concluída |
 | [029 — Push nativo com FCM](./029-push-fcm/spec.md) | 10 | concluída |
 | [030 — Offline parcial](./030-offline-parcial/spec.md) | 11 | concluída |
+| [031 — Laboratório local de Kubernetes](./031-laboratorio-kubernetes/spec.md) | Lab | concluída |

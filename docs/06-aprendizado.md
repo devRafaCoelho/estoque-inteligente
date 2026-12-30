@@ -45,7 +45,7 @@ Material de estudo: pasta local indicada em `.study-material.local`, na raiz do 
 | Qualidade automatizada (lint, CI, revisão) | `04-arquitetura.md` §8 | `pnpm verify` e GitHub Actions | 1 |
 | Branches curtas e integração contínua | trunkbaseddevelopment.com; Martin Fowler, "Continuous Integration" | Fluxo de PR — [ADR-0017](./adr/0017-branches-curtas-pr-ci-obrigatorio.md) | 1 |
 | Docker multi-stage, Compose, graceful shutdown | `05-docker-kubernetes.md` §2, §4 | Imagem da API; ambiente local | 1, 2 |
-| Kubernetes | `05-docker-kubernetes.md` §5 | Só laboratório local | Lab |
+| Kubernetes | `05-docker-kubernetes.md` §5 | Só laboratório local (`labs/kubernetes/`) | Lab |
 | IAM, S3 | `01-aws.md` §1, §3, §9.5 | Menor privilégio; bucket transitório (opcional) | 9 |
 | SQS, SNS, EventBridge | `01-aws.md` §4, §9.8–9.11 | Agendamento; fila do digest com DLQ | 9 |
 | Lambda | `01-aws.md` §9.4 | Disparo de jobs; consumidor da fila | 9 |
@@ -79,3 +79,4 @@ Ao concluir uma etapa, adicionar uma linha (detalhes ficam nos cards com conceit
 | 9 | IaC com CDK, IAM de menor privilégio, EventBridge Scheduler, Lambda, SQS com DLQ e SSM. O agente implementou tudo | Troca gradual do cron e segredos sincronizados do SSM para o Render ([ADR-0034](./adr/0034-aws-agendamento-fila-e-segredos.md)) | SQS, Lambda e IaC (`01-aws.md` §4, §9.4, §9.7), usando `infra/lib/` e `infra/functions/` como exemplo |
 | 10 | Capacitor, adapters nativos no front, OAuth nativo e FCM. O agente implementou tudo | Capacitor 8, CORS fixo para o app e FCM em tabela própria ([ADR-0035](./adr/0035-app-android-e-push-fcm.md)) | Inversão de dependência e adapters (`04-arquitetura.md` §2, §4), usando `apps/web/src/platform/` como exemplo |
 | 11 | Cache com prioridade para a rede, fila local de comandos e sincronização idempotente. O agente implementou tudo | Offline só no cliente, reaproveitando a `Idempotency-Key` da confirmação ([ADR-0036](./adr/0036-offline-parcial-no-cliente.md)) | Idempotência e cache (`06-api-rest.md` §3, §9), usando `apps/web/src/shared/offline/` como exemplo |
+| Lab | Deployment, Service, ConfigMap, Secret, probes e diagnóstico de `CrashLoopBackOff` e `ImagePullBackOff`. O agente preparou o roteiro | `imagePullPolicy: Never` gera `ErrImageNeverPull`; reaplicar o manifesto não remove uma variável criada por `kubectl set env` | Kubernetes (`05-docker-kubernetes.md` §5), praticando com `labs/kubernetes/README.md` |

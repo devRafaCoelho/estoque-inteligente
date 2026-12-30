@@ -28,6 +28,7 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 | `packages/contracts/`, `packages/config/` | Contratos Zod e configurações compartilhadas | Atual |
 | `infra/` | Infraestrutura na AWS | Atual; aguarda deploy |
 | `observability/` | Painel e alertas do Grafana | Atual |
+| `labs/kubernetes/` | Laboratório local de Kubernetes | Só estudo |
 | `tools/` | Scripts da raiz | Atual |
 | `estoque-inteligente-lading-page/` | Landing page estática (pasta local, fora do monorepo) | Fora do escopo |
 

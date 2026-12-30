@@ -64,6 +64,7 @@ estoque-inteligente/
 │   └── config/              # tsconfig, eslint e prettier compartilhados
 ├── infra/                   # AWS CDK (TypeScript)
 ├── observability/           # Painel e alertas do Grafana
+├── labs/kubernetes/         # Laboratório local de Kubernetes
 ├── tools/                   # Scripts da raiz
 ├── docs/
 ├── .cursor/                 # rules e skills do projeto
@@ -269,4 +270,4 @@ Ambientes e custos: [04-ambientes-e-deploy.md](./04-ambientes-e-deploy.md).
 
 ## Fora da arquitetura (e por quê)
 
-GraphQL, BFF dedicado, microsserviços e Kubernetes em produção não entram: um cliente (web/app com o mesmo código), um time de uma pessoa, volume doméstico. Kubernetes aparece só como laboratório local opcional. Ver [ADR-0014](./adr/0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md).
+GraphQL, BFF dedicado, microsserviços e Kubernetes em produção não entram: um cliente (web/app com o mesmo código), um time de uma pessoa, volume doméstico. Kubernetes aparece só como laboratório local opcional ([roteiro](../labs/kubernetes/README.md)). Ver [ADR-0014](./adr/0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md).
