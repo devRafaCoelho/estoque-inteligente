@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Web (React + Vite + TypeScript)
 
-Referência: `docs/02-arquitetura.md` (Web e app), ADR-0006, ADR-0007.
+Referência: `docs/02-arquitetura.md` (Web e app), ADR-0006, ADR-0007, ADR-0031.
 
 - **Estrutura:** `app/` (router, providers), `features/<contexto>/` (pages, components, hooks, api), `shared/` (ui, lib, api-client), `platform/`.
 - **Contratos:** tipos e validação vêm de `packages/contracts`; não redefinir tipos de resposta da API à mão. Formulários com `react-hook-form` + `zodResolver`.
@@ -18,12 +18,12 @@ Referência: `docs/02-arquitetura.md` (Web e app), ADR-0006, ADR-0007.
 sessionStorage.setItem('token', token);
 
 // ✅
-import { storage } from '@/platform/storage';
-await storage.set('token', token);
+import { platform } from '../../platform';
+platform.storage.set('token', token);
 ```
 
 - Service worker do PWA registrado só na web (`Capacitor.isNativePlatform()` falso).
-- Até a Etapa 7, `apps/web` ainda contém o client legado em JavaScript; as regras acima valem para o código novo ou convertido.
-- Migração gradual: arquivo `.jsx` tocado numa task pode ser convertido para `.tsx` se estiver no escopo do card; não converter em massa fora de task.
+- `shared/` e `platform/` não importam features; features não importam `app/`.
+- Mudanças de saldo abrem um rascunho e levam à tela de preview.
 - Textos da interface em português; nomes de componentes, hooks e arquivos em inglês.
 - MUI como base visual; componentes reutilizáveis em `shared/ui`.

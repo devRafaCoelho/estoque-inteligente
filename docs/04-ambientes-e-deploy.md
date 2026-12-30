@@ -107,7 +107,7 @@ A `main` é a única branch permanente. As branches `production` e `dev` do Neon
 | Peça | Como |
 |------|------|
 | API | Merge na `main` → Render espera o CI passar → build de `apps/api/Dockerfile` → o container aplica migrations pendentes → sobe ([configuração](../apps/api/README.md#deploy-no-render), [reversão](../apps/api/README.md#reverter-o-deploy)). Desligamento gracioso ao receber `SIGTERM` |
-| Web | Merge na `main` → Vercel build de `apps/web` ([configuração](../apps/web/README.md#deploy-na-vercel)). O preview de PR não recebe `VITE_API_BASE_URL` e mostra só as telas públicas |
+| Web | Merge na `main` → Vercel build de `apps/web` ([configuração](../apps/web/README.md#deploy-na-vercel)). Só a `main` gera deploy, para poupar a cota diária |
 | Infra AWS | Manual e consciente: `pnpm --filter infra cdk diff` e depois `cdk deploy` |
 | Android | `pnpm --filter @estoque/web build` → `npx cap sync android` → build no Android Studio → instalar o APK |
 

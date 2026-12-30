@@ -1,6 +1,6 @@
 # 022 — Fim das exceções da migração
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** inventory, catalog, shared
 **Etapa:** [7](../../05-roadmap.md#etapa-7--web-em-typescript-com-contratos)
 **ADRs relacionados:** [ADR-0028](../../adr/0028-entrega-do-outbox-e-campo-purchase.md), [ADR-0030](../../adr/0030-gatilhos-e-agendamento-dos-alertas.md), [ADR-0032](../../adr/0032-encerramento-das-excecoes-da-migracao.md)
