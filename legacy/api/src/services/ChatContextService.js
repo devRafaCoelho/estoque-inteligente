@@ -1,6 +1,6 @@
 const ProductRepository = require("../repositories/ProductRepository");
 const ShoppingListService = require("./ShoppingListService");
-const FinanceService = require("./FinanceService");
+const ChatQueriesBridge = require("./ChatQueriesBridge");
 const stockStatus = require("../utils/stockStatus");
 const { formatBRLAmount } = require("../utils/money");
 const logger = require("../utils/logger");
@@ -118,8 +118,8 @@ async function buildChatContext(userId) {
     const [products, listDetail, finance, tipsPayload] = await Promise.all([
       ProductRepository.list(userId, { active: true }),
       ShoppingListService.getActive(userId).catch(() => null),
-      FinanceService.getSummary(userId).catch(() => null),
-      FinanceService.getTips(userId).catch(() => null),
+      ChatQueriesBridge.financeSummary(userId).catch(() => null),
+      ChatQueriesBridge.financeTips(userId).catch(() => null),
     ]);
 
     let ok = 0;

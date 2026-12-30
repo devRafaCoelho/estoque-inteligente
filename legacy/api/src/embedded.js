@@ -4,6 +4,7 @@ const app = require("./app");
 const db = require("./config/db");
 const logger = require("./utils/logger");
 const EmailService = require("./services/EmailService");
+const ChatQueriesBridge = require("./services/ChatQueriesBridge");
 const IntakeDraftsBridge = require("./services/IntakeDraftsBridge");
 const StockMonitorService = require("./services/StockMonitorService");
 
@@ -41,6 +42,11 @@ function useStockOutDrafts(drafts) {
   IntakeDraftsBridge.useStockOuts(drafts);
 }
 
+// O assistente lê os módulos novos (ADR-0029).
+function useChatQueries(queries) {
+  ChatQueriesBridge.use(queries);
+}
+
 module.exports = {
   app,
   warmUp,
@@ -48,4 +54,5 @@ module.exports = {
   evaluateStockAlerts,
   useIntakeDrafts,
   useStockOutDrafts,
+  useChatQueries,
 };

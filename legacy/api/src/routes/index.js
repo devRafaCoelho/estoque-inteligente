@@ -1,7 +1,6 @@
 const shoppingListRoutes = require("./shoppingListRoutes");
 const notificationRoutes = require("./notificationRoutes");
 const dashboardRoutes = require("./dashboardRoutes");
-const financeRoutes = require("./financeRoutes");
 const chatRoutes = require("./chatRoutes");
 const shoppingListShareRoutes = require("./shoppingListShareRoutes");
 
@@ -11,7 +10,6 @@ function setRoutes(app) {
   app.use("/api/shopping-lists", shoppingListRoutes);
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/dashboard", dashboardRoutes);
-  app.use("/api/finance", financeRoutes);
   app.use("/api/chat", chatRoutes);
 }
 

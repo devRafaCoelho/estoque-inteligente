@@ -1,6 +1,6 @@
 const IntakeDraftsBridge = require("./IntakeDraftsBridge");
 const ShoppingListService = require("./ShoppingListService");
-const FinanceService = require("./FinanceService");
+const ChatQueriesBridge = require("./ChatQueriesBridge");
 const { buildChatContext, answerFromContext } = require("./ChatContextService");
 const { formatBRLAmount } = require("../utils/money");
 const { summarizeIntakeConfidence } = require("../utils/intakeConfidence");
@@ -322,8 +322,8 @@ async function runProposeShoppingList(userId, args = {}) {
 async function runFinanceTip(userId, args = {}) {
   try {
     const [summary, tipsPayload] = await Promise.all([
-      FinanceService.getSummary(userId),
-      FinanceService.getTips(userId, {
+      ChatQueriesBridge.financeSummary(userId),
+      ChatQueriesBridge.financeTips(userId, {
         year: args.year,
         month: args.month,
       }),

@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e as seguintes criam a trigger `set_updated_at`, um índice de trigramas nos apelidos, a auditoria de saldo, `idempotency_keys` e o outbox, e removem `stock_intakes.media_url`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
+**Fonte da verdade:** as migrations do Prisma em `apps/api/prisma/migrations/`. A `0_baseline` é uma cópia de `legacy/api/database.sql`, e as seguintes criam a trigger `set_updated_at`, um índice de trigramas nos apelidos, a auditoria de saldo, `idempotency_keys`, o outbox e as views do financeiro, e removem `stock_intakes.media_url`. Os catálogos (categorias, unidades, UFs) vêm de um seed idempotente. A API nova acessa o banco pelo Prisma; a legada continua com `pg` e SQL escrito à mão.
 
 No ambiente local, o PostgreSQL roda no `docker-compose.yml` e `pnpm db:setup` aplica migrations e seed. O banco de produção adotou a baseline em 2026-12-29 ([spec 004](./specs/004-strangler-fig/spec.md)). Desde então, o container da API aplica as migrations pendentes e o seed ao iniciar, pela conexão direta do Neon ([ADR-0021](./adr/0021-migrations-na-subida-do-container.md)). O legado embutido não altera o schema.
 
@@ -76,6 +76,10 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 
 `outbox_events` guarda os eventos gravados na mesma transação da alteração de estoque ([spec 012](./specs/012-outbox/spec.md)). O worker reserva um evento por vez com `FOR UPDATE SKIP LOCKED`, soma uma tentativa e adia `available_at` em 60 s. Cada consumidor insere em `processed_events` na mesma transação do efeito. Depois de 8 falhas, `failed_at` é preenchido e o evento fica guardado. Eventos entregues há mais de 30 dias são apagados em lotes de 100. A exclusão de conta apaga os entregues e mantém os pendentes.
 
+### Views do financeiro
+
+`v_monthly_spend` e `v_monthly_spend_by_category` agregam gastos por usuário e mês em UTC. `v_product_consumption_cost` traz o custo semanal estimado dos produtos ativos com preço e consumo. As views existem só no SQL das migrations: para alterar o tipo de uma coluna usada por elas, remova e recrie a view na mesma migration.
+
 ### Problemas encontrados no modelo atual
 
 | Problema | Onde | Tratamento planejado |
@@ -96,7 +100,7 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 - **Durante o Strangler Fig** (legado e Nest no mesmo banco), mudanças seguem **expand/contract**: primeiro adiciona (coluna/tabela nova, legado continua funcionando), migra o uso, só depois remove o antigo.
 - **SQL direto** (`$queryRaw` tipado) onde o Prisma não ajuda: busca com `pg_trgm`, consultas agregadas do financeiro/painel, atualizações atômicas de saldo.
 - **Catálogos** passam a ser populados por seed idempotente (`prisma db seed`), não no boot da API. Os modelos se chamam `ProductCategoryOption`, `StockUnitOption` e `BrazilianState`.
-- **O que fica só no SQL:** constraints `CHECK` e triggers não aparecem no `schema.prisma`. Revise toda migration gerada.
+- **O que fica só no SQL:** constraints `CHECK`, triggers e views não aparecem no `schema.prisma`. Revise toda migration gerada.
 
 ### Novas estruturas planejadas
 
@@ -107,7 +111,7 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 | `stock_balance_audits` e trigger de auditoria em `products.quantity` | Registro imutável de quem alterou o saldo e quando (criada) | 4 |
 | `outbox_events` (`id`, `type`, `user_id`, `payload`, `occurred_at`, `available_at`, `attempts`, `processed_at`, `failed_at`, `last_error`) | Eventos gravados na mesma transação da escrita (criada) | 5 |
 | `processed_events` (`event_id`, `consumer`) | Consumidor idempotente: não processa o mesmo evento duas vezes (criada) | 5 |
-| Views do financeiro (`v_monthly_spend_by_category`…) | Leitura agregada (CQRS nível 2); materializada só se ficar lenta | 5 |
+| Views do financeiro (`v_monthly_spend_by_category`…) | Leitura agregada (CQRS nível 2); materializada só se ficar lenta (criadas) | 5 |
 
 ### Transações e concorrência
 

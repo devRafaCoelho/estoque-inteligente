@@ -27,5 +27,11 @@ declare const embedded: {
         >)
       | null,
   ): void;
+  useChatQueries(
+    queries: {
+      financeSummary(userId: string): Promise<object>;
+      financeTips(userId: string, period?: { year?: unknown; month?: unknown }): Promise<object>;
+    } | null,
+  ): void;
 };
 export = embedded;
