@@ -115,7 +115,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Pronto quando:** entrada (todas as origens) e baixa atendidas pelo Nest; domínio testado sem banco; confirmar duas vezes não duplica estoque; duas baixas simultâneas resultam no saldo correto.
 **Specs sugeridas:** [`008-dominio-inventory`](./specs/008-dominio-inventory/spec.md), [`009-entrada-texto-foto-nf`](./specs/009-entrada-texto-foto-nf/spec.md), [`010-baixa`](./specs/010-baixa/spec.md), [`011-confirmacao-idempotente`](./specs/011-confirmacao-idempotente/spec.md).
 
-**Situação:** encerrada em 2026-12-29. `Idempotency-Key` segue opcional e os atalhos de baixa continuam até a Etapa 7.
+**Situação:** encerrada em 2026-12-29. `Idempotency-Key` ficou opcional e os atalhos de baixa continuaram até a Etapa 7.
 
 ## Etapa 5 — Eventos e leitura: lista, financeiro, painel
 
@@ -148,7 +148,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Pronto quando:** nenhuma rota no legado; pasta `legacy/` removida; alertas e digest funcionando por agendamento.
 **Specs sugeridas:** [`016-modulo-notifications`](./specs/016-modulo-notifications/spec.md), [`017-modulo-assistant`](./specs/017-modulo-assistant/spec.md), [`018-desligar-legado`](./specs/018-desligar-legado/spec.md).
 
-**Situação:** encerrada em 2026-12-29. Os jobs são agendados pelo GitHub Actions com OIDC (o primeiro disparo em produção depende do deploy pendente no Render), e a leitura continua reavaliando alertas ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)).
+**Situação:** encerrada em 2026-12-29. Os jobs são agendados pelo GitHub Actions com OIDC (validados em produção), e a leitura continua reavaliando alertas ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)).
 
 ## Etapa 7 — Web em TypeScript com contratos
 
@@ -162,7 +162,9 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 
 **Conceitos:** tipos e contratos compartilhados; observabilidade no front (`08-observabilidade.md` §12); Adapter na camada de plataforma (`04-arquitetura.md` §7).
 **Pronto quando:** nenhum `.js/.jsx` em `apps/web/src`; `tsc --noEmit` limpo; toda chamada à API usa o cliente tipado.
-**Specs sugeridas:** `019-web-typescript-base`, `020-web-platform-layer`, uma por feature convertida.
+**Specs sugeridas:** [`019-web-typescript-base`](./specs/019-web-typescript-base/spec.md), [`020-web-platform-layer`](./specs/020-web-platform-layer/spec.md), [`021-web-conversao-das-features`](./specs/021-web-conversao-das-features/spec.md), [`022-fim-das-excecoes-da-migracao`](./specs/022-fim-das-excecoes-da-migracao/spec.md).
+
+**Situação:** encerrada em 2026-12-29. As features foram convertidas juntas, as exceções da migração saíram da API ([ADR-0032](./adr/0032-encerramento-das-excecoes-da-migracao.md)) e o Sentry do web aguarda um DSN.
 
 ## Etapa 8 — Observabilidade completa
 

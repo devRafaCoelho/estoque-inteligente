@@ -71,7 +71,7 @@ estoque-inteligente/
 └── package.json             # scripts da raiz, incluindo `pnpm verify`
 ```
 
-O web app legado está em `apps/web` e será convertido para TypeScript aos poucos. A API legada foi removida na Etapa 6. A landing page fica fora do monorepo por enquanto.
+O web app em `apps/web` foi convertido para TypeScript na Etapa 7. A API legada foi removida na Etapa 6. A landing page fica fora do monorepo por enquanto.
 
 ## API
 
@@ -97,7 +97,7 @@ A [spec 008](./specs/008-dominio-inventory/spec.md) criou a base hexagonal do m�
 
 A [spec 009](./specs/009-entrada-texto-foto-nf/spec.md) trouxe as primeiras rotas de `inventory`: os rascunhos em `/api/intakes` (texto, foto, nota fiscal, criação manual, consulta, edição e cancelamento) e as consultas em `/api/nf`. `InventoryModule` liga esses casos de uso aos adapters de IA, de notas fiscais e do catálogo, este pelo serviço público `CatalogDirectoryService`. Cada UF tem um `NfCollector`, escolhido por `NfCollectorFactory`, e `PortalClient` só acessa os portais oficiais daquela UF. O limite diário de IA ficou em `shared/rate-limit`.
 
-A [spec 010](./specs/010-baixa/spec.md) trouxe os rascunhos em `/api/stock-outs`, que reutilizam o leitor de texto e o casamento de produtos, e os atalhos `POST /api/products/:id/consume` e `/mark-out`, mantidos até a Etapa 7 ([ADR-0026](./adr/0026-atalhos-de-baixa-durante-a-migracao.md)). Os atalhos travam o produto e, quando o saldo muda, publicam `StockOutConfirmed`.
+A [spec 010](./specs/010-baixa/spec.md) trouxe os rascunhos em `/api/stock-outs`, que reutilizam o leitor de texto e o casamento de produtos. Os atalhos de baixa imediata criados nela foram removidos na Etapa 7 ([ADR-0032](./adr/0032-encerramento-das-excecoes-da-migracao.md)).
 
 A [spec 011](./specs/011-confirmacao-idempotente/spec.md) trouxe `ConfirmIntake` e `ConfirmStockOut` e encerrou a Etapa 4: toda escrita de estoque passa por `inventory`. Cada confirmação roda numa transação que trava, nesta ordem, a chave de idempotência, o rascunho, os nomes do catálogo e os produtos por id. O catálogo resolve e cria produtos por `CatalogDirectoryService.prepareIntake`. A idempotência fica em `shared/idempotency` e chega aos casos de uso pela porta `IdempotencyGuard`.
 
@@ -112,6 +112,8 @@ A [spec 015](./specs/015-dashboard-cqrs/spec.md) trouxe o módulo `dashboard`, s
 A [spec 016](./specs/016-modulo-notifications/spec.md) trouxe o módulo `notifications`, hexagonal de saída. `EvaluateAlerts` gera alertas por evento do outbox, por agendamento e na leitura, e `Dispatcher` os entrega pelos canais in-app, Web Push e e-mail. `catalog` publica `CatalogChanged`. Os jobs `/internal/jobs/*` são protegidos por `shared/internal-jobs`.
 
 A [spec 017](./specs/017-modulo-assistant/spec.md) trouxe o módulo `assistant`. `LlmProvider` escolhe uma `AssistantTool` por mensagem; as ferramentas leem dados e criam rascunhos pelos serviços públicos de `catalog`, `inventory`, `shopping` e `finance`. O limite diário passa pela porta `RateLimiter`.
+
+A [spec 022](./specs/022-fim-das-excecoes-da-migracao/spec.md) removeu as exceções da migração: o saldo só muda por rascunho confirmado, e `ProductStock` passou a expor apenas o histórico.
 
 ### Estrutura de pastas
 
@@ -185,12 +187,12 @@ sequenceDiagram
 
 | Tema | Convenção |
 |------|-----------|
-| Rotas | Mantêm o caminho do legado (`/api/<recurso>`) durante a migração = contrato v1 implícito. Quebra de contrato → `/api/v2/...` |
+| Rotas | Mantêm o caminho herdado (`/api/<recurso>`) = contrato v1 implícito. Quebra de contrato → `/api/v2/...` (a única exceção foi o [ADR-0032](./adr/0032-encerramento-das-excecoes-da-migracao.md)) |
 | Recursos | Substantivos no plural, kebab-case (`/api/stock-outs`) |
 | Validação | Schemas Zod de `packages/contracts` passados direto aos decorators do Nest 12 (`StandardSchemaValidationPipe` e `StandardSchemaSerializerInterceptor`, [ADR-0019](./adr/0019-validacao-zod-nativa-do-nest.md)) |
-| Erros | RFC 9457 (Problem Details) num filtro global: `type`, `title`, `status`, `detail`, `instance`, `errors[]`, mais `error` e `details` enquanto o web legado existir ([ADR-0020](./adr/0020-erros-rfc-9457-compativeis-com-web-legado.md)) |
-| Idempotência | `Idempotency-Key` em `confirm` de entrada e baixa, opcional até a Etapa 7 ([ADR-0027](./adr/0027-idempotency-key-opcional-durante-a-migracao.md)). A mesma chave devolve a resposta original por 24 h, com `Idempotent-Replayed: true`; reusá-la com outro conteúdo dá `422` |
-| Paginação | Por cursor (`?cursor=&limit=`) nas listagens que crescem (movimentações, notificações, mensagens). Em `/api/products` é opcional enquanto o web legado existir |
+| Erros | RFC 9457 (Problem Details) num filtro global: `type`, `title`, `status`, `detail`, `instance`, `errors[]`, mais extensões tipadas opcionais, como `code` e `fallback` ([ADR-0032](./adr/0032-encerramento-das-excecoes-da-migracao.md)) |
+| Idempotência | `Idempotency-Key` obrigatória em `confirm` de entrada e baixa ([ADR-0032](./adr/0032-encerramento-das-excecoes-da-migracao.md)); sem ela, `422`. A mesma chave devolve a resposta original por 24 h, com `Idempotent-Replayed: true`; reusá-la com outro conteúdo dá `422` |
+| Paginação | Por cursor (`?cursor=&limit=`) nas listagens que crescem (movimentações, notificações, mensagens). Em `/api/products` é opcional, porque os seletores usam o catálogo inteiro |
 | Autenticação | JWT no header `Authorization: Bearer` (sem cookie), compatível com web e app |
 | Autorização | Todo acesso a dado de casa passa pelo `HouseholdScope`: `@Scoped()` resolve o escopo uma vez por requisição, `@CurrentScope()` o entrega e os repositórios filtram com `scopeWhere` ou `scopeSql` |
 | Documentação | OpenAPI gerado a partir dos schemas, servido em `/api/docs` |
@@ -212,10 +214,12 @@ Durante as Etapas 2 a 6, a API Nest foi a **única porta de entrada**, e um desp
 
 ### Estrutura (`apps/web/src/`)
 
+O cliente HTTP valida cada resposta com o schema do contrato. `shared/` e `platform/` não dependem das features ([ADR-0031](./adr/0031-organizacao-do-web-e-cliente-tipado.md)).
+
 ```
 app/            # router, providers, layout
 features/       # uma pasta por contexto: pages, components, hooks, api
-shared/         # ui (componentes MUI base), lib, api-client tipado
+shared/         # ui, lib, api-client tipado, api, sessão e monitoramento
 platform/       # recursos nativos, cada um com implementação web e nativa
 ```
 

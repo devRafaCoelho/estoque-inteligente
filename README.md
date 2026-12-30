@@ -8,7 +8,7 @@ O projeto está em reestruturação por etapas. Veja o [status atual](./docs/00-
 
 | Caminho              | Conteúdo                                                           |
 | -------------------- | ------------------------------------------------------------------ |
-| `apps/web`           | Web app em React + Vite (`@estoque/web`)                           |
+| `apps/web`           | Web app em React + Vite + TypeScript (`@estoque/web`)              |
 | `apps/api`           | API em NestJS (`@estoque/api`)                                     |
 | `packages/contracts` | Schemas Zod compartilhados (`@estoque/contracts`)                  |
 | `packages/config`    | Configurações de TypeScript, ESLint e Prettier (`@estoque/config`) |
@@ -97,4 +97,4 @@ As regras para agentes estão em [AGENTS.md](./AGENTS.md).
 ## Deploy
 
 - A API vai para o Render como imagem Docker depois que o CI da `main` passa, quando há mudanças que a afetam. Detalhes e reversão em [apps/api/README.md](./apps/api/README.md#deploy-no-render).
-- O web vai para a Vercel a cada merge que afete `apps/web`. Os previews não acessam a API de produção. Detalhes em [apps/web/README.md](./apps/web/README.md#deploy-na-vercel).
+- O web vai para a Vercel a cada merge que afete `apps/web`. Só a `main` gera deploy. Detalhes em [apps/web/README.md](./apps/web/README.md#deploy-na-vercel).

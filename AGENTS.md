@@ -23,7 +23,7 @@ Neste projeto, preferir estas skills às globais `planejar-tasks`/`executar-task
 | Caminho | O que é | Estado |
 |---------|---------|--------|
 | `docs/` | Documentação (fonte da verdade do plano) | Atual |
-| `apps/web/` | Web app (React + Vite, JS legado) | Atual; conversão para TypeScript na Etapa 7 |
+| `apps/web/` | Web app (React + Vite + TypeScript) | Atual |
 | `apps/api/` | API NestJS com Prisma | Em produção (Docker); atende todas as rotas, com os módulos `account`, `household`, `catalog`, `inventory`, `finance`, `shopping`, `dashboard`, `notifications` e `assistant` |
 | `packages/contracts/`, `packages/config/` | Contratos Zod e configurações compartilhadas | Atual |
 | `infra/` | Infraestrutura na AWS | Reservada para a Etapa 9 |

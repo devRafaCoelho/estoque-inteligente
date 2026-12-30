@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -18,7 +18,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-213-end-migration-exceptions` | EI-213, EI-214, EI-215 | [#97](https://github.com/devRafaCoelho/estoque-inteligente/pull/97) |
-| `docs/ei-216-close-stage-7` | EI-216 | *(execução)* |
+| `docs/ei-216-close-stage-7` | EI-216 | [#98](https://github.com/devRafaCoelho/estoque-inteligente/pull/98) |
 
 ---
 
@@ -82,7 +82,7 @@
 
 ## Encerramento
 
-- [ ] **EI-216. Encerrar a Etapa 7**
+- [x] **EI-216. Encerrar a Etapa 7**
   - **Atende:** CA-05 (RF-05, RN-01, RNF-01)
   - **Camada:** web
   - **Depende de:** EI-215
@@ -95,10 +95,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos + cenários:
     1. Dado a documentação então a Etapa 7 consta como encerrada.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Status, arquitetura, roadmap, aprendizado, regras e READMEs atualizados; regra do legado removida.
+  - **Resultado:** pass — Documentos revisados. Gate: `pnpm verify` passou.
+  - **Achados:** Os jobs agendados rodaram com sucesso em produção. A cota diária da Vercel atrasa a publicação da Etapa 7.
+  - **Aprendizado:** —
 
 ---
 
