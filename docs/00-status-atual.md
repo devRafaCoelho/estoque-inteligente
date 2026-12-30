@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 11](./05-roadmap.md#etapa-11--offline-parcial-opcional) — próxima.
+**Etapa atual:** [Etapa 11](./05-roadmap.md#etapa-11--offline-parcial-opcional) — em andamento (spec 030).
 
 ## O que existe hoje
 
