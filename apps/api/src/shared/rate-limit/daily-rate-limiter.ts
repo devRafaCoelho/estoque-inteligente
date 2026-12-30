@@ -31,14 +31,14 @@ export class DailyRateLimiter {
   consume(userId: string, kind: RateLimitKind): RateLimitUsage | null {
     const limit = this.limits[kind] ?? 0;
     if (limit <= 0) return null;
-    const day = this.today();
+    this.today();
     const key = `${kind}:${userId}`;
     const used = this.counters.get(key) ?? 0;
     if (used >= limit) {
       throw new ProblemException({
         status: 429,
         detail: messageFor(kind, limit),
-        details: { code: 'ai_daily_limit', kind, limit, used, day },
+        extensions: { code: 'ai_daily_limit', limit },
       });
     }
     this.counters.set(key, used + 1);

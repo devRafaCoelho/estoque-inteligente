@@ -15,8 +15,8 @@ import {
   type HouseholdScope,
 } from '../src/shared/household-scope/household-scope.js';
 
-export const productInput = (name: string, quantity = 0) =>
-  ProductCreateRequestSchema.parse({ name, quantity });
+export const productInput = (name: string) =>
+  ProductCreateRequestSchema.parse({ name });
 
 /** Repositórios e colaboradores em memória para um único escopo. */
 export function catalogFakes() {
@@ -27,7 +27,7 @@ export function catalogFakes() {
   const events: object[] = [];
   const cleaned: string[] = [];
   const alerted: string[] = [];
-  const failures = { create: '', alerts: false };
+  const failures = { create: '' };
   const alive = () => [...rows.values()].filter((r) => !deleted.has(r.id));
   const patch = (id: string, changes: Partial<ProductRow>) => {
     const row = rows.get(id);
@@ -115,15 +115,11 @@ export function catalogFakes() {
   const service = new ProductService(
     products,
     {
-      recordInitial: async (_s, product, quantity) =>
-        void patch(product.id, { quantity }),
-      correct: async (_s, id, quantity) => void patch(id, { quantity }),
       recentMovements: async () => [],
     },
     { removeProduct: async (id) => void cleaned.push(id) },
     {
       add: async ({ userId }) => {
-        if (failures.alerts) throw new Error('outbox down');
         alerted.push(userId);
         return 'event';
       },
@@ -142,6 +138,5 @@ export function catalogFakes() {
     cleaned,
     alerted,
     failures,
-    flush: () => new Promise((resolve) => setImmediate(resolve)),
   };
 }

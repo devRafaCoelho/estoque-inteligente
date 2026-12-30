@@ -188,7 +188,7 @@ describe('assistant routes', () => {
       me.call('POST', MESSAGES, { message: 'oi' }),
       429,
     );
-    expect(problem.details).toMatchObject({ kind: 'chat', limit: 5 });
+    expect(problem).toMatchObject({ code: 'ai_daily_limit', limit: 5 });
     expect(app.get(DailyRateLimiter).used(me.userId, 'parse')).toBe(0);
     expect((await open(me)).messages).toHaveLength(10);
   });

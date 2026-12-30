@@ -159,8 +159,8 @@ describe('shopping routes', () => {
     await generate(me);
     await list(other);
 
-    await me.consume(mine, 2);
-    await other.markOut(theirs);
+    await me.stockOut(mine, 2);
+    await other.stockOut(theirs, 3);
     await app.deliver();
     expect((await list(me)).items).toMatchObject([{ origin: 'low_stock' }]);
     expect((await list(other)).items).toEqual([]);

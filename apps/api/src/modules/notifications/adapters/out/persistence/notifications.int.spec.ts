@@ -143,7 +143,7 @@ describe('notifications persistence', () => {
     const householdId = await owner.household(member);
     const id = await owner.product('Arroz', 5, { householdId });
     expect((await stock.load(owner.userId)).lastOutAt).toBeNull();
-    await member.consume(id, 1);
+    await member.stockOut(id, 1);
     const snapshot = await stock.load(owner.userId);
     expect(snapshot.lastOutAt).toBeInstanceOf(Date);
     expect(snapshot.items[0]).toMatchObject({

@@ -32,7 +32,7 @@ describe('contract validation', () => {
     expect(body.errors).toEqual([
       { field: 'quantity', message: expect.stringMatching(/inválid/i) },
     ]);
-    expect(body.details).toEqual([`quantity: ${body.errors?.[0]?.message}`]);
+    expect(body).not.toHaveProperty('details');
   });
 
   it('drops unknown fields [CA-09]', async () => {

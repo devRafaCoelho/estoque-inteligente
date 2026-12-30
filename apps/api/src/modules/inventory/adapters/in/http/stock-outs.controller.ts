@@ -35,7 +35,7 @@ import {
 } from '../../../../../shared/household-scope/household-scope.guard.js';
 import type { HouseholdScope } from '../../../../../shared/household-scope/household-scope.js';
 import {
-  AcceptsIdempotencyKey,
+  RequiresIdempotencyKey,
   Idempotency,
   type HttpIdempotency,
 } from '../../../../../shared/idempotency/idempotency.http.js';
@@ -153,7 +153,7 @@ export class StockOutsController {
 
   @Post(':id/confirm')
   @HttpCode(200)
-  @AcceptsIdempotencyKey()
+  @RequiresIdempotencyKey()
   @ContractResponse(StockOutConfirmResponseSchema)
   async confirm(
     @CurrentScope() scope: HouseholdScope,

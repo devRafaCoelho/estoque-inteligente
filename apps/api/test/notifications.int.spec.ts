@@ -161,7 +161,7 @@ describe('notifications routes', () => {
     await push(member, 'subscribe', subscription(endpoint));
 
     const id = await owner.product('Segredo', 3, { householdId });
-    await owner.markOut(id);
+    await owner.stockOut(id, 3);
     expect(await stored(member)).toEqual([]);
     await app.deliver();
     await app.get<TransactionalUnitOfWork>(UNIT_OF_WORK).settle();
@@ -174,13 +174,13 @@ describe('notifications routes', () => {
 
     const { created } = await app.ok(
       owner.call('POST', '/api/products/batch', {
-        products: [{ name: 'Café', quantity: 0 }],
+        products: [{ name: 'Café' }],
       }),
       ProductBatchResponseSchema,
       201,
     );
     await app.deliver();
-    expect((await stored(member)).map((n) => n.productId)).toContain(
+    expect((await stored(member)).map((n) => n.productId)).not.toContain(
       created[0]?.id,
     );
 
@@ -190,7 +190,6 @@ describe('notifications routes', () => {
       orderBy: { occurredAt: 'asc' },
     });
     expect(events.map((e) => e.payload)).toMatchObject([
-      { reason: 'batch_created', householdId },
       { reason: 'product_removed', householdId },
     ]);
 

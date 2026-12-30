@@ -59,19 +59,24 @@ describe('outbox in the single process', () => {
     }).toEqual(done.purchase);
   });
 
-  it('publishes stock-outs and shortcuts [CA-01] [CA-02]', async () => {
+  it('publishes stock-outs and reads old shortcut events [CA-01] [CA-02]', async () => {
     const me = await stockUser(app);
     const id = await me.product('Arroz', 5);
     const { stockOut } = await me.stockOut(id, 1);
-    await me.consume(id, 1);
-    await me.markOut(id);
-    await me.markOut(id);
-    expect((await events(me.userId)).map((e) => e.payload)).toMatchObject([
-      { type: 'StockOutConfirmed', stockOutId: stockOut.id },
-      { stockOutId: null, items: [{ productId: id, quantity: 1 }] },
-      { stockOutId: null, items: [{ productId: id, quantity: 3 }] },
-    ]);
+    const [event] = await events(me.userId);
+    expect(event?.payload).toMatchObject({
+      type: 'StockOutConfirmed',
+      stockOutId: stockOut.id,
+      items: [{ productId: id, quantity: 1 }],
+    });
+    await app.sql(
+      `UPDATE outbox_events
+       SET payload = jsonb_set(payload, '{stockOutId}', 'null')
+       WHERE user_id = $1`,
+      [me.userId],
+    );
     await app.deliver();
+    expect((await events(me.userId))[0]?.processedAt).not.toBeNull();
   });
 
   it('raises alerts after delivery [CA-05]', async () => {

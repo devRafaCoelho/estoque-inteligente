@@ -174,7 +174,6 @@ export class ProductService {
         errors.map((e) => ({ field: `products.${e.index}`, message: e.error })),
       );
     }
-    await this.announceBatch(scope);
     return {
       created,
       errors,
@@ -186,13 +185,10 @@ export class ProductService {
   async update(
     scope: HouseholdScope,
     id: string,
-    { quantity, ...changes }: ProductUpdateRequest,
+    changes: ProductUpdateRequest,
   ): Promise<ProductDetail> {
     const row = await this.tx.run(async () => {
       const current = await this.require(scope, id);
-      if (quantity !== undefined) {
-        await this.stock.correct(scope, current.id, quantity);
-      }
       const updated = await this.products.update(scope, current.id, changes);
       if (!updated) throw productNotFound();
       return updated;
@@ -223,22 +219,14 @@ export class ProductService {
 
   private insert(
     scope: HouseholdScope,
-    { quantity, ...data }: ProductCreateRequest,
+    data: ProductCreateRequest,
   ): Promise<ProductDetail> {
     return this.tx.run(async () => {
       await this.products.lockNames(scope);
       if ((await this.products.idsNamed(scope, data.name)).length) {
         throw productNameTaken();
       }
-      const created = await this.products.create(scope, data);
-      if (quantity <= 0) return toProductDetail(created, []);
-      await this.stock.recordInitial(
-        scope,
-        { id: created.id, unit: data.unit },
-        quantity,
-      );
-      // Como no legado, a resposta da criação não traz movimentações.
-      return toProductDetail(await this.require(scope, created.id), []);
+      return toProductDetail(await this.products.create(scope, data), []);
     });
   }
 
@@ -272,21 +260,5 @@ export class ProductService {
       occurredAt: new Date().toISOString(),
       reason,
     });
-  }
-
-  /** Os produtos já foram gravados; falhar aqui não desfaz o lote. */
-  private async announceBatch(scope: HouseholdScope): Promise<void> {
-    try {
-      await this.tx.run(() => this.publishChange(scope, 'batch_created'));
-    } catch (error) {
-      this.logger.warn(
-        {
-          event: 'catalog.event_failed',
-          userId: scope.userId,
-          reason: error instanceof Error ? error.name : 'unknown',
-        },
-        'catalog.event_failed',
-      );
-    }
   }
 }

@@ -1,22 +1,10 @@
-import type { ProductMovement, StockUnit } from '@estoque/contracts';
+import type { ProductMovement } from '@estoque/contracts';
 import type { HouseholdScope } from '../../shared/household-scope/household-scope.js';
 
 // Interfaces para outros contextos (ADR-0022).
 
-/** Saldo e histórico do produto. Pertence a `inventory` (ADR-0023). */
+/** Histórico do produto. Pertence a `inventory`. */
 export interface ProductStock {
-  /** Grava o saldo inicial e a movimentação de entrada. */
-  recordInitial(
-    scope: HouseholdScope,
-    product: { id: string; unit: StockUnit },
-    quantity: number,
-  ): Promise<void>;
-  /** Corrige o saldo apenas se o valor for diferente do atual. */
-  correct(
-    scope: HouseholdScope,
-    productId: string,
-    quantity: number,
-  ): Promise<void>;
   recentMovements(
     scope: HouseholdScope,
     productId: string,

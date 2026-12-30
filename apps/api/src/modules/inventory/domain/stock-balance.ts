@@ -3,7 +3,7 @@ import { Quantity, type StockUnit } from './quantity.js';
 
 export type MovementType = 'in' | 'out';
 
-/** Origem registrada na auditoria de saldo. */
+/** Origem na auditoria de saldo. Só `intake` e `stock_out` são gravadas hoje. */
 export type AuditOrigin =
   | 'initial'
   | 'correction'
@@ -20,7 +20,7 @@ export interface StockMovement {
   readonly after: Quantity;
 }
 
-/** Variação decidida pelo domínio. Só a correção dispensa movimentação. */
+/** Variação decidida pelo domínio. Sem movimento quando nada muda. */
 export interface StockChange {
   readonly balance: StockBalance;
   readonly before: Quantity;
@@ -84,16 +84,6 @@ export class StockBalance {
   empty(): StockChange {
     if (this.quantity.isZero) return this.unchanged();
     return this.move('out', this.quantity, Quantity.zero(this.unit));
-  }
-
-  /** Correção sem movimentação, permitida pelo ADR-0023. */
-  correct(target: Quantity): StockChange {
-    if (target.equals(this.quantity)) return this.unchanged();
-    return Object.freeze({
-      balance: new StockBalance(this.productId, target),
-      before: this.quantity,
-      movement: null,
-    });
   }
 
   private unchanged(): StockChange {

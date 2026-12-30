@@ -114,7 +114,7 @@ describe('stock-out confirmation route', () => {
     expect(zeroed.products[0]?.quantity).toBe(0);
   });
 
-  it('applies a draft once without a key [CA-07]', async () => {
+  it('applies a draft once with distinct keys [CA-07]', async () => {
     const me = await person();
     const id = await me.draft();
     const results = await Promise.all([
@@ -123,6 +123,23 @@ describe('stock-out confirmation route', () => {
     ]);
     expect(statuses(results)).toEqual([200, 400]);
     expect(await me.balance()).toBe(4);
+  });
+
+  it('refuses a confirmation without a key [022 CA-04]', async () => {
+    const me = await person();
+    const id = await me.draft();
+
+    await app.fail(
+      app.call('POST', `/api/stock-outs/${id}/confirm`, {
+        token: me.token,
+        body: { items: [me.item(1)] },
+        withoutIdempotencyKey: true,
+      }),
+      422,
+    );
+
+    expect(await me.balance()).toBe(5);
+    expect(await me.moves()).toBe(0);
   });
 
   it('replays with the same key [CA-08] [CA-10] [CA-11]', async () => {

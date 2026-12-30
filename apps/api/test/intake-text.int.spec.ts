@@ -60,7 +60,7 @@ describe('POST /api/intakes/parse-text', () => {
     await app.fail(parse(token, {}), 422);
     await app.fail(parse(token, {}), 422);
     const problem = await app.fail(parse(token, {}), 429);
-    expect(problem.details).toMatchObject({ code: 'ai_daily_limit' });
+    expect(problem).toMatchObject({ code: 'ai_daily_limit' });
   });
 
   it('moves the route out of legacy [CA-18]', async () => {

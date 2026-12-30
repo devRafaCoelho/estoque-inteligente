@@ -27,9 +27,6 @@ export function toValidationException(issues: Issues): ProblemException {
     status: 422,
     detail: 'Dados inválidos',
     errors,
-    details: errors.map(({ field, message }) =>
-      field ? `${field}: ${message}` : message,
-    ),
   });
 }
 

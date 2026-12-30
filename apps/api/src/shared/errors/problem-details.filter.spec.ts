@@ -36,14 +36,13 @@ describe('ProblemDetailsFilter', () => {
       status: 409,
       detail: 'Produto já cadastrado',
       instance: '/probe/conflict',
-      error: 'Produto já cadastrado',
     });
   });
 
-  it('keeps the legacy details object [CA-11]', async () => {
-    const body = await readProblem(await get('/probe/details'));
+  it('exposes extensions at the top level [CA-11]', async () => {
+    const body = await readProblem(await get('/probe/extensions'));
 
-    expect(body.details).toEqual({
+    expect(body).toMatchObject({
       code: 'NF_UNSUPPORTED',
       fallback: 'manual',
     });

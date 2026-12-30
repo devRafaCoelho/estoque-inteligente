@@ -31,12 +31,12 @@ export class ProbeController {
     throw new ConflictException('Produto já cadastrado');
   }
 
-  @Get('details')
-  details() {
+  @Get('extensions')
+  extensions() {
     throw new ProblemException({
       status: 422,
       detail: 'Estado não suportado',
-      details: { code: 'NF_UNSUPPORTED', fallback: 'manual' },
+      extensions: { code: 'NF_UNSUPPORTED', fallback: 'manual' },
     });
   }
 
@@ -78,8 +78,10 @@ export class ProbeController {
 /** Confere o formato comum a todo erro e devolve o corpo. */
 export async function readProblem(res: Response): Promise<ProblemDetails> {
   expect(res.headers.get('content-type')).toContain('application/problem+json');
-  const body = ProblemDetailsSchema.parse(await res.json());
+  const raw: unknown = await res.json();
+  const body = ProblemDetailsSchema.parse(raw);
   expect(body.status).toBe(res.status);
-  expect(body.error).toBe(body.detail);
+  // Recusa campos fora do contrato, como os antigos `error` e `details`.
+  expect(raw).toEqual(body);
   return body;
 }

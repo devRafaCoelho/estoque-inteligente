@@ -68,7 +68,7 @@ describe('ParseNfQr', () => {
       const problem = toProblem(caught);
       expect(problem).toMatchObject({
         status,
-        details: { code, fallback: 'photo' },
+        extensions: { code, fallback: 'photo' },
       });
       expect(JSON.stringify(problem)).not.toContain('segredo');
       expect(f.attempts.rows).toMatchObject([

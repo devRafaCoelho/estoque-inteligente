@@ -69,19 +69,19 @@ Em `products`, `inventory` grava `quantity`, `last_purchased_at`, `last_consumed
 
 Os eventos `inventory.intake_drafted`, `inventory.parse_fallback`, `inventory.receipt_failed` e `inventory.nf_collected` não registram o conteúdo enviado. Erros `5xx` vão para o log, então guarde em campos privados qualquer dado vindo de fora.
 
-### Rascunhos de baixa e atalhos
+### Rascunhos de baixa
 
 `inventory` atende `/api/stock-outs`. O saldo disponível e os avisos dos itens são sempre calculados no servidor.
 
-`POST /api/products/:id/consume` e `/mark-out` alteram o saldo direto e ficam até a Etapa 7 ([ADR-0026](../../docs/adr/0026-atalhos-de-baixa-durante-a-migracao.md)). Quando o saldo muda, publicam `StockOutConfirmed` com `stockOutId` nulo.
+O saldo só muda por rascunho confirmado ([ADR-0032](../../docs/adr/0032-encerramento-das-excecoes-da-migracao.md)). As rotas de produto recusam `quantity` com `422`, e os antigos atalhos `consume` e `mark-out` não existem mais.
 
-Eventos: `inventory.stock_out_drafted` e `inventory.quick_stock_out`.
+Eventos: `inventory.stock_out_drafted`.
 
 ### Confirmação e idempotência
 
 `ConfirmIntake` e `ConfirmStockOut` alteram o estoque uma única vez por rascunho. `Confirmer` envolve os dois em transação e idempotência. Respeite a ordem dos locks: chave, rascunho, nomes do catálogo e produtos por id. Os repositórios só gravam rascunhos (`WHERE status = 'draft'`).
 
-Com `Idempotency-Key`, repetir a mesma requisição em até 24 h devolve a resposta original com `Idempotent-Replayed: true`. O controller entrega ao caso de uso a função que monta a resposta, para que o JSON guardado seja o do contrato.
+`Idempotency-Key` é obrigatório nas confirmações; sem ele a resposta é `422`. Repetir a mesma requisição em até 24 h devolve a resposta original com `Idempotent-Replayed: true`. O controller entrega ao caso de uso a função que monta a resposta, para que o JSON guardado seja o do contrato.
 
 Eventos: `inventory.intake_confirmed`, `inventory.stock_out_confirmed`, `idempotency.replayed` e `idempotency.mismatch`.
 

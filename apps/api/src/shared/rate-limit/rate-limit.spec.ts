@@ -74,11 +74,13 @@ describe('RateLimitGuard', () => {
 
     const second = await post({});
     expect(second.headers.get('retry-after')).toBe('3600');
+    expect(second.headers.get('x-ratelimit-limit')).toBe('1');
     expect(await readProblem(second)).toMatchObject({
       status: 429,
       detail:
         'Você atingiu o limite diário de interpretações (1: texto e foto). Tente novamente amanhã.',
-      details: { code: 'ai_daily_limit', kind: 'parse', limit: 1, used: 1 },
+      code: 'ai_daily_limit',
+      limit: 1,
     });
   });
 });

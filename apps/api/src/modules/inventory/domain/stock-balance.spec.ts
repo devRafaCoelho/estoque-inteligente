@@ -44,14 +44,6 @@ describe('StockBalance', () => {
     expect(balance(0).decrease(un(1), { allowZero: true }).movement).toBeNull();
   });
 
-  it('corrects the balance without a movement', () => {
-    const change = balance(5).correct(un(7));
-
-    expect(change.before.value).toBe(5);
-    expect(change.balance.quantity.value).toBe(7);
-    expect(change.movement).toBeNull();
-  });
-
   it('rejects empty amounts and other units', () => {
     expect(() => balance(5).increase(un(0))).toThrow(InvalidQuantityError);
     expect(() => balance(5).decrease(un(0))).toThrow(InvalidQuantityError);

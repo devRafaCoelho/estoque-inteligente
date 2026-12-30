@@ -7,7 +7,6 @@ const problem = {
   status: 404,
   detail: 'Rota não encontrada',
   instance: '/api/missing',
-  error: 'Rota não encontrada',
 };
 
 describe('ProblemDetailsSchema', () => {
@@ -17,7 +16,7 @@ describe('ProblemDetailsSchema', () => {
     expect(result).toMatchObject({ success: true, data: problem });
   });
 
-  it.each(['detail', 'error'])(
+  it.each(['detail', 'instance'])(
     'rejects a problem without %s [CA-11]',
     (field) => {
       const input = Object.fromEntries(
@@ -30,19 +29,27 @@ describe('ProblemDetailsSchema', () => {
     },
   );
 
-  it.each([
-    { details: ['Campo obrigatório'] },
-    { details: { code: 'NF_UNSUPPORTED', fallback: 'manual' } },
-  ])('accepts details as $details [CA-09]', ({ details }) => {
+  it('accepts field errors and typed extensions [CA-09]', () => {
     const input = {
       ...problem,
       errors: [{ field: 'name', message: 'Campo obrigatório' }],
-      details,
+      code: 'NF_UNSUPPORTED',
+      fallback: 'manual',
     };
 
     const result = ProblemDetailsSchema.safeParse(input);
 
     expect(result).toMatchObject({ success: true, data: input });
+  });
+
+  it('drops the legacy error fields', () => {
+    const result = ProblemDetailsSchema.parse({
+      ...problem,
+      error: problem.detail,
+      details: ['x'],
+    });
+
+    expect(result).toEqual(problem);
   });
 });
 
