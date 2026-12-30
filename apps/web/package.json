@@ -5,32 +5,41 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "pnpm --filter @estoque/contracts build && vite build",
     "preview": "vite preview",
-    "test": "node ../../tools/run-legacy-tests.mjs",
-    "test:shopping-share": "node tests/shoppingListShare.test.mjs"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run && node ../../tools/run-legacy-tests.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@estoque/contracts": "workspace:*",
     "@fontsource/caveat": "^5.3.0",
     "@fontsource/nunito": "^5.2.0",
     "@hookform/resolvers": "^5.0.0",
     "@mui/icons-material": "^6.5.0",
     "@mui/material": "^6.5.0",
     "@react-oauth/google": "^0.13.5",
+    "@sentry/react": "~11.29.0",
     "@zxing/browser": "^0.1.5",
     "notistack": "^3.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.54.0",
     "react-router-dom": "^6.28.0",
-    "yup": "^1.6.0"
+    "yup": "^1.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.11",
-    "vite-plugin-pwa": "^0.21.2",
+    "@estoque/config": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "workbox-core": "^7.4.1",
     "workbox-precaching": "^7.4.1",
     "workbox-window": "^7.4.1"

@@ -1,1 +1,1 @@
-export const LOADING_BUTTON_COPY = {};
+export * from "../../../shared/ui/common/LoadingButton/loadingButtonCopy";

@@ -6,8 +6,20 @@ export const FieldErrorSchema = z.object({
 });
 export type FieldError = z.infer<typeof FieldErrorSchema>;
 
+/** Membros de extensão do Problem Details (ADR-0032). */
+export const ProblemExtensionsSchema = z.object({
+  code: z.string().optional(),
+  reason: z.string().optional(),
+  stateCode: z.string().optional(),
+  supported: z.array(z.string()).optional(),
+  consultaUrl: z.string().optional(),
+  fallback: z.string().optional(),
+  limit: z.number().optional(),
+});
+export type ProblemExtensions = z.infer<typeof ProblemExtensionsSchema>;
+
 /** Corpo de erro no formato RFC 9457, com os campos de compatibilidade do ADR-0020. */
-export const ProblemDetailsSchema = z.object({
+export const ProblemDetailsSchema = ProblemExtensionsSchema.extend({
   type: z.string(),
   title: z.string(),
   status: z.number().int().min(400).max(599),

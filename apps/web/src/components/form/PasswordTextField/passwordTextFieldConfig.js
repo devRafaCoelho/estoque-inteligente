@@ -1,3 +1,1 @@
-export const PASSWORD_TEXT_FIELD_CONFIG = {
-  defaultAutoComplete: "current-password",
-};
+export * from "../../../shared/ui/form/PasswordTextField/passwordTextFieldConfig";

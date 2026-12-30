@@ -69,6 +69,13 @@ const INVALID = {
     [`${SHARED}/outbox.ts`, `${MODULES}/catalog/catalog.service.ts`],
     [`${SHARED}/outbox.ts`, `${MODULES}/inventory/inventory.module.ts`],
   ],
+  'web-base-independent': [
+    ['apps/web/src/shared/a.ts', 'apps/web/src/features/x/b.ts'],
+    ['apps/web/src/platform/c.ts', 'apps/web/src/app/d.ts'],
+  ],
+  'web-features-no-app': [
+    ['apps/web/src/features/x/a.ts', 'apps/web/src/app/b.ts'],
+  ],
 };
 const CYCLES = ['packages/contracts/src/', `${SHARED}/`];
 const RULES = [...Object.keys(INVALID), 'no-circular'];

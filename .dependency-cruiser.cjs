@@ -73,10 +73,22 @@ module.exports = {
       { path: '^apps/api/src/shared/' },
       { path: MODULES },
     ),
+    forbid(
+      'web-base-independent',
+      'A base do web não depende de features nem de app/ (ADR-0031).',
+      { path: '^apps/web/src/(shared|platform)/' },
+      { path: '^apps/web/src/(features|app)/' },
+    ),
+    forbid(
+      'web-features-no-app',
+      'As features do web não dependem de app/ (ADR-0031).',
+      { path: '^apps/web/src/features/' },
+      { path: '^apps/web/src/app/' },
+    ),
   ],
   options: {
     // Cliente gerado pelo Prisma e saída compilada da API.
-    exclude: { path: '^apps/api/(src/generated|dist)/' },
+    exclude: { path: '^apps/(api/(src/generated|dist)|web/(dev-)?dist)/' },
     // Não analisa o interior das bibliotecas instaladas.
     doNotFollow: { path: 'node_modules' },
     // Considera também os imports só de tipo (`import type`).

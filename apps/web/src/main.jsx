@@ -20,6 +20,10 @@ if (typeof document !== "undefined" && document.fonts?.ready) {
   document.fonts.ready.then(refreshMuiInputNotches).catch(() => {});
 }
 
+import { ErrorBoundary } from "./shared/monitoring/ErrorBoundary";
+import { initMonitoring } from "./shared/monitoring/monitoring";
+
+initMonitoring(import.meta.env.VITE_SENTRY_DSN);
 registerSW({ immediate: true });
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -38,9 +42,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             v7_relativeSplatPath: true,
           }}
         >
-          <AuthProvider>
+          <ErrorBoundary><AuthProvider>
             <AppRouter />
-          </AuthProvider>
+          </AuthProvider></ErrorBoundary>
         </BrowserRouter>
       </SnackbarProvider>
     </ThemeProvider>

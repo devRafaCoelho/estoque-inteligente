@@ -1,3 +1,1 @@
-export const PRODUCT_CARD_CONFIG = {
-  detailPath: (id) => `/produtos/${id}`,
-};
+export * from "../../../shared/ui/common/ProductCard/productCardConfig";
