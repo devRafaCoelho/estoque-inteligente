@@ -45,7 +45,7 @@ flowchart LR
 | Banco | PostgreSQL no Neon, Prisma, migrations versionadas | [ADR-0008](./adr/0008-postgres-neon-prisma-migrations.md) |
 | Efeitos entre módulos | Eventos de domínio + outbox transacional | [ADR-0010](./adr/0010-eventos-de-dominio-com-outbox.md) |
 | Jobs e agendamento | AWS serverless (Scheduler, Lambda, SQS), infra em CDK | [ADR-0012](./adr/0012-aws-serverless-always-free.md) |
-| Observabilidade | pino, OpenTelemetry, Grafana Cloud, Sentry | [ADR-0013](./adr/0013-observabilidade.md) |
+| Observabilidade | pino, OpenTelemetry, Grafana Cloud, Sentry | [ADR-0013](./adr/0013-observabilidade.md), [ADR-0033](./adr/0033-telemetria-explicita-e-opcional.md) |
 | Branches | `main` única, branches curtas, PR com CI obrigatório | [ADR-0017](./adr/0017-branches-curtas-pr-ci-obrigatorio.md) |
 | Migração | Strangler Fig: Nest assumiu as rotas aos poucos (concluída) | [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md) |
 
@@ -62,11 +62,12 @@ estoque-inteligente/
 │   ├── contracts/           # Schemas Zod + tipos da API (fonte única do contrato)
 │   └── config/              # tsconfig, eslint e prettier compartilhados
 ├── infra/                   # AWS CDK (TypeScript)
+├── observability/           # Painel e alertas do Grafana
 ├── tools/                   # Scripts da raiz
 ├── docs/
 ├── .cursor/                 # rules e skills do projeto
 ├── .github/workflows/       # CI no GitHub Actions
-├── docker-compose.yml       # Postgres local (+ API/web opcionais)
+├── docker-compose.yml       # Postgres local (+ Grafana opcional)
 ├── AGENTS.md
 └── package.json             # scripts da raiz, incluindo `pnpm verify`
 ```
@@ -114,6 +115,8 @@ A [spec 016](./specs/016-modulo-notifications/spec.md) trouxe o módulo `notific
 A [spec 017](./specs/017-modulo-assistant/spec.md) trouxe o módulo `assistant`. `LlmProvider` escolhe uma `AssistantTool` por mensagem; as ferramentas leem dados e criam rascunhos pelos serviços públicos de `catalog`, `inventory`, `shopping` e `finance`. O limite diário passa pela porta `RateLimiter`.
 
 A [spec 022](./specs/022-fim-das-excecoes-da-migracao/spec.md) removeu as exceções da migração: o saldo só muda por rascunho confirmado, e `ProductStock` passou a expor apenas o histórico.
+
+As specs [023](./specs/023-opentelemetry/spec.md) e [024](./specs/024-metricas-e-slos/spec.md) trouxeram `shared/telemetry`. Spans explícitos cobrem HTTP, banco, IA, SEFAZ e outbox; o `X-Request-Id` gerado é o trace id. `MeteredInventoryLogger` deriva as métricas de negócio dos eventos de `inventory` ([ADR-0033](./adr/0033-telemetria-explicita-e-opcional.md)).
 
 ### Estrutura de pastas
 
@@ -180,7 +183,7 @@ sequenceDiagram
 
 - O evento é gravado **na mesma transação** da escrita (outbox), então não se perde.
 - Consumidores são **idempotentes** (tabela de eventos processados por consumidor).
-- O worker roda dentro da API (na subida, após cada commit e enquanto houver pendências; [ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md)). Fila externa só se o volume exigir.
+- O worker roda dentro da API (na subida, após cada commit e enquanto houver pendências; [ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md)). Fila externa só se o volume exigir. Eventos que esgotam as tentativas voltam à fila por `POST /internal/jobs/outbox-retry`.
 - Nos efeitos que precisam ser atômicos, o módulo chamador declara uma interface estreita e participa da mesma transação ([ADR-0022](./adr/0022-efeitos-entre-contextos-antes-do-outbox.md)). Os efeitos da confirmação de entrada e de baixa seguem o [ADR-0025](./adr/0025-fronteira-entre-catalogo-e-estoque-e-efeitos-da-confirmacao.md) e o [ADR-0028](./adr/0028-entrega-do-outbox-e-campo-purchase.md).
 
 ### Convenções da API
@@ -251,7 +254,7 @@ O código das features **nunca** chama API do navegador ou plugin do Capacitor d
 | Filas | SQS + DLQ para fan-out do digest e, opcionalmente, parse assíncrono da foto |
 | Segredos | SSM Parameter Store (padrão, gratuito); `.env` só local |
 | IaC | AWS CDK em `infra/` |
-| Observabilidade | Logs JSON (pino) com id de correlação; traces e métricas via OpenTelemetry → Grafana Cloud; erros no Sentry |
+| Observabilidade | Logs JSON (pino) com id de correlação; traces e métricas via OpenTelemetry → Grafana Cloud; erros no Sentry. Exportação opcional e sem dados do usuário |
 
 Ambientes e custos: [04-ambientes-e-deploy.md](./04-ambientes-e-deploy.md).
 

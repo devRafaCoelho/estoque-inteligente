@@ -74,7 +74,7 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 
 ### Outbox
 
-`outbox_events` guarda os eventos gravados na mesma transação da alteração de estoque ([spec 012](./specs/012-outbox/spec.md)). O worker reserva um evento por vez com `FOR UPDATE SKIP LOCKED`, soma uma tentativa e adia `available_at` em 60 s. Cada consumidor insere em `processed_events` na mesma transação do efeito. Depois de 8 falhas, `failed_at` é preenchido e o evento fica guardado. Eventos entregues há mais de 30 dias são apagados em lotes de 100. A exclusão de conta apaga os entregues e mantém os pendentes.
+`outbox_events` guarda os eventos gravados na mesma transação da alteração de estoque ([spec 012](./specs/012-outbox/spec.md)). O worker reserva um evento por vez com `FOR UPDATE SKIP LOCKED`, soma uma tentativa e adia `available_at` em 60 s. Cada consumidor insere em `processed_events` na mesma transação do efeito. Depois de 8 falhas, `failed_at` é preenchido e o evento fica guardado até ser reprocessado. `trace_parent` liga a entrega ao trace de origem. Eventos entregues há mais de 30 dias são apagados em lotes de 100. A exclusão de conta apaga os entregues e mantém os pendentes.
 
 ### Views do financeiro
 
@@ -113,7 +113,7 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 | Trigger `set_updated_at()` | `updated_at` automático em todas as tabelas que têm a coluna (criada) | 2 |
 | `idempotency_keys` (`user_id`, `key`, `request_hash`, `status_code`, `response`, `created_at`, `expires_at`) | Repetir a resposta de `confirm` para a mesma `Idempotency-Key`; expira em 24 h (criada) | 4 |
 | `stock_balance_audits` e trigger de auditoria em `products.quantity` | Registro imutável de quem alterou o saldo e quando (criada) | 4 |
-| `outbox_events` (`id`, `type`, `user_id`, `payload`, `occurred_at`, `available_at`, `attempts`, `processed_at`, `failed_at`, `last_error`) | Eventos gravados na mesma transação da escrita (criada) | 5 |
+| `outbox_events` (`id`, `type`, `user_id`, `payload`, `occurred_at`, `available_at`, `attempts`, `processed_at`, `failed_at`, `last_error`, `trace_parent`) | Eventos gravados na mesma transação da escrita (criada) | 5 |
 | `processed_events` (`event_id`, `consumer`) | Consumidor idempotente: não processa o mesmo evento duas vezes (criada) | 5 |
 | Views do financeiro (`v_monthly_spend_by_category`…) | Leitura agregada (CQRS nível 2); materializada só se ficar lenta (criadas) | 5 |
 

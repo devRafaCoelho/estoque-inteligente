@@ -14,6 +14,7 @@ alwaysApply: false
 - **Auth:** JWT em `Authorization: Bearer`; acesso a dado de casa sempre pelo `HouseholdScope`.
 - **Endpoints internos:** `/internal/*`, marcados com `@InternalJobs()` (segredo ou OIDC do GitHub, ADR-0030), fora do OpenAPI público.
 - **Logs:** logger do pino injetado (nunca `console.log`); incluir ids (`intakeId`, `userId`), nunca token, senha ou conteúdo do cupom.
+- **Telemetria:** spans com `traced()` e métricas em `shared/telemetry/metrics.ts`. Atributos de poucos valores, sem ids em métricas nem dados do usuário (ADR-0033). Métrica nova entra no painel em `observability/`.
 - **Config:** variáveis lidas só pelo módulo de config validado; não acessar `process.env` fora dele.
 - **Health:** `/health` não consulta o banco.
 

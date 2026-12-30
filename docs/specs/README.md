@@ -39,4 +39,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [021 — Conversão das features do web](./021-web-conversao-das-features/spec.md) | 7 | concluída |
 | [022 — Fim das exceções da migração](./022-fim-das-excecoes-da-migracao/spec.md) | 7 | concluída |
 | [023 — Traces com OpenTelemetry e Sentry na API](./023-opentelemetry/spec.md) | 8 | concluída |
-| [024 — Métricas, SLOs e operação do outbox](./024-metricas-e-slos/spec.md) | 8 | aprovada |
+| [024 — Métricas, SLOs e operação do outbox](./024-metricas-e-slos/spec.md) | 8 | concluída |
