@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (emulador Android, API local e Postgres em container)
-**Status geral:** em andamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -18,7 +18,7 @@
 | Branch | Tasks | PR |
 |--------|-------|----|
 | `feat/ei-234-android-app` | EI-240, EI-241, EI-242 | [#107](https://github.com/devRafaCoelho/estoque-inteligente/pull/107) |
-| `docs/ei-243-close-stage-10` | EI-243 | *(execução)* |
+| `docs/ei-243-close-stage-10` | EI-243 | [#108](https://github.com/devRafaCoelho/estoque-inteligente/pull/108) |
 
 ---
 
@@ -78,7 +78,7 @@
   - **Achados:** A entrega real depende de um projeto Firebase.
   - **Aprendizado:** —
 
-- [ ] **EI-243. Documentar e encerrar a Etapa 10**
+- [x] **EI-243. Documentar e encerrar a Etapa 10**
   - **Atende:** CA-05 (RF-04)
   - **Camada:** docs
   - **Depende de:** EI-242
@@ -91,10 +91,10 @@
   - **Validação:** manual
   - **Teste:** Leitura dos documentos + cenários:
     1. Dado a documentação então explica o APK, o Google e o Firebase, e encerra a Etapa 10
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Guia do Android escrito e documentação atualizada.
+  - **Resultado:** pass — Leitura dos documentos confirmou o encerramento, com a configuração externa pendente. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 
