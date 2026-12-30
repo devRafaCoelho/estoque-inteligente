@@ -1,6 +1,6 @@
 # 027 — Segredos da API no SSM Parameter Store
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** infra
 **Etapa:** [9](../../05-roadmap.md#etapa-9--aws-agendamento-filas-e-segredos)
 **ADRs relacionados:** [ADR-0012](../../adr/0012-aws-serverless-always-free.md), [ADR-0034](../../adr/0034-aws-agendamento-fila-e-segredos.md)

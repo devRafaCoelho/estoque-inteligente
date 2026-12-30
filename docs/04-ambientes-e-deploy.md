@@ -32,7 +32,7 @@ Não existe staging: a branch `dev` do Neon e o ambiente local cumprem esse pape
 
 - `GET /health` responde sem consultar o banco (o Neon pode dormir).
 - Não há ping para manter a API acordada. O uso é esporádico, e mantê-la ligada o mês inteiro consumiria quase todas as 750 horas do workspace. Se um dia houver ping, ele chama só `/health`.
-- O agendador acorda a API apenas nos horários dos jobs. Hoje é o workflow `.github/workflows/jobs.yml`, às 9h20 e 18h20 de Brasília ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)); `gh workflow run jobs.yml` dispara na hora.
+- O agendador acorda a API apenas nos horários dos jobs. Hoje é o workflow `.github/workflows/jobs.yml`, às 9h20 e 18h20 de Brasília ([ADR-0030](./adr/0030-gatilhos-e-agendamento-dos-alertas.md)); `gh workflow run jobs.yml` dispara na hora. Depois do deploy de `infra/`, a variável `JOBS_SCHEDULER=aws` passa o agendamento ao EventBridge.
 
 ## Custos da AWS
 
@@ -85,6 +85,7 @@ Validadas no boot da API (falha rápido se faltar alguma obrigatória). `.env.ex
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | API | Web Push; sem chaves, fica desligado. O web obtém a chave pública pela API |
 | `INTERNAL_JOBS_SECRET` | API e Lambda | Opcional, mínimo de 32 caracteres. Protege `/internal/*`. No GitHub, é um secret opcional do workflow de jobs |
 | `INTERNAL_JOBS_GITHUB_REPOSITORY_ID` | API | Id do repositório cujo workflow de jobs é aceito por OIDC. Já definido no `Dockerfile` |
+| `JOBS_SCHEDULER` | GitHub (variable) | `aws` desliga o cron do GitHub; o disparo manual continua |
 | `API_URL` | GitHub (variable) | Opcional. URL da API chamada pelo workflow de jobs |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | API | Opcionais. Gateway OTLP/HTTP do Grafana Cloud e cabeçalho `Authorization=Basic%20<credencial>`. Sem o endpoint, a telemetria fica desligada |
 | `SENTRY_DSN` / `VITE_SENTRY_DSN` | API / web | Opcionais. Enviam erros inesperados ao Sentry |
@@ -108,7 +109,7 @@ A `main` é a única branch permanente. As branches `production` e `dev` do Neon
 |------|------|
 | API | Merge na `main` → Render espera o CI passar → build de `apps/api/Dockerfile` → o container aplica migrations pendentes → sobe ([configuração](../apps/api/README.md#deploy-no-render), [reversão](../apps/api/README.md#reverter-o-deploy)). Desligamento gracioso ao receber `SIGTERM` |
 | Web | Merge na `main` → Vercel build de `apps/web` ([configuração](../apps/web/README.md#deploy-na-vercel)). Só a `main` gera deploy, para poupar a cota diária |
-| Infra AWS | Manual e consciente: `pnpm --filter infra cdk diff` e depois `cdk deploy` |
+| Infra AWS | Manual e consciente: `pnpm --filter @estoque/infra cdk diff` e depois `cdk deploy` ([guia](../infra/README.md)) |
 | Android | `pnpm --filter @estoque/web build` → `npx cap sync android` → build no Android Studio → instalar o APK |
 
 ## Android (Capacitor)
