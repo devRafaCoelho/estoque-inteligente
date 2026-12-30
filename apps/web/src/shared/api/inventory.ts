@@ -4,7 +4,9 @@ import {
   IntakeListResponseSchema,
   IntakeResponseSchema,
   NfCoverageResponseSchema,
+  StockOutConfirmRequestSchema,
   StockOutConfirmResponseSchema,
+  StockOutCreateRequestSchema,
   StockOutListResponseSchema,
   StockOutResponseSchema,
   type IntakeConfirmRequestSchema,
@@ -13,13 +15,25 @@ import {
   type IntakeParseNfRequest,
   type IntakeParseTextRequest,
   type IntakeUpdateRequestSchema,
-  type StockOutConfirmRequestSchema,
-  type StockOutCreateRequestSchema,
+  type StockOut,
   type StockOutItemInputSchema,
   type StockOutParseTextRequest,
   type StockOutUpdateRequestSchema,
 } from '@estoque/contracts';
-import { api, idempotencyKeys, seg, type Body } from '../api-client';
+import { connectivity } from '../../platform/network';
+import { storage } from '../../platform/storage';
+import {
+  api,
+  ApiError,
+  idempotencyKeys,
+  isTransientError,
+  seg,
+  type Body,
+} from '../api-client';
+import { getStoredUser } from '../api-client/session-store';
+import { onSessionCachesCleared } from '../lib/cached-loader';
+import { createStockOutQueue, isLocalDraft } from '../offline/stock-out-queue';
+import { listProducts, rememberProducts } from './catalog';
 
 const INTAKES = '/api/intakes';
 const STOCK_OUTS = '/api/stock-outs';
@@ -61,14 +75,16 @@ export const updateIntake = (
   id: string,
   body: Body<typeof IntakeUpdateRequestSchema>,
 ) => api.patch(`${INTAKES}/${seg(id)}`, IntakeResponseSchema, body);
-export function confirmIntake(id: string, body: IntakeConfirmBody) {
+export async function confirmIntake(id: string, body: IntakeConfirmBody) {
   const path = `${INTAKES}/${seg(id)}/confirm`;
-  return api.post(
+  const data = await api.post(
     path,
     IntakeConfirmResponseSchema,
     body,
     idempotent(path, body),
   );
+  rememberProducts(data.products);
+  return data;
 }
 export const cancelIntake = (id: string) =>
   api.post(`${INTAKES}/${seg(id)}/cancel`, IntakeResponseSchema, {});
@@ -89,16 +105,114 @@ export const updateStockOut = (
   id: string,
   body: Body<typeof StockOutUpdateRequestSchema>,
 ) => api.patch(`${STOCK_OUTS}/${seg(id)}`, StockOutResponseSchema, body);
-export function confirmStockOut(id: string, body: StockOutConfirmBody) {
-  const path = `${STOCK_OUTS}/${seg(id)}/confirm`;
-  return api.post(
-    path,
-    StockOutConfirmResponseSchema,
-    body,
-    idempotent(path, body),
-  );
-}
 export const cancelStockOut = (id: string) =>
   api.post(`${STOCK_OUTS}/${seg(id)}/cancel`, StockOutResponseSchema, {});
+
+const confirmPath = (id: string) => `${STOCK_OUTS}/${seg(id)}/confirm`;
+
+async function sendConfirmation(
+  id: string,
+  body: StockOutConfirmBody,
+  idempotencyKey: string,
+) {
+  const data = await api.post(
+    confirmPath(id),
+    StockOutConfirmResponseSchema,
+    body,
+    {
+      idempotencyKey,
+    },
+  );
+  rememberProducts(data.products);
+  return data;
+}
+
+export function confirmStockOut(id: string, body: StockOutConfirmBody) {
+  return sendConfirmation(
+    id,
+    body,
+    idempotencyKeys.keyFor(confirmPath(id), body),
+  );
+}
+
+export const stockOutQueue = createStockOutQueue({
+  storage,
+  owner: () => getStoredUser()?.id ?? null,
+  gateway: {
+    create: createStockOut,
+    confirm: sendConfirmation,
+    get: getStockOutById,
+    cancel: cancelStockOut,
+  },
+});
+onSessionCachesCleared(stockOutQueue.clearDrafts);
+
+/** Abre o rascunho no servidor ou, sem conexão, no aparelho. */
+export async function openStockOutDraft(
+  body: StockOutCreateBody,
+): Promise<StockOut> {
+  try {
+    return (await createStockOut(body)).stockOut;
+  } catch (error) {
+    if (!isTransientError(error)) throw error;
+    return openLocalStockOutDraft(body);
+  }
+}
+
+export async function openLocalStockOutDraft(
+  body: StockOutCreateBody,
+): Promise<StockOut> {
+  const { products } = await listProducts();
+  return stockOutQueue.openDraft(
+    StockOutCreateRequestSchema.parse(body),
+    products,
+  );
+}
+
+export async function loadStockOutDraft(id: string): Promise<StockOut> {
+  if (isLocalDraft(id)) return stockOutQueue.getDraft(id);
+  if (stockOutQueue.hasPending(id)) {
+    throw new ApiError('Esta baixa já aguarda sincronização.', 409);
+  }
+  return (await getStockOutById(id)).stockOut;
+}
+
+export async function discardStockOutDraft(id: string) {
+  if (isLocalDraft(id)) stockOutQueue.cancelDraft(id);
+  else await cancelStockOut(id);
+}
+
+/** Confirma agora ou guarda na fila. Devolve `null` quando ficou na fila. */
+export async function confirmOrQueueStockOut(
+  draft: StockOut,
+  body: StockOutConfirmBody,
+): Promise<number | null> {
+  const parsed = StockOutConfirmRequestSchema.safeParse(body);
+  if (isLocalDraft(draft.id)) {
+    if (!parsed.success) {
+      throw new ApiError('Confira os itens da baixa.', 422);
+    }
+    const entry = stockOutQueue.enqueue(draft, parsed.data);
+    if (!connectivity.isOnline()) return null;
+    const find = () => stockOutQueue.list().find((e) => e.id === entry.id);
+    await stockOutQueue.sync().catch(() => 0);
+    // A rodada em andamento pode ter terminado antes desta baixa.
+    if (find()?.rejection === null && connectivity.isOnline()) {
+      await stockOutQueue.sync().catch(() => 0);
+    }
+    const left = find();
+    if (left?.rejection) throw new ApiError(left.rejection, 400);
+    return left ? null : parsed.data.items.length;
+  }
+  try {
+    return (await confirmStockOut(draft.id, body)).products.length;
+  } catch (error) {
+    if (!isTransientError(error) || !parsed.success) throw error;
+    // A mesma chave impede aplicar de novo se a resposta apenas se perdeu.
+    const key = idempotencyKeys.keyFor(confirmPath(draft.id), body);
+    stockOutQueue.enqueue(draft, parsed.data, key);
+    return null;
+  }
+}
 export const clearStockOutDrafts = () =>
   api.post(`${STOCK_OUTS}/clear-drafts`, DraftClearResponseSchema, {});

@@ -3,6 +3,8 @@ export const STOCK_OUT_PAGE_COPY = {
   backAria: 'Voltar',
   title: 'Baixa no estoque',
   subtitle: 'Descreva o que foi consumido em texto ou por voz',
+  offlineSubtitle:
+    'Sem conexão. Escolha os produtos e informe as quantidades na revisão.',
   textLabel: 'O que você usou?',
   textPlaceholder: 'Ex.: dê baixa em 1 leite, 200g de queijo',
   submit: 'Revisar itens',

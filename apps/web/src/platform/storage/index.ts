@@ -5,6 +5,8 @@ export interface KeyValueStorage {
   get(key: string): string | null;
   set(key: string, value: string): void;
   remove(key: string): void;
+  /** Aguarda as gravações pendentes chegarem ao aparelho. */
+  flush?(): Promise<void>;
 }
 
 export function createMemoryStorage(): KeyValueStorage {
@@ -42,4 +44,5 @@ export const storage: KeyValueStorage = {
   get: (key) => active.get(key),
   set: (key, value) => active.set(key, value),
   remove: (key) => active.remove(key),
+  flush: async () => active?.flush?.(),
 };

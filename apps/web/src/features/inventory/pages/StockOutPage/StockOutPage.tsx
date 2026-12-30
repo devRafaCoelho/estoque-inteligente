@@ -15,13 +15,16 @@ import {
   clearStockOutDrafts,
   listStockOuts,
   parseStockOutText,
+  stockOutQueue,
 } from '../../../../shared/api/inventory';
 import { buildStockOutParsePayload } from '../../lib/stockOutForm';
 import ConfirmDialog from '../../../../shared/ui/common/ConfirmDialog/ConfirmDialog';
 import LoadingButton from '../../../../shared/ui/common/LoadingButton/LoadingButton';
 import SpeechTextField from '../../../../shared/ui/voice/SpeechRecordButton/SpeechTextField';
 import { useAppSnackbar } from '../../../../shared/lib/useAppSnackbar';
-import { errorMessage } from '../../../../shared/api-client';
+import { errorMessage, isTransientError } from '../../../../shared/api-client';
+import { useOnline } from '../../../../shared/offline/useOffline';
+import OfflineStockOutPicker from '../../components/OfflineStockOutPicker/OfflineStockOutPicker';
 import { pageHeaderSubtitleSx } from '../../../../shared/ui/styles/pageStyles';
 import {
   formatStockOutDraftTitle,
@@ -45,6 +48,7 @@ export default function StockOutPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { success, error } = useAppSnackbar();
+  const online = useOnline();
   const [loading, setLoading] = useState(false);
   const [draftsLoading, setDraftsLoading] = useState(true);
   const [drafts, setDrafts] = useState<StockOutSummary[]>([]);
@@ -79,17 +83,21 @@ export default function StockOutPage() {
         status: STOCK_OUT_PAGE_CONFIG.draftsStatus,
         limit: STOCK_OUT_PAGE_CONFIG.draftsLimit,
       });
-      setDrafts(data.stockOuts);
+      // Rascunhos da fila offline já aparecem no aviso de pendências.
+      const queued = new Set(stockOutQueue.list().map((e) => e.serverId));
+      setDrafts(data.stockOuts.filter((d) => !queued.has(d.id)));
     } catch (err) {
-      error(errorMessage(err, STOCK_OUT_PAGE_COPY.draftsLoadError));
+      if (!isTransientError(err)) {
+        error(errorMessage(err, STOCK_OUT_PAGE_COPY.draftsLoadError));
+      }
     } finally {
       setDraftsLoading(false);
     }
   }, [error]);
 
   useEffect(() => {
-    loadDrafts();
-  }, [loadDrafts]);
+    if (online) loadDrafts();
+  }, [loadDrafts, online]);
 
   useEffect(() => {
     const state: unknown = location.state;
@@ -151,6 +159,22 @@ export default function StockOutPage() {
       setClearingDrafts(false);
     }
   };
+
+  if (!online) {
+    return (
+      <Stack spacing={stockOutFormStackSpacing}>
+        <Box>
+          <Typography variant="h5">{STOCK_OUT_PAGE_COPY.title}</Typography>
+          <Typography variant="body2" sx={pageHeaderSubtitleSx}>
+            {STOCK_OUT_PAGE_COPY.offlineSubtitle}
+          </Typography>
+        </Box>
+        <OfflineStockOutPicker
+          onCreated={(id) => navigate(STOCK_OUT_PAGE_CONFIG.paths.preview(id))}
+        />
+      </Stack>
+    );
+  }
 
   return (
     <Stack

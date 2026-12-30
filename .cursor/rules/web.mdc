@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Web (React + Vite + TypeScript)
 
-Referência: `docs/02-arquitetura.md` (Web e app), ADR-0006, ADR-0007, ADR-0031, ADR-0035.
+Referência: `docs/02-arquitetura.md` (Web e app), ADR-0006, ADR-0007, ADR-0031, ADR-0035, ADR-0036.
 
 - **Estrutura:** `app/` (router, providers), `features/<contexto>/` (pages, components, hooks, api), `shared/` (ui, lib, api-client), `platform/`.
 - **Contratos:** tipos e validação vêm de `packages/contracts`; não redefinir tipos de resposta da API à mão. Formulários com `react-hook-form` + `zodResolver`.
@@ -25,5 +25,6 @@ platform.storage.set('token', token);
 - Service worker do PWA registrado só na web. Adapters nativos ficam em `platform/<recurso>/native.ts` e só entram no build `android`.
 - `shared/` e `platform/` não importam features; features não importam `app/`.
 - Mudanças de saldo abrem um rascunho e levam à tela de preview.
+- Cache e fila offline ficam em `shared/offline/`; só baixas confirmadas no preview entram na fila.
 - Textos da interface em português; nomes de componentes, hooks e arquivos em inglês.
 - MUI como base visual; componentes reutilizáveis em `shared/ui`.

@@ -226,6 +226,10 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 **Conceitos:** idempotência na prática (`06-api-rest.md` §3); cache HTTP (`06-api-rest.md` §9).
 **Pronto quando:** baixa registrada offline sincroniza exatamente uma vez ao voltar a conexão.
 
+**Specs:** [`030-offline-parcial`](./specs/030-offline-parcial/spec.md).
+
+**Situação:** concluída em 2026-12-29 ([ADR-0036](./adr/0036-offline-parcial-no-cliente.md)).
+
 ## Laboratório — Kubernetes local (opcional)
 
 Fora do caminho de produção ([ADR-0014](./adr/0014-fora-do-escopo-graphql-bff-k8s-microsservicos.md)). Depois da Etapa 2: subir a imagem da API num cluster `k3d`/`kind` com Deployment, Service, ConfigMap, Secret e probes de liveness/readiness; simular `CrashLoopBackOff` e `ImagePullBackOff` e diagnosticar (`05-docker-kubernetes.md` §5).

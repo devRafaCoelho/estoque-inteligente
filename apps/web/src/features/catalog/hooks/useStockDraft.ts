@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   createIntake,
-  createStockOut,
+  openStockOutDraft,
   intakePreviewPath,
   stockOutPreviewPath,
 } from '../../../shared/api/inventory';
@@ -23,7 +23,7 @@ export function useOpenStockDraft() {
         const { intake } = await createIntake(plan.body);
         navigate(intakePreviewPath(intake.id));
       } else {
-        const { stockOut } = await createStockOut(plan.body);
+        const stockOut = await openStockOutDraft(plan.body);
         navigate(stockOutPreviewPath(stockOut.id));
       }
     },

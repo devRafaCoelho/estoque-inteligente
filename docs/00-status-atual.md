@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 11](./05-roadmap.md#etapa-11--offline-parcial-opcional) — em andamento (spec 030).
+**Etapa atual:** nenhuma — as etapas 0 a 11 foram concluídas. Falta o [laboratório de Kubernetes](./05-roadmap.md#laboratório--kubernetes-local-opcional).
 
 ## O que existe hoje
 
@@ -10,7 +10,7 @@
 | API | `apps/api/` | NestJS 12, TypeScript, Prisma 7; atende todas as rotas: conta, casa e catálogo (módulos `account`, `household` e `catalog`); o módulo `inventory` cuida de todo o estoque: saldo, auditoria, entradas, notas fiscais e baixas; `finance`, `shopping` e `dashboard` atendem financeiro, lista e painel, com efeitos da confirmação entregues por outbox; `notifications` gera alertas e `assistant` atende o chat | [Render **Free**](https://estoque-inteligente-service-api.onrender.com/health), em Docker (dorme após inatividade) |
 | Jobs | `.github/workflows/jobs.yml` | Monitor de estoque e digest, duas vezes por dia | GitHub Actions, chamando `/internal/jobs/*` |
 | Banco | `apps/api/prisma/migrations/` | PostgreSQL 17 com migrations do Prisma | **Neon Free** (`production` e `dev`, Oregon); localmente, Docker Compose |
-| Web app | `apps/web/` | React 18 + Vite 8, TypeScript, MUI, PWA; organizada por feature, com cliente HTTP tipado e camada `platform/` | [Vercel](https://estoque-inteligente-client.vercel.app) |
+| Web app | `apps/web/` | React 18 + Vite 8, TypeScript, MUI, PWA; organizada por feature, com cliente HTTP tipado, camada `platform/` e uso parcial sem conexão | [Vercel](https://estoque-inteligente-client.vercel.app) |
 | App Android | `apps/web/android/` | Capacitor 8 com o mesmo código do web | APK gerado localmente ([guia](../apps/web/ANDROID.md)) |
 | Infra AWS | `infra/` | CDK: Scheduler, Lambda, SQS com DLQ e SSM | Pronta, aguardando conta AWS e deploy |
 | Observabilidade | `observability/` | OpenTelemetry, painel e alertas do Grafana, Sentry | Local no Docker Compose; Grafana Cloud e Sentry aguardam contas |
@@ -22,7 +22,7 @@ A `main` só aceita mudanças por PR com CI verde. O Render publica depois que o
 
 ### Funcionalidades
 
-Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto do cupom, QR da NF-e em SP/MG/BA/RJ/PR, manual) com preview obrigatório, baixa, produtos, dashboard, lista de compras (com modo "paper", compartilhamento e estimativa de gasto), financeiro, chat com IA, alertas (in-app, Web Push, digest por e-mail) e conta familiar. Detalhes em [01-produto.md](./01-produto.md).
+Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto do cupom, QR da NF-e em SP/MG/BA/RJ/PR, manual) com preview obrigatório, baixa, produtos, dashboard, lista de compras (com modo "paper", compartilhamento e estimativa de gasto), financeiro, chat com IA, alertas (in-app, Web Push, digest por e-mail) conta familiar e uso parcial sem conexão (consulta de produtos e lista, e registro de baixas). Detalhes em [01-produto.md](./01-produto.md).
 
 ### Problemas conhecidos que motivam a reestruturação
 
@@ -37,8 +37,8 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 
 ## Próximos passos
 
-1. Ler os conceitos da [Etapa 11](./05-roadmap.md#etapa-11--offline-parcial-opcional) do roadmap.
-2. Especificar a Etapa 11.
+1. Tratar as pendências abaixo.
+2. Preparar o [laboratório de Kubernetes](./05-roadmap.md#laboratório--kubernetes-local-opcional).
 
 ### Pendências que não bloqueiam
 
@@ -66,3 +66,4 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 | 8 | 2026-12-29 | 2026-12-29 | [023](./specs/023-opentelemetry/spec.md), [024](./specs/024-metricas-e-slos/spec.md) |
 | 9 | 2026-12-29 | 2026-12-29 | [025](./specs/025-aws-base-cdk/spec.md), [026](./specs/026-agendamento-e-fila-digest/spec.md), [027](./specs/027-segredos-ssm/spec.md) |
 | 10 | 2026-12-29 | 2026-12-29 | [028](./specs/028-capacitor-android/spec.md), [029](./specs/029-push-fcm/spec.md) |
+| 11 | 2026-12-29 | 2026-12-29 | [030](./specs/030-offline-parcial/spec.md) |

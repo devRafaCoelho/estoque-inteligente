@@ -6,6 +6,7 @@ import type {
 } from '@estoque/contracts';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
@@ -20,10 +21,12 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import {
-  cancelStockOut,
-  confirmStockOut,
-  getStockOutById,
+  confirmOrQueueStockOut,
+  discardStockOutDraft,
+  loadStockOutDraft,
+  stockOutQueue,
 } from '../../../../shared/api/inventory';
+import { isLocalDraft } from '../../../../shared/offline/stock-out-queue';
 import { listProducts, listStockUnits } from '../../../../shared/api/catalog';
 import LoadingButton from '../../../../shared/ui/common/LoadingButton/LoadingButton';
 import ConfirmDialog from '../../../../shared/ui/common/ConfirmDialog/ConfirmDialog';
@@ -71,7 +74,7 @@ function onlyMatchedItems(items: StockOutItem[] = []): StockOutReviewItem[] {
 export default function StockOutPreviewPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { success, error } = useAppSnackbar();
+  const { success, error, info } = useAppSnackbar();
 
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
@@ -104,11 +107,11 @@ export default function StockOutPreviewPage() {
     setLoading(true);
     try {
       const [draft, catalog] = await Promise.all([
-        getStockOutById(id),
+        loadStockOutDraft(id),
         listProducts({ active: true }),
       ]);
-      const nextItems = onlyMatchedItems(draft.stockOut.items);
-      setStockOut(draft.stockOut);
+      const nextItems = onlyMatchedItems(draft.items);
+      setStockOut(draft);
       setItems(nextItems);
       setProducts(catalog.products);
       setExpandedId(nextItems[0]?.id ?? null);
@@ -196,19 +199,25 @@ export default function StockOutPreviewPage() {
       error(STOCK_OUT_PREVIEW_PAGE_COPY.linkProductError);
       return;
     }
+    if (!stockOut) return;
     setConfirming(true);
     try {
-      const data = await confirmStockOut(id, getPayload());
-      success(
-        STOCK_OUT_PREVIEW_PAGE_COPY.confirmSuccess(
-          data.products.length || activeCount,
-        ),
-      );
+      const applied = await confirmOrQueueStockOut(stockOut, getPayload());
+      if (applied === null) info(STOCK_OUT_PREVIEW_PAGE_COPY.queued);
+      else {
+        success(
+          STOCK_OUT_PREVIEW_PAGE_COPY.confirmSuccess(applied || activeCount),
+        );
+      }
       navigate(STOCK_OUT_PREVIEW_PAGE_CONFIG.paths.produtos);
     } catch (err) {
       error(
         detailedErrorMessage(err, STOCK_OUT_PREVIEW_PAGE_COPY.confirmError),
       );
+      // Uma recusa imediata fica no aviso de pendências.
+      if (isLocalDraft(id) && !stockOutQueue.hasDraft(id)) {
+        navigate(STOCK_OUT_PREVIEW_PAGE_CONFIG.paths.baixa);
+      }
     } finally {
       setConfirming(false);
     }
@@ -217,7 +226,7 @@ export default function StockOutPreviewPage() {
   const handleCancel = async () => {
     setCancelling(true);
     try {
-      await cancelStockOut(id);
+      await discardStockOutDraft(id);
       setCancelConfirmOpen(false);
       success(STOCK_OUT_PREVIEW_PAGE_COPY.cancelled);
       navigate(STOCK_OUT_PREVIEW_PAGE_CONFIG.paths.baixa);
@@ -273,6 +282,12 @@ export default function StockOutPreviewPage() {
           {STOCK_OUT_PREVIEW_PAGE_COPY.subtitle}
         </Typography>
       </Box>
+
+      {isLocalDraft(id) && (
+        <Alert severity={stockOut.errorMessage ? 'warning' : 'info'}>
+          {stockOut.errorMessage || STOCK_OUT_PREVIEW_PAGE_COPY.offlineHint}
+        </Alert>
+      )}
 
       {stockOut.rawInput && (
         <Box sx={rawInputOffsetSx}>

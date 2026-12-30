@@ -1,3 +1,4 @@
+import { useDataVersion } from '../../../../shared/api/offline';
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import type {
   ShoppingItem,
@@ -144,9 +145,11 @@ export default function ShoppingListPage() {
     [applyList, error, refreshSuggestions],
   );
 
+  const dataVersion = useDataVersion();
+
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, dataVersion]);
 
   const handleGenerate = async () => {
     setGenerating(true);

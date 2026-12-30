@@ -6,30 +6,61 @@ import {
   ShoppingSuggestionsResponseSchema,
   type ShoppingItemAddRequestSchema,
   type ShoppingItemUpdateRequest,
+  type ShoppingList,
+  type ShoppingListResponse,
   type ShoppingViewMode,
 } from '@estoque/contracts';
 import { api, seg, type Body } from '../api-client';
+import { readCache } from '../offline/read-cache';
 
 const LISTS = '/api/shopping-lists';
 
-export const getActiveShoppingList = () =>
-  api.get(`${LISTS}/active`, ShoppingListResponseSchema);
+const CACHED_LIST = 'shopping';
+
+const fetchActive = () =>
+  readCache.through(CACHED_LIST, ShoppingListResponseSchema, () =>
+    api.get(`${LISTS}/active`, ShoppingListResponseSchema),
+  );
+
+async function remember<T extends { list: ShoppingList }>(
+  pending: Promise<T>,
+): Promise<T> {
+  const data = await pending;
+  readCache.write(CACHED_LIST, { list: data.list });
+  return data;
+}
+
+async function refreshAfter<T>(pending: Promise<T>): Promise<T> {
+  const data = await pending;
+  fetchActive().catch(() => {});
+  return data;
+}
+
+export const getActiveShoppingList = (): Promise<ShoppingListResponse> =>
+  fetchActive();
 export const previewShoppingListSuggestions = (mode = 'rules') =>
   api.get(`${LISTS}/suggestions-preview`, ShoppingSuggestionsResponseSchema, {
     query: { mode },
   });
 export const generateShoppingList = (mode: 'rules' = 'rules') =>
-  api.post(`${LISTS}/generate`, ShoppingListResponseSchema, { mode });
+  remember(api.post(`${LISTS}/generate`, ShoppingListResponseSchema, { mode }));
 export const setShoppingListViewMode = (viewMode: ShoppingViewMode) =>
-  api.patch(`${LISTS}/view-mode`, ShoppingListResponseSchema, { viewMode });
+  remember(
+    api.patch(`${LISTS}/view-mode`, ShoppingListResponseSchema, { viewMode }),
+  );
 export const addShoppingListItem = (
   body: Body<typeof ShoppingItemAddRequestSchema>,
-) => api.post(`${LISTS}/items`, ShoppingItemAddResponseSchema, body);
+) => remember(api.post(`${LISTS}/items`, ShoppingItemAddResponseSchema, body));
 export const updateShoppingListItem = (
   id: string,
   body: ShoppingItemUpdateRequest,
-) => api.patch(`${LISTS}/items/${seg(id)}`, ShoppingItemResponseSchema, body);
+) =>
+  refreshAfter(
+    api.patch(`${LISTS}/items/${seg(id)}`, ShoppingItemResponseSchema, body),
+  );
 export const deleteShoppingListItem = (id: string) =>
-  api.delete(`${LISTS}/items/${seg(id)}`, ShoppingItemDeleteResponseSchema);
+  refreshAfter(
+    api.delete(`${LISTS}/items/${seg(id)}`, ShoppingItemDeleteResponseSchema),
+  );
 export const clearShoppingListItems = () =>
-  api.delete(`${LISTS}/items`, ShoppingListResponseSchema);
+  remember(api.delete(`${LISTS}/items`, ShoppingListResponseSchema));

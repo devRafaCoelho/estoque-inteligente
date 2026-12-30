@@ -1,3 +1,5 @@
+import { useDataVersion } from '../../../../shared/api/offline';
+import { useOnline } from '../../../../shared/offline/useOffline';
 import type { ProductDetail } from '@estoque/contracts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -76,6 +78,8 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const { success, error } = useAppSnackbar();
   const openStockDraft = useOpenStockDraft();
+  const dataVersion = useDataVersion();
+  const online = useOnline();
   const runExclusive = useSubmissionLock();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -120,7 +124,7 @@ export default function ProductDetailPage() {
     return () => {
       active = false;
     };
-  }, [id, error]);
+  }, [id, error, dataVersion]);
 
   useEffect(() => {
     if (loading || !product) return;
@@ -326,7 +330,9 @@ export default function ProductDetailPage() {
         </Typography>
         {product.movements.length === 0 ? (
           <Typography color="text.secondary">
-            {PRODUCT_DETAIL_COPY.historyEmpty}
+            {online
+              ? PRODUCT_DETAIL_COPY.historyEmpty
+              : PRODUCT_DETAIL_COPY.historyOffline}
           </Typography>
         ) : (
           <List disablePadding>

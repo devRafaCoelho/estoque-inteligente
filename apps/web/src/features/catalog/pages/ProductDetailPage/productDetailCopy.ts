@@ -21,6 +21,7 @@ export const PRODUCT_DETAIL_COPY = {
   deleteError: 'Não foi possível excluir o produto.',
   historyTitle: 'Histórico',
   historyEmpty: 'Sem movimentos ainda.',
+  historyOffline: 'O histórico fica disponível quando a conexão voltar.',
   minPrefix: 'mínimo',
   unitPriceLabel: (priceLabel: string) => `Preço unitário: ${priceLabel}`,
   unitPriceEmpty: 'Sem preço unitário cadastrado',

@@ -31,6 +31,10 @@ export function createCachedLoader<T>(fetcher: () => Promise<T>) {
   return { load, clear };
 }
 
+export function onSessionCachesCleared(clear: () => void) {
+  clearers.add(clear);
+}
+
 /** Limpa os caches ligados à sessão. */
 export function clearSessionCaches() {
   for (const clear of clearers) clear();
