@@ -1,5 +1,6 @@
 import {
   applyDecorators,
+  Inject,
   Injectable,
   SetMetadata,
   UnauthorizedException,
@@ -11,7 +12,8 @@ import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
 import type { RequestWithUser } from '../auth/auth.decorators.js';
 import { ProblemException } from '../errors/problem-exception.js';
-import { DailyRateLimiter, type RateLimitKind } from './daily-rate-limiter.js';
+import type { RateLimitKind } from './daily-rate-limiter.js';
+import { RATE_LIMITER, type RateLimiter } from './rate-limiter.js';
 
 const RATE_LIMIT_KIND = 'rateLimitKind';
 
@@ -19,10 +21,10 @@ const RATE_LIMIT_KIND = 'rateLimitKind';
 export class RateLimitGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly limiter: DailyRateLimiter,
+    @Inject(RATE_LIMITER) private readonly limiter: RateLimiter,
   ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const kind = this.reflector.get<RateLimitKind>(
       RATE_LIMIT_KIND,
       context.getHandler(),
@@ -32,7 +34,7 @@ export class RateLimitGuard implements CanActivate {
     if (!user) throw new UnauthorizedException('Token de autenticação ausente');
     const res = http.getResponse<Response>();
     try {
-      const usage = this.limiter.consume(user.id, kind);
+      const usage = await this.limiter.consume(user.id, kind);
       if (usage) {
         res.setHeader('X-RateLimit-Limit', String(usage.limit));
         res.setHeader('X-RateLimit-Remaining', String(usage.remaining));
