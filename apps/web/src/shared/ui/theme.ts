@@ -4,6 +4,7 @@ import { CARD_BORDER_RADIUS_PX } from './styles/surfaceStyles';
 export const APP_BACKGROUND_TOP = '#123626';
 export const APP_BACKGROUND_BOTTOM = '#0E2A1C';
 export const APP_PAGE_GRADIENT = `linear-gradient(180deg, ${APP_BACKGROUND_TOP} 0%, ${APP_BACKGROUND_BOTTOM} 100%)`;
+export const APP_HEADER_SURFACE = '#081910';
 export const APP_SURFACE = '#143426';
 export const APP_OVERLAY_SURFACE = '#245C42';
 export const APP_OVERLAY_BORDER = '1px solid rgba(251, 248, 240, 0.2)';

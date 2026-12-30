@@ -58,3 +58,4 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [040 — Login em duas frases](./040-login-em-duas-frases/spec.md) | 12 | concluída |
 | [041 — Espaço entre o apoio e os botões sociais](./041-espaco-entre-apoio-e-botoes-sociais/spec.md) | 12 | concluída |
 | [042 — Overlays com elevação](./042-overlays-com-elevacao/spec.md) | 12 | concluída |
+| [043 — Header opaco com a marca](./043-header-opaco-com-marca/spec.md) | 12 | concluída |

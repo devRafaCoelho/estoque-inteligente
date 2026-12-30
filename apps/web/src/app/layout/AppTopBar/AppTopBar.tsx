@@ -6,18 +6,20 @@ import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
+import brandLogo from '../../../shared/assets/brand-logo.png';
 import { useAuth } from '../../../shared/session/AuthContext';
 import {
   getUnreadNotificationsCount,
   onUnreadNotificationsChanged,
 } from '../../../shared/api/notifications';
 import HeaderLogoutDialog from '../../../shared/ui/common/HeaderLogoutDialog';
+import { APP_HEADER_SURFACE } from '../../../shared/ui/theme';
 import HeaderProfileMenu from '../Header/components/HeaderProfileMenu';
 import { HEADER_COPY } from '../Header/headerCopy';
 import { HEADER_PATHS } from '../Header/headerConfig';
 import { getInitials } from '../Header/headerUtils';
-import { resolvePageTitle } from '../../navigation';
+import { APP_PATHS } from '../../navigation';
+import { APP_TOP_BAR_COPY } from './appTopBarCopy';
 
 export default function AppTopBar() {
   const navigate = useNavigate();
@@ -87,13 +89,41 @@ export default function AppTopBar() {
           px: 2,
           pt: 'calc(0.75rem + var(--safe-top))',
           pb: 1,
-          bgcolor: 'rgba(18, 54, 38, 0.92)',
-          backdropFilter: 'blur(12px)',
+          bgcolor: APP_HEADER_SURFACE,
         }}
       >
-        <Typography variant="h6" sx={{ flex: 1, fontWeight: 800 }}>
-          {resolvePageTitle(location.pathname)}
-        </Typography>
+        <Box
+          component="button"
+          type="button"
+          aria-label={APP_TOP_BAR_COPY.brandHomeAria}
+          onClick={() => navigate(APP_PATHS.home)}
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 44,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            p: 0,
+            border: 0,
+            bgcolor: 'transparent',
+            cursor: 'pointer',
+            textAlign: 'left',
+          }}
+        >
+          <Box
+            component="img"
+            src={brandLogo}
+            alt={APP_TOP_BAR_COPY.brandName}
+            sx={{
+              height: 44,
+              width: 'auto',
+              maxWidth: 'min(220px, 58vw)',
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
+        </Box>
         <Tooltip title={HEADER_COPY.notificationsTooltip}>
           <IconButton
             aria-label={HEADER_COPY.notificationsAria}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import theme, {
   APP_BACKGROUND_BOTTOM,
   APP_BACKGROUND_TOP,
+  APP_HEADER_SURFACE,
   APP_OVERLAY_SURFACE,
   APP_PAGE_GRADIENT,
   APP_SURFACE,
@@ -60,6 +61,21 @@ describe('theme', () => {
     expect(
       contrastRatio(APP_TEXT_PRIMARY, APP_BACKGROUND_BOTTOM),
     ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the touch header opaque and darker than the page [CA-01] [CA-08]', () => {
+    expect(APP_HEADER_SURFACE).toBe('#081910');
+    expect(APP_HEADER_SURFACE).not.toContain('rgba');
+    expect(luminance(APP_HEADER_SURFACE)).toBeLessThan(
+      luminance(APP_BACKGROUND_TOP),
+    );
+    expect(luminance(APP_HEADER_SURFACE)).toBeLessThan(
+      luminance(APP_BACKGROUND_BOTTOM),
+    );
+    expect(
+      contrastRatio(APP_TEXT_PRIMARY, APP_HEADER_SURFACE),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(theme.palette.background.paper).toBe('#143426');
   });
 
   it('lifts overlay surfaces above the page and keeps card paper [CA-01]', () => {
