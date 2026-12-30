@@ -18,6 +18,7 @@ export const isUniqueViolation = (error: unknown): boolean =>
 @Injectable()
 export class TransactionRunner {
   private readonly storage = new AsyncLocalStorage<DatabaseClient>();
+  private readonly callbacks = new WeakMap<DatabaseClient, Set<() => void>>();
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -33,10 +34,27 @@ export class TransactionRunner {
   /** Uma chamada aninhada reaproveita a transação já aberta. */
   async run<T>(work: () => Promise<T>): Promise<T> {
     if (this.storage.getStore()) return work();
-    return this.prisma.$transaction(
-      (tx) => this.storage.run(tx, work),
+    const callbacks = new Set<() => void>();
+    const result = await this.prisma.$transaction(
+      (tx) => {
+        this.callbacks.set(tx, callbacks);
+        return this.storage.run(tx, work);
+      },
       // Folga para o Neon acordando e para a CPU limitada do Render Free.
       { maxWait: 10_000, timeout: 15_000 },
     );
+    for (const callback of callbacks) callback();
+    return result;
+  }
+
+  /**
+   * Executa `callback` uma vez, só se a transação corrente for confirmada.
+   * O callback não deve lançar erros.
+   */
+  afterCommit(callback: () => void): void {
+    const tx = this.storage.getStore();
+    const callbacks = tx && this.callbacks.get(tx);
+    if (!callbacks) throw new Error('afterCommit exige uma transação.');
+    callbacks.add(callback);
   }
 }

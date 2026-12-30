@@ -4,6 +4,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { TransactionRunner } from '../../shared/database/transaction-runner.js';
 import { IdempotencyStore } from '../../shared/idempotency/idempotency.store.js';
 import type { EventLogger } from '../../shared/logging/logger.js';
+import { Outbox } from '../../shared/outbox/outbox.js';
 import { AccountDeletionHooks } from './account-deletion.hook.js';
 import { AuthIdentityRepository } from './auth-identity.repository.js';
 import { isUsable } from './auth.service.js';
@@ -26,6 +27,8 @@ export class AccountDeletionService {
     private readonly hooks: Pick<AccountDeletionHooks, 'run'>,
     @Inject(IdempotencyStore)
     private readonly idempotency: Pick<IdempotencyStore, 'deleteAll'>,
+    @Inject(Outbox)
+    private readonly outbox: Pick<Outbox, 'deleteProcessed'>,
     @Inject(TransactionRunner)
     private readonly tx: Pick<TransactionRunner, 'run'>,
     @Inject(PinoLogger) private readonly logger: EventLogger,
@@ -45,6 +48,7 @@ export class AccountDeletionService {
       await this.resets.deleteAll(userId);
       // A conta é anonimizada, então a cascata da FK não acontece.
       await this.idempotency.deleteAll(userId);
+      await this.outbox.deleteProcessed(userId);
       await this.users.anonymize(userId);
       return true;
     });

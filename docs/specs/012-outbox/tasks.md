@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em planejamento
+**Status geral:** em execução
 
 ## Cobertura
 | CA | Tasks |
@@ -32,7 +32,7 @@
 
 ## Outbox
 
-- [ ] **EI-152. Definir o formato público dos eventos**
+- [x] **EI-152. Definir o formato público dos eventos**
   - **Atende:** CA-01, CA-02 (RF-01, RF-02)
   - **Camada:** api
   - **Depende de:** —
@@ -46,12 +46,12 @@
   - **Teste:** `apps/api/src/shared/outbox/events.spec.ts` (criar) + cenários:
     1. Dado um evento válido então é aceito.
     2. Dado valor fracionado em centavos então é recusado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Schemas Zod dos dois eventos em `shared/outbox/events.ts`.
+  - **Resultado:** pass — `vitest run src/shared/outbox` (3 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Eventos de domínio: `events.ts` separa o fato interno de `inventory` do formato público, para que outros módulos consumam sem importar o domínio alheio.
 
-- [ ] **EI-153. Gravar eventos na transação corrente**
+- [x] **EI-153. Gravar eventos na transação corrente**
   - **Atende:** CA-01, CA-11 (RF-01, RN-01, RN-07)
   - **Camada:** api
   - **Depende de:** EI-152
@@ -65,12 +65,12 @@
   - **Teste:** `apps/api/src/shared/outbox/outbox.int.spec.ts` (criar) + cenários:
     1. Dado rollback então não há evento nem aviso.
     2. Dado exclusão de conta então só os entregues somem.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Migration `add_outbox`, `Outbox.add`, `TransactionRunner.afterCommit` e limpeza na exclusão de conta.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts outbox`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Outbox: `Outbox.add` usa o cliente da transação corrente e recusa chamadas fora dela, então estoque e evento são gravados ou desfeitos juntos.
 
-- [ ] **EI-154. Entregar eventos uma vez por consumidor**
+- [x] **EI-154. Entregar eventos uma vez por consumidor**
   - **Atende:** CA-06, CA-07, CA-08, CA-09, CA-11, CA-12 (RF-03, RF-06, RF-07)
   - **Camada:** api
   - **Depende de:** EI-153
@@ -84,12 +84,12 @@
   - **Teste:** `apps/api/src/shared/outbox/outbox.int.spec.ts` (estender) + cenários:
     1. Dado um consumidor falho então só ele é retentado.
     2. Dado dois despachantes então cada efeito ocorre uma vez.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `EventConsumers` e `OutboxDispatcher` com reserva, novas tentativas, limite e limpeza.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts outbox` (6 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Idempotência: `processed_events` é gravado na mesma transação do efeito. Concorrência: `FOR UPDATE SKIP LOCKED` divide o trabalho entre despachantes, e os índices parciais cobrem só as linhas pendentes ou entregues.
 
-- [ ] **EI-155. Acionar o worker sob demanda**
+- [x] **EI-155. Acionar o worker sob demanda**
   - **Atende:** CA-08, CA-10 (RNF-01, RNF-02, RNF-04)
   - **Camada:** api
   - **Depende de:** EI-154
@@ -103,10 +103,10 @@
   - **Teste:** `apps/api/src/shared/outbox/outbox-worker.spec.ts` (criar) + cenários:
     1. Dado um aviso então a entrega roda.
     2. Dado nenhuma pendência então nada fica agendado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `OutboxWorker` e `OutboxModule` global.
+  - **Resultado:** pass — `vitest run src/shared/outbox` (4 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Outbox: o worker acorda após o commit e só agenda outra rodada quando há pendência, o que deixa o banco dormir.
 
 ---
 
@@ -171,7 +171,7 @@
 
 ## Decisões tomadas
 1. **Publicação e troca dos consumidores no mesmo PR** — separar deixaria a `main` sem gasto ou sem alertas.
-2. **Worker automático desligado em teste** — os testes de contrato ficam determinísticos; um teste próprio liga o modo automático por `OUTBOX_WORKER`.
+2. **Worker automático desligado em teste** — os testes de contrato ficam determinísticos; um teste próprio inicia o worker explicitamente.
 
 ## Fora de escopo
 - Módulos `finance` e `shopping` — specs 013 e 014.
