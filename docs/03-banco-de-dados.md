@@ -80,6 +80,10 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 
 `v_monthly_spend` e `v_monthly_spend_by_category` agregam gastos por usuário e mês em UTC. `v_product_consumption_cost` traz o custo semanal estimado dos produtos ativos com preço e consumo. As views existem só no SQL das migrations: para alterar o tipo de uma coluna usada por elas, remova e recrie a view na mesma migration.
 
+### Consultas do painel
+
+`DashboardStatsQuery` lê `products` e `notifications` em três comandos SQL, sem gravar ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)). A regra de situação do estoque aparece em SQL, e um teste a compara com a do catálogo.
+
 ### Problemas encontrados no modelo atual
 
 | Problema | Onde | Tratamento planejado |
@@ -119,6 +123,7 @@ A tabela `products` tem dois donos ([ADR-0025](./adr/0025-fronteira-entre-catalo
 |----------|------------|
 | Confirmar entrada/baixa | Uma transação, com locks na ordem chave → rascunho → nomes do catálogo → produtos por id. Saldo com atualização atômica relativa; evento gravado no outbox na mesma transação |
 | Confirmar duas vezes o mesmo rascunho | Lock do rascunho + `Idempotency-Key` + transição de estado `draft → confirmed` condicionada (`WHERE status = 'draft'`) |
+| Alterar a lista de compras | Lock da linha em `shopping_lists` (`FOR NO KEY UPDATE`); criação com `ON CONFLICT DO NOTHING` sobre os índices únicos de lista ativa |
 | Editar o mesmo produto em dois aparelhos | Versão otimista (`version` incrementada; `409 Conflict` em divergência) se o problema aparecer |
 | Nível de isolamento | `READ COMMITTED` (padrão); exceções documentadas no design da spec |
 

@@ -109,6 +109,8 @@ A [spec 013](./specs/013-modulo-finance/spec.md) trouxe o módulo `finance`. `Pu
 
 A [spec 014](./specs/014-modulo-shopping/spec.md) trouxe o módulo `shopping`, em camadas, com as regras de sugestão como estratégias em `suggestions/`. `ShoppingSyncConsumer` retira da lista os itens comprados e recalcula sugestões após baixas. `ShoppingDataModule` atende `catalog` e `household` sem criar ciclo.
 
+A [spec 015](./specs/015-dashboard-cqrs/spec.md) trouxe o módulo `dashboard`, só com a consulta `DashboardStatsQuery`. Até a Etapa 6, o controller pede a reavaliação dos alertas por `DashboardAlertsRefresh` antes de ler ([ADR-0029](./adr/0029-consultas-de-leitura-entre-contextos.md)).
+
 ### Estrutura de pastas
 
 Módulo em camadas:
@@ -197,7 +199,7 @@ sequenceDiagram
 
 Durante as Etapas 2 a 6, a API Nest é a **única porta de entrada**. Rotas já migradas são atendidas pelo Nest; as demais caem no Express legado montado como fallback **no mesmo processo** (um deploy só, cabe no Render free). Os dois usam o mesmo banco. Detalhes e riscos no [ADR-0002](./adr/0002-reestruturacao-incremental-strangler-fig.md).
 
-Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Em `legacy-bridge/compat/` ficam as implementações transitórias de contextos ainda não migrados. No sentido contrário, `legacy-bridge/intake-drafts.ts` entrega ao assistente legado funções que criam rascunhos de entrada e de baixa por `IntakeDraftsFacade`, de `inventory`; essa ponte sai na Etapa 6. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
+Na prática, um servidor HTTP (`apps/api/src/server.ts`) registra o log e um despachante entrega a requisição intacta ao Nest, se ele tiver a rota, ou ao legado. Só `apps/api/src/legacy-bridge/` acessa o legado. Em `legacy-bridge/compat/` ficam as implementações transitórias de contextos ainda não migrados. No sentido contrário, `legacy-bridge/intake-drafts.ts` entrega ao assistente legado funções que criam rascunhos de entrada e de baixa por `IntakeDraftsFacade`, de `inventory`, e `legacy-bridge/chat-queries.ts` entrega leituras do financeiro e da lista; essas pontes saem na Etapa 6. Ver o [design da spec 004](./specs/004-strangler-fig/design.md).
 
 ## Contratos (`packages/contracts`)
 

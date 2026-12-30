@@ -1,6 +1,6 @@
 # 015 — Painel com consultas dedicadas
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** painel
 **Etapa:** [5](../../05-roadmap.md#etapa-5--eventos-e-leitura-lista-financeiro-painel)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0005](../../adr/0005-estilo-arquitetural-por-modulo.md), [ADR-0029](../../adr/0029-consultas-de-leitura-entre-contextos.md)
