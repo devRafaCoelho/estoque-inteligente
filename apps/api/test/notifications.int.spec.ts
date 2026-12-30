@@ -9,12 +9,13 @@ import {
 } from '@estoque/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TransactionalUnitOfWork } from '../src/modules/notifications/adapters/out/persistence/transactional-unit-of-work.js';
+import { FCM_GATEWAY } from '../src/modules/notifications/application/ports/push-devices.js';
 import { PUSH_GATEWAY } from '../src/modules/notifications/application/ports/push-gateway.js';
 import { UNIT_OF_WORK } from '../src/modules/notifications/application/ports/unit-of-work.js';
 import { EvaluateAlerts } from '../src/modules/notifications/application/use-cases/evaluate-alerts.js';
 import { PrismaService } from '../src/shared/database/prisma.service.js';
 import { startContractApp, type ContractApp } from './contract-client.js';
-import { FakePushGateway } from './notifications-fakes.js';
+import { FakeFcmGateway, FakePushGateway } from './notifications-fakes.js';
 import { stockUser, type StockUser } from './stock-flows.js';
 
 const BASE = '/api/notifications';
@@ -28,6 +29,7 @@ describe('notifications routes', () => {
   let app: ContractApp;
   let prisma: PrismaService;
   const gateway = new FakePushGateway();
+  const fcm = new FakeFcmGateway();
 
   const list = (who: StockUser, query = '') =>
     app.ok(who.call('GET', BASE + query), NotificationListResponseSchema);
@@ -57,7 +59,10 @@ describe('notifications routes', () => {
     });
 
   beforeAll(async () => {
-    app = await startContractApp([[PUSH_GATEWAY, gateway]]);
+    app = await startContractApp([
+      [PUSH_GATEWAY, gateway],
+      [FCM_GATEWAY, fcm],
+    ]);
     prisma = app.get(PrismaService);
   });
   afterAll(() => app.close());
@@ -120,6 +125,7 @@ describe('notifications routes', () => {
     expect(await push(me, 'config')).toEqual({
       supported: true,
       vapidPublicKey: 'public-key',
+      fcmSupported: true,
       pushEnabled: false,
       subscriptions: 0,
     });
@@ -133,6 +139,37 @@ describe('notifications routes', () => {
       }),
     ).toMatchObject({ subscriptions: 1 });
     expect(await push(me, 'unsubscribe', { endpoint })).toMatchObject({
+      pushEnabled: false,
+      subscriptions: 0,
+    });
+  });
+
+  it('registers devices and delivers alerts to them [CA-01]', async () => {
+    const me = await stockUser(app);
+    const other = await stockUser(app);
+    const token = 'device:APA91b-one';
+    await push(other, 'devices', { token });
+    await push(me, 'devices', { token });
+    expect(await push(me, 'devices', { token })).toMatchObject({
+      pushEnabled: true,
+      subscriptions: 1,
+    });
+    expect(await push(other, 'config')).toMatchObject({ subscriptions: 0 });
+    await app.fail(
+      me.call('POST', `${BASE}/push/devices`, { token: 'a b' }),
+      422,
+    );
+
+    await prisma.userPreferences.update({
+      where: { userId: me.userId },
+      data: { quietHoursEnabled: false },
+    });
+    await me.product('Arroz', 0);
+    await unread(me);
+    await app.get<TransactionalUnitOfWork>(UNIT_OF_WORK).settle();
+    expect(fcm.sent.map((s) => s.token)).toEqual([token]);
+
+    expect(await push(me, 'devices/remove', { token })).toMatchObject({
       pushEnabled: false,
       subscriptions: 0,
     });
@@ -233,12 +270,16 @@ describe('notifications routes', () => {
     const me = await stockUser(app);
     await seed(me, 'a');
     await push(me, 'subscribe', subscription('https://push.example.com/del'));
+    await push(me, 'devices', { token: 'device-del' });
     await me.product('Arroz', 0);
     expect((await me.call('DELETE', '/api/users/me')).status).toBe(200);
     expect(await app.get(EvaluateAlerts).execute(me.userId)).toBe(0);
     expect(await stored(me)).toEqual([]);
     expect(
       await prisma.pushSubscription.count({ where: { userId: me.userId } }),
+    ).toBe(0);
+    expect(
+      await prisma.pushDevice.count({ where: { userId: me.userId } }),
     ).toBe(0);
   });
 
@@ -252,6 +293,8 @@ describe('notifications routes', () => {
       ['GET', `${BASE}/push/config`],
       ['POST', `${BASE}/push/subscribe`],
       ['POST', `${BASE}/push/unsubscribe`],
+      ['POST', `${BASE}/push/devices`],
+      ['POST', `${BASE}/push/devices/remove`],
     ]);
   });
 });

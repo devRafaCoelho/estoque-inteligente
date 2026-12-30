@@ -15,7 +15,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { platform } from '../../platform';
 import * as account from '../api/account';
+import { refreshDevicePush, releaseDevicePush } from '../api/notifications';
+import { ApiError } from '../api-client';
 import {
   clearStoredSession,
   getStoredUser,
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearSession = useCallback(() => {
+    void platform.push.device?.forget();
     clearStoredSession();
     clearSessionCaches();
     setToken(null);
@@ -70,7 +74,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     const boot = getToken()
-      ? refreshSessionUser().catch(clearSession)
+      ? refreshSessionUser().then(
+          () => {
+            const { device } = platform.push;
+            if (device) refreshDevicePush(device).catch(() => {});
+          },
+          (error: unknown) => {
+            // Sem rede ou com a API fora do ar, a sessão salva continua valendo.
+            const transient =
+              error instanceof ApiError &&
+              (error.kind === 'network' || error.status >= 500);
+            if (!transient || !getStoredUser()) clearSession();
+          },
+        )
       : Promise.resolve();
     void boot.finally(() => {
       if (active) setBooting(false);
@@ -104,7 +120,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithApple: (body) => start(account.loginWithApple(body)),
       linkGoogle: (idToken) => link(account.linkGoogle({ idToken })),
       linkApple: (body) => link(account.linkApple(body)),
-      logout: clearSession,
+      logout: () => {
+        releaseDevicePush();
+        clearSession();
+      },
       clearSession,
       updateSessionUser,
       refreshSessionUser,

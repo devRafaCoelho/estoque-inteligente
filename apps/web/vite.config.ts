@@ -1,6 +1,11 @@
 import http from 'node:http';
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
+import {
+  defineConfig,
+  loadEnv,
+  type ProxyOptions,
+  type UserConfig,
+} from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 /** Evita ECONNRESET na 1ª request após restart/idle da API (keep-alive morto). */
@@ -31,8 +36,39 @@ function apiProxy(target: string): ProxyOptions {
     },
   };
 }
+const PRODUCTION_API = 'https://estoque-inteligente-service-api.onrender.com';
+const PUBLIC_WEB = 'https://estoque-inteligente-client.vercel.app';
+
+/** Bundle embutido no app Android, sem service worker (ADR-0035). */
+function androidBuild(env: Record<string, string>): UserConfig {
+  const apiUrl = (env.ANDROID_API_URL || PRODUCTION_API).replace(/\/+$/, '');
+  return {
+    plugins: [
+      react(),
+      {
+        name: 'android-shell',
+        // O Android mantém a tela entre as barras do sistema.
+        transformIndexHtml: (html) => html.replace(', viewport-fit=cover', ''),
+      },
+    ],
+    resolve: {
+      alias: {
+        'virtual:pwa-register': '/src/platform/no-service-worker.ts',
+      },
+    },
+    define: {
+      'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiUrl),
+      'import.meta.env.VITE_PUBLIC_WEB_URL': JSON.stringify(
+        env.VITE_PUBLIC_WEB_URL || PUBLIC_WEB,
+      ),
+    },
+    build: { outDir: 'dist-android' },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  if (mode === 'android') return androidBuild(env);
   const apiTarget = env.VITE_API_BASE_URL || 'http://localhost:3001';
 
   return {

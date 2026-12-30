@@ -23,10 +23,14 @@ export interface CameraService {
   capture: ((source: 'camera' | 'gallery') => Promise<File | null>) | null;
   /** Reduz a foto em memória antes do envio (ADR-0009). */
   prepareImage(file: File, options?: ImageOptions): Promise<File>;
-  /** Lê um QR e libera a câmera. Rejeita com `CameraError`. */
+  /**
+   * Lê um QR e libera a câmera. Rejeita com `CameraError`.
+   * `onCancel` avisa que a pessoa fechou o leitor nativo.
+   */
   scanQr(
     video: HTMLVideoElement,
     onCode: (text: string) => void,
+    onCancel?: () => void,
   ): Promise<QrScan>;
 }
 

@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (emulador Android, API local e Postgres em container)
-**Status geral:** em planejamento
+**Status geral:** concluído em 2026-12-29
 
 ## Cobertura
 | CA | Tasks |
@@ -19,13 +19,13 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-234-android-app` | EI-234, EI-235, EI-236, EI-237, EI-238, EI-239 | *(execução)* |
+| `feat/ei-234-android-app` | EI-234, EI-235, EI-236, EI-237, EI-238, EI-239 | [#107](https://github.com/devRafaCoelho/estoque-inteligente/pull/107) |
 
 ---
 
 ## Implementação
 
-- [ ] **EI-234. Criar o projeto Android e o build**
+- [x] **EI-234. Criar o projeto Android e o build**
   - **Atende:** CA-01 (RF-01, RNF-02)
   - **Camada:** web
   - **Depende de:** —
@@ -38,12 +38,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/native.spec.ts` (criar) + cenários:
     1. Dado o build Android então usa bundle local, sem service worker, e o APK abre no emulador
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Capacitor 8, projeto `apps/web/android/`, modo `android` do Vite e script `build:android`.
+  - **Resultado:** pass — Os testes de `native.spec.ts` passaram. O APK abriu no emulador e o bundle web saiu sem plugins. Gate: `pnpm verify` passou.
+  - **Achados:** O leitor de QR exige Android 8 (API 26) ou superior.
+  - **Aprendizado:** —
 
-- [ ] **EI-235. Aceitar as origens do Capacitor**
+- [x] **EI-235. Aceitar as origens do Capacitor**
   - **Atende:** CA-02 (RNF-01)
   - **Camada:** api
   - **Depende de:** —
@@ -56,12 +56,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/cors.spec.ts` (alterar) + cenários:
     1. Dado a origem `https://localhost` então recebe a liberação de CORS
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Origens do Capacitor somadas às de `CORS_ORIGIN`.
+  - **Resultado:** pass — Os testes de `cors.spec.ts` passaram. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-236. Persistir a sessão no aparelho**
+- [x] **EI-236. Persistir a sessão no aparelho**
   - **Atende:** CA-03 (RF-02)
   - **Camada:** web
   - **Depende de:** EI-234
@@ -74,12 +74,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/native.spec.ts` (alterar) + cenários:
     1. Dado uma sessão salva então a sessão continua ativa
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Sessão em Preferences com cópia em memória. Falhas de rede na abertura não apagam mais a sessão.
+  - **Resultado:** pass — Os testes de `native.spec.ts` passaram. A sessão sobreviveu ao fechamento forçado no emulador. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Um cache em memória adapta um armazenamento assíncrono a uma interface síncrona.
 
-- [ ] **EI-237. Capturar foto e ler QR**
+- [x] **EI-237. Capturar foto e ler QR**
   - **Atende:** CA-04 (RF-03, RN-01)
   - **Camada:** web
   - **Depende de:** EI-234
@@ -92,12 +92,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/native.spec.ts` (alterar) + cenários:
     1. Dado uma foto ou um QR então o resultado chega à tela e os temporários são apagados
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Câmera e leitor de QR nativos, com limpeza dos temporários por `DeviceSupportPlugin`.
+  - **Resultado:** pass — Os testes de `native.spec.ts` passaram. No emulador, a imagem chegou à API sem deixar temporários e o leitor abriu e foi cancelado. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-238. Ditar por voz**
+- [x] **EI-238. Ditar por voz**
   - **Atende:** CA-05 (RF-04)
   - **Camada:** web
   - **Depende de:** EI-234
@@ -110,12 +110,12 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/native.spec.ts` (alterar) + cenários:
     1. Dado uma frase ditada então o texto final é entregue
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Ditado nativo, uma frase por toque.
+  - **Resultado:** pass — Os testes de `native.spec.ts` passaram. No emulador, o reconhecedor pediu permissão, ouviu e informou a ausência de fala. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-239. Login Google, compartilhamento e voltar**
+- [x] **EI-239. Login Google, compartilhamento e voltar**
   - **Atende:** CA-06, CA-07 (RF-05, RF-06, RN-02)
   - **Camada:** web
   - **Depende de:** EI-234
@@ -128,10 +128,10 @@
   - **Validação:** unit
   - **Teste:** `apps/web/src/platform/native.spec.ts` (alterar) + cenários:
     1. Dado o login Google configurado então devolve o token ou `null`
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Login Google, compartilhamento, links externos e botão voltar.
+  - **Resultado:** pass — Os testes de `native.spec.ts` passaram. No emulador, o fluxo nativo do Google abriu e o voltar fechou diálogos e navegou. Gate: `pnpm verify` passou.
+  - **Achados:** O login Google completo depende de um Client ID Android no Google Cloud.
+  - **Aprendizado:** —
 
 ---
 

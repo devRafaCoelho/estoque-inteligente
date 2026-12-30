@@ -88,7 +88,9 @@ module.exports = {
   ],
   options: {
     // Cliente gerado pelo Prisma e saída compilada da API.
-    exclude: { path: '^apps/(api/(src/generated|dist)|web/(dev-)?dist)/' },
+    exclude: {
+      path: '^apps/(api/(src/generated|dist)|web/((dev-)?dist|dist-android|android))/',
+    },
     // Não analisa o interior das bibliotecas instaladas.
     doNotFollow: { path: 'node_modules' },
     // Considera também os imports só de tipo (`import type`).

@@ -1,5 +1,9 @@
 apps/web/dev-dist/
 
+# Projeto Android e seu bundle
+apps/web/android/
+apps/web/dist-android/
+
 # Documentação e regras do agente
 docs/
 .cursor/

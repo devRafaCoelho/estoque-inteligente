@@ -33,8 +33,8 @@ import {
 } from '../../../../shared/api/account';
 import {
   getPushConfig,
-  registerPushSubscription,
-  removePushSubscription,
+  disablePush,
+  enablePush,
 } from '../../../../shared/api/notifications';
 import { resolveBrazilianStateLabel } from '../../../../shared/lib/entitySelectOptions';
 import { positiveIntegerInputProps } from '../../../../shared/lib/numberInput';
@@ -208,13 +208,8 @@ export default function MyAccountPage() {
           return;
         }
         const config = await getPushConfig();
-        if (!config.supported || !config.vapidPublicKey) {
-          throw new Error(MY_ACCOUNT_PAGE_COPY.pushNotConfigured);
-        }
-        const subscription = await platform.push.subscribe(
-          config.vapidPublicKey,
-        );
-        const result = await registerPushSubscription(subscription);
+        const result = await enablePush(config);
+        if (!result) throw new Error(MY_ACCOUNT_PAGE_COPY.pushNotConfigured);
         setPreferences((prev) => ({
           ...prev,
           pushEnabled: result.pushEnabled,
@@ -225,9 +220,8 @@ export default function MyAccountPage() {
         }));
         success(MY_ACCOUNT_PAGE_COPY.pushEnabledSuccess);
       } else {
-        const endpoint = await platform.push.unsubscribe();
-        const result = await removePushSubscription(
-          endpoint ?? MY_ACCOUNT_CONFIG.noPushSubscriptionEndpoint,
+        const result = await disablePush(
+          MY_ACCOUNT_CONFIG.noPushSubscriptionEndpoint,
         );
         setPreferences((prev) => ({
           ...prev,

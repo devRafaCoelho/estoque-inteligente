@@ -5,6 +5,7 @@ import {
   NotificationResponseSchema,
   NotificationUnreadCountResponseSchema,
   PushConfigResponseSchema,
+  PushDeviceRequestSchema,
   PushSubscribeRequestSchema,
   PushUnsubscribeRequestSchema,
   type Notification as NotificationDto,
@@ -14,6 +15,7 @@ import {
   type NotificationResponse,
   type NotificationUnreadCountResponse,
   type PushConfigResponse,
+  type PushDeviceRequest,
   type PushSubscribeRequest,
   type PushUnsubscribeRequest,
 } from '@estoque/contracts';
@@ -126,6 +128,26 @@ export class NotificationsController {
     body: PushUnsubscribeRequest,
   ): Promise<PushConfigResponse> {
     return this.push.unsubscribe(user.id, body.endpoint);
+  }
+
+  @Post('push/devices')
+  @HttpCode(200)
+  @ContractResponse(PushConfigResponseSchema)
+  registerDevice(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body({ schema: PushDeviceRequestSchema }) body: PushDeviceRequest,
+  ): Promise<PushConfigResponse> {
+    return this.push.registerDevice(user.id, body.token);
+  }
+
+  @Post('push/devices/remove')
+  @HttpCode(200)
+  @ContractResponse(PushConfigResponseSchema)
+  removeDevice(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body({ schema: PushDeviceRequestSchema }) body: PushDeviceRequest,
+  ): Promise<PushConfigResponse> {
+    return this.push.removeDevice(user.id, body.token);
   }
 
   @Post(':id/read')

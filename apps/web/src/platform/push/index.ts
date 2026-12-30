@@ -3,7 +3,17 @@ import type { PushSubscribeRequest } from '@estoque/contracts';
 export type PushAvailability =
   'ok' | 'unsupported' | 'ios_install_required' | 'denied';
 
+/** Push nativo, identificado por um token do aparelho. */
+export interface DevicePush {
+  current(): string | null;
+  register(): Promise<string>;
+  /** Descarta o token e devolve o que estava em uso. */
+  forget(): Promise<string | null>;
+}
+
 export interface PushService {
+  /** Presente quando o push usa um token de aparelho. */
+  device?: DevicePush;
   availability(): PushAvailability;
   /** No iOS, o Web Push só funciona com o app na Tela de Início. */
   requiresInstall(): boolean;

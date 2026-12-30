@@ -27,7 +27,19 @@ export function createWebStorage(backing: Storage): KeyValueStorage {
   };
 }
 
-export const storage: KeyValueStorage =
+let active: KeyValueStorage =
   typeof sessionStorage === 'undefined'
     ? createMemoryStorage()
     : createWebStorage(sessionStorage);
+
+/** Troca a implementação antes da primeira renderização. */
+export function replaceStorage(next: KeyValueStorage) {
+  active = next;
+}
+
+export const storage: KeyValueStorage = {
+  load: () => active.load(),
+  get: (key) => active.get(key),
+  set: (key, value) => active.set(key, value),
+  remove: (key) => active.remove(key),
+};

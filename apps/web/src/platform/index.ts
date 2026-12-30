@@ -1,23 +1,16 @@
-import { createWebCamera, type CameraService } from './camera';
-import { createWebPush, type PushService } from './push';
-import { createWebShare, type ShareService } from './share';
-import { createWebSocialAuth, type SocialAuthService } from './social-auth';
-import { storage, type KeyValueStorage } from './storage';
-import { createWebVoice, type VoiceService } from './voice';
+import { createWebCamera } from './camera';
+import { createWebPush } from './push';
+import { createWebShare } from './share';
+import { createWebSocialAuth } from './social-auth';
+import type { Platform } from './types';
+import { replaceStorage, storage } from './storage';
+import { createWebVoice } from './voice';
 
-export interface Platform {
-  isNative: boolean;
-  storage: KeyValueStorage;
-  camera: CameraService;
-  voice: VoiceService;
-  push: PushService;
-  socialAuth: SocialAuthService;
-  share: ShareService;
-}
+export type { Platform };
 
 /** Único ponto que escolhe a implementação de cada recurso. */
 export const platform: Platform = {
-  isNative: false,
+  isNative: import.meta.env.MODE === 'android',
   storage,
   camera: createWebCamera(),
   voice: createWebVoice(),
@@ -26,7 +19,19 @@ export const platform: Platform = {
   share: createWebShare(),
 };
 
+/** Prepara os recursos antes da primeira renderização. */
+export async function startPlatform(): Promise<void> {
+  if (import.meta.env.MODE === 'android') {
+    const { createNativePlatform } = await import('./native');
+    const native = await createNativePlatform();
+    replaceStorage(native.storage);
+    Object.assign(platform, native, { storage });
+    return;
+  }
+  await platform.storage.load();
+}
+
 export { CameraError } from './camera';
-export type { PushAvailability } from './push';
+export type { DevicePush, PushAvailability } from './push';
 export { MissingCredentialError, type SocialCredential } from './social-auth';
 export type { VoiceError, VoiceSession } from './voice';

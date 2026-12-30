@@ -6,9 +6,9 @@ export const SPEECH_RECORD_BUTTON_COPY = {
   interimPrefix: 'Reconhecendo:',
   keyboardFallback: 'Você pode digitar normalmente no campo.',
   unsupported:
-    'Ditado por voz indisponível neste navegador. Digite o texto no campo.',
+    'Ditado por voz indisponível neste dispositivo. Digite o texto no campo.',
   permission:
-    'Permissão do microfone negada. Libere o mic no navegador ou digite o texto no campo.',
+    'Permissão do microfone negada. Libere o acesso ao microfone ou digite o texto no campo.',
   noSpeech: 'Não captamos fala. Tente o microfone de novo ou digite no campo.',
   network:
     'Falha de rede no ditado. Verifique a conexão ou digite o texto no campo.',

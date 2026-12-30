@@ -38,12 +38,13 @@ export interface UseSpeechToTextOptions {
  */
 export function useSpeechToText({
   lang = 'pt-BR',
-  continuous = true,
+  continuous: wantsContinuous = true,
   interimResults = true,
   onFinalTranscript,
   onCancelled,
 }: UseSpeechToTextOptions = {}) {
   const supported = platform.voice.isSupported();
+  const continuous = wantsContinuous && !platform.voice.singleUtterance;
   const [listening, setListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
   const [error, setError] = useState<VoiceError | null>(

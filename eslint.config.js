@@ -9,6 +9,8 @@ export default defineConfig(
   // As pastas `estoque-inteligente-*` são repositórios separados.
   globalIgnores([
     'apps/web/dev-dist/',
+    'apps/web/dist-android/',
+    'apps/web/android/',
     'infra/cdk.out/',
     'estoque-inteligente-*/',
     'tools/arch-fixtures/',
@@ -54,7 +56,12 @@ export default defineConfig(
         {
           patterns: [
             {
-              group: ['@zxing/*', '@capacitor/*', '@capgo/*'],
+              group: [
+                '@zxing/*',
+                '@capacitor/*',
+                '@capacitor-community/*',
+                '@capgo/*',
+              ],
               message: PLATFORM,
             },
           ],
