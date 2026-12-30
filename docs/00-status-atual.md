@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 9](./05-roadmap.md#etapa-9--aws-agendamento-filas-e-segredos) — próxima.
+**Etapa atual:** [Etapa 9](./05-roadmap.md#etapa-9--aws-agendamento-filas-e-segredos) — em andamento (specs 025 a 027).
 
 ## O que existe hoje
 
