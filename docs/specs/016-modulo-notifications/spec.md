@@ -1,6 +1,6 @@
 # 016 — Módulo de notificações
 
-**Status:** aprovada
+**Status:** concluída
 **Contexto (módulo):** notificações
 **Etapa:** [6](../../05-roadmap.md#etapa-6--notificações-e-assistente-desligar-o-legado)
 **ADRs relacionados:** [ADR-0002](../../adr/0002-reestruturacao-incremental-strangler-fig.md), [ADR-0005](../../adr/0005-estilo-arquitetural-por-modulo.md), [ADR-0018](../../adr/0018-email-adiado-ate-dominio-proprio.md), [ADR-0022](../../adr/0022-efeitos-entre-contextos-antes-do-outbox.md), [ADR-0028](../../adr/0028-entrega-do-outbox-e-campo-purchase.md), [ADR-0030](../../adr/0030-gatilhos-e-agendamento-dos-alertas.md)
