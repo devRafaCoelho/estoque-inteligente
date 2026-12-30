@@ -10,3 +10,4 @@ export * from './stock-out.js';
 export * from './finance.js';
 export * from './shopping-list.js';
 export * from './dashboard.js';
+export * from './notification.js';

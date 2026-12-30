@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container e web em `localhost:5173`)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -27,7 +27,7 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-178-notifications-foundation` | EI-178, EI-179, EI-180 | *(execução)* |
+| `feat/ei-178-notifications-foundation` | EI-178, EI-179, EI-180 | [#87](https://github.com/devRafaCoelho/estoque-inteligente/pull/87) |
 | `feat/ei-181-notifications-routes` | EI-181, EI-182, EI-183 | *(execução)* |
 | `feat/ei-184-notification-jobs` | EI-184, EI-185, EI-186 | *(execução)* |
 
@@ -35,7 +35,7 @@
 
 ## Fundação
 
-- [ ] **EI-178. Definir os contratos de notificações**
+- [x] **EI-178. Definir os contratos de notificações**
   - **Atende:** CA-01, CA-05, CA-13 (RF-01, RF-04)
   - **Camada:** contracts
   - **Depende de:** —
@@ -48,12 +48,12 @@
   - **Validação:** unit
   - **Teste:** `packages/contracts/src/notification.spec.ts` (criar) + cenários:
     1. Dado um endereço HTTP então é recusado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Schemas de listagem, leitura e push em `notification.ts`; endereços de push limitados a HTTPS em domínio público.
+  - **Resultado:** pass — `pnpm --filter @estoque/contracts exec vitest run src/notification.spec.ts`: 10 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-179. Modelar as regras de alertas e lembretes**
+- [x] **EI-179. Modelar as regras de alertas e lembretes**
   - **Atende:** CA-03, CA-04, CA-06, CA-07 (RF-02, RF-03, RF-05)
   - **Camada:** api
   - **Depende de:** —
@@ -66,12 +66,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/modules/notifications/domain/alerts.spec.ts` (criar) + cenários:
     1. Dado alerta há menos de 72 h então não repete.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `planAlerts`, `QuietHours`, `NudgeWindow` e `selectDigest` em `domain/`.
+  - **Resultado:** pass — `vitest run src/modules/notifications/domain/alerts.spec.ts`: 13 testes. Gate: `pnpm verify` passou.
+  - **Achados:** Títulos longos são encurtados para caber nos 200 caracteres da coluna.
+  - **Aprendizado:** As regras recebem um retrato do estoque e devolvem os alertas, sem conhecer banco nem canais.
 
-- [ ] **EI-180. Implementar casos de uso e canais**
+- [x] **EI-180. Implementar casos de uso e canais**
   - **Atende:** CA-03, CA-04, CA-06, CA-07 (RF-02 a RF-05)
   - **Camada:** api
   - **Depende de:** EI-179
@@ -84,10 +84,10 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/modules/notifications/application/notifications.spec.ts` (criar) + cenários:
     1. Dado horário silencioso então não há push.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Portas, `Dispatcher`, casos de uso e os canais `InAppChannel`, `WebPushChannel` e `EmailChannel`.
+  - **Resultado:** pass — `vitest run src/modules/notifications/application/notifications.spec.ts`: 11 testes; `vapid-push-gateway.spec.ts`: 2 testes. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** `NotificationChannel` unifica os canais; `VapidPushGateway` adapta a biblioteca `web-push` à porta `PushGateway`.
 
 ---
 
