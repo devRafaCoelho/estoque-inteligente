@@ -1,6 +1,6 @@
 # ADR-0026 — Manter temporariamente os atalhos de baixa imediata enquanto o web legado existir
 
-**Status:** aceita
+**Status:** substituída por ADR-0032
 **Data:** 2026-12-29
 **Origem:** spec [010](../specs/010-baixa/spec.md)
 

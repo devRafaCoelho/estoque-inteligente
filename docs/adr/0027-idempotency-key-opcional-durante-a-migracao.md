@@ -1,6 +1,6 @@
 # ADR-0027 — Aceitar `Idempotency-Key` como opcional na confirmação enquanto o web legado existir
 
-**Status:** aceita
+**Status:** substituída por ADR-0032
 **Data:** 2026-12-29
 **Origem:** spec [011](../specs/011-confirmacao-idempotente/spec.md)
 
