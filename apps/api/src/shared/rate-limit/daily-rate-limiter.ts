@@ -45,6 +45,14 @@ export class DailyRateLimiter {
     return { limit, used: used + 1, remaining: limit - used - 1 };
   }
 
+  /** Como `consume`, mas devolve `false` quando a cota acabou. */
+  tryConsume(userId: string, kind: RateLimitKind): boolean {
+    const limit = this.limits[kind] ?? 0;
+    if (limit > 0 && this.used(userId, kind) >= limit) return false;
+    this.consume(userId, kind);
+    return true;
+  }
+
   used(userId: string, kind: RateLimitKind): number {
     this.today();
     return this.counters.get(`${kind}:${userId}`) ?? 0;

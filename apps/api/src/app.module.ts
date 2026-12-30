@@ -1,6 +1,7 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { CompatModule } from './legacy-bridge/compat/compat.module.js';
-import { CompatShoppingListsAttacher } from './legacy-bridge/compat/shopping-lists.attacher.js';
+import { ShoppingDataModule } from './modules/shopping/shopping-data.module.js';
+import { ShoppingDataService } from './modules/shopping/shopping-data.service.js';
 import { AccountModule } from './modules/account/account.module.js';
 import { CatalogDirectoryService } from './modules/catalog/catalog-directory.service.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
@@ -31,11 +32,11 @@ export class AppModule {
   ): DynamicModule {
     const account = AccountModule.withCompat(CompatModule);
     const catalog = CatalogModule.withDeps({
-      imports: [InventoryLedgerModule, CompatModule],
+      imports: [InventoryLedgerModule, ShoppingDataModule, CompatModule],
     });
     const household = HouseholdModule.withDeps({
-      imports: [account, catalog, CompatModule],
-      attachers: [CatalogDirectoryService, CompatShoppingListsAttacher],
+      imports: [account, catalog, ShoppingDataModule],
+      attachers: [CatalogDirectoryService, ShoppingDataService],
     });
     return {
       module: AppModule,

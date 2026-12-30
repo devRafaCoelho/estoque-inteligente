@@ -131,4 +131,17 @@ describe('HouseholdScope parity with legacy', () => {
     expect(await res.json()).toEqual({ userId: ana.id, householdId: home });
     expect((await fetch(`${s.url}/probe/scope`)).status).toBe(401);
   });
+
+  it('identifies the owner of the scope', async () => {
+    const owner = await user('dona');
+    const member = await user('membro');
+    expect(await resolver.isOwner(await resolver.resolve(member.id))).toBe(
+      true,
+    );
+    await household(owner.id, [member.id]);
+    expect(await resolver.isOwner(await resolver.resolve(owner.id))).toBe(true);
+    expect(await resolver.isOwner(await resolver.resolve(member.id))).toBe(
+      false,
+    );
+  });
 });

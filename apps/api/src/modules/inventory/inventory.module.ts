@@ -15,6 +15,8 @@ import { TransactionRunner } from '../../shared/database/transaction-runner.js';
 import { DomainErrorRegistry } from '../../shared/errors/domain-error.registry.js';
 import type { EventLogger } from '../../shared/logging/logger.js';
 import { CatalogDirectoryService } from '../catalog/catalog-directory.service.js';
+import { DailyRateLimiter } from '../../shared/rate-limit/daily-rate-limiter.js';
+import { ItemTextReader } from './adapters/in/item-text-reader.js';
 import { IntakeDraftsFacade } from './adapters/in/intake-drafts.facade.js';
 import { AiClient } from './adapters/out/ai/ai-client.js';
 import { FallbackTextParser } from './adapters/out/ai/fallback-text-parser.js';
@@ -301,8 +303,14 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
       dep<ParseIntakeText>(ParseIntakeText),
       dep<ParseStockOutText>(ParseStockOutText),
     ),
+    provide(
+      ItemTextReader,
+      [parser, dep<DailyRateLimiter>(DailyRateLimiter)],
+      (main, limiter) =>
+        new ItemTextReader(main, new HeuristicTextParser(), limiter),
+    ),
   ],
-  exports: [IntakeDraftsFacade],
+  exports: [IntakeDraftsFacade, ItemTextReader],
 })
 export class InventoryModule implements OnModuleInit {
   /** `catalogModule` é a mesma instância usada pela aplicação. */

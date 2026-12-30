@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres em container)
-**Status geral:** em planejamento
+**Status geral:** em execução
 
 ## Cobertura
 | CA | Tasks |
@@ -36,7 +36,7 @@
 
 ## Fundação
 
-- [ ] **EI-165. Definir os contratos da lista**
+- [x] **EI-165. Definir os contratos da lista**
   - **Atende:** CA-16 (RF-10)
   - **Camada:** contracts
   - **Depende de:** —
@@ -49,12 +49,12 @@
   - **Validação:** unit
   - **Teste:** `packages/contracts/src/shopping-list.spec.ts` (criar) + cenários:
     1. Dado corpo sem texto nem nome então é recusado.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** Contratos em `packages/contracts/src/shopping-list.ts`.
+  - **Resultado:** pass — `pnpm --filter @estoque/contracts test`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
-- [ ] **EI-166. Modelar sugestões, junção e estimativa**
+- [x] **EI-166. Modelar sugestões, junção e estimativa**
   - **Atende:** CA-02, CA-03, CA-06 (RN-03, RN-05)
   - **Camada:** api
   - **Depende de:** EI-165
@@ -67,12 +67,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/modules/shopping/shopping-rules.spec.ts` (criar) + cenários:
     1. Dado produto zerado e baixo então as quantidades seguem a regra.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `SuggestionRule`, `OutOfStockRule`, `LowStockRule`, `list-items.ts`, `list-sync.ts` e `spend-estimate.ts`.
+  - **Resultado:** pass — `vitest run src/modules/shopping`. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Strategy: cada regra implementa `SuggestionRule`, e `SuggestionGenerator` escolhe a de maior prioridade sem conhecer as regras concretas.
 
-- [ ] **EI-167. Persistir a lista e assumir os colaboradores**
+- [x] **EI-167. Persistir a lista e assumir os colaboradores**
   - **Atende:** CA-01, CA-12, CA-13 (RF-08, RNF-02, RNF-03)
   - **Camada:** api
   - **Depende de:** EI-166
@@ -85,12 +85,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/src/modules/shopping/shopping-list.repository.int.spec.ts` (criar) + cenários:
     1. Dado criações paralelas então há uma lista.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `ShoppingListRepository`, `ShoppingDataService` e `ShoppingDataModule` no lugar das implementações transitórias.
+  - **Resultado:** pass — `vitest run --config vitest.int.config.ts shopping-list.repository` (4 testes). Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Concorrência: `lockActive` trava a linha da lista e a criação usa `ON CONFLICT DO NOTHING`. N+1: itens são criados e atualizados em lote.
 
-- [ ] **EI-168. Expor os serviços de que a lista precisa**
+- [x] **EI-168. Expor os serviços de que a lista precisa**
   - **Atende:** CA-05, CA-07, CA-14 (RNF-04)
   - **Camada:** api
   - **Depende de:** EI-167
@@ -103,10 +103,10 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/modules/inventory/adapters/in/item-text-reader.spec.ts` (criar) + cenários:
     1. Dado cota esgotada então usa o leitor heurístico.
-  - **Done:** *(execução)*
-  - **Resultado:** *(gate + validação: comando e pass/fail, ou o observado)*
-  - **Achados:** *(— | …)*
-  - **Aprendizado:** *(quando houver Conceito: onde ele aparece no código e por que foi aplicado assim)*
+  - **Done:** `listActive`, modo de exibição em `AccountDirectoryService`, `isOwner` e `ItemTextReader`.
+  - **Resultado:** pass — `vitest run item-text-reader` e testes de integração dos diretórios. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** —
 
 ---
 

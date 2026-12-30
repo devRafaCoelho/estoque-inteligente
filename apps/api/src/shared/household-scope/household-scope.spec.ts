@@ -40,6 +40,7 @@ describe('HouseholdScope', () => {
     const guard = new HouseholdScopeGuard({
       resolve,
       memberIds: async () => ['u1'],
+      isOwner: async () => true,
     });
     const req = { user: { id: 'u1', email: 'a@example.com' } };
 
@@ -54,6 +55,7 @@ describe('HouseholdScope', () => {
     const guard = new HouseholdScopeGuard({
       resolve: async (id) => householdScope(id, null),
       memberIds: async () => [],
+      isOwner: async () => true,
     });
 
     await expect(guard.canActivate(contextFor({}))).rejects.toThrow();
