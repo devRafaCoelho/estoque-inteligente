@@ -1,7 +1,7 @@
 # 00 — Status atual
 
 **Atualizado em:** 2026-12-29
-**Etapa atual:** [Etapa 10](./05-roadmap.md#etapa-10--app-android-com-capacitor) — próxima.
+**Etapa atual:** [Etapa 10](./05-roadmap.md#etapa-10--app-android-com-capacitor) — em andamento (specs 028 e 029).
 
 ## O que existe hoje
 

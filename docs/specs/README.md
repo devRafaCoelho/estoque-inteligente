@@ -43,3 +43,5 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [025 — Base AWS em CDK com proteção de custo](./025-aws-base-cdk/spec.md) | 9 | concluída |
 | [026 — Agendamento com EventBridge e fila do digest](./026-agendamento-e-fila-digest/spec.md) | 9 | concluída |
 | [027 — Segredos da API no SSM Parameter Store](./027-segredos-ssm/spec.md) | 9 | concluída |
+| [028 — App Android com Capacitor](./028-capacitor-android/spec.md) | 10 | aprovada |
+| [029 — Push nativo com FCM](./029-push-fcm/spec.md) | 10 | aprovada |
