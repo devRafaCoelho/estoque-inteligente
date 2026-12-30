@@ -176,6 +176,9 @@ const RECEIPT_FAILURES = {
     'Não consegui estruturar os itens da nota. Tente outra foto ou use texto.',
 };
 export type ReceiptFailure = keyof typeof RECEIPT_FAILURES;
+export const RECEIPT_FAILURE_CODES = Object.keys(
+  RECEIPT_FAILURES,
+) as ReceiptFailure[];
 
 export class ReceiptParseError extends InventoryError {
   constructor(readonly code: ReceiptFailure) {

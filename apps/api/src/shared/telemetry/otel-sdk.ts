@@ -88,7 +88,8 @@ export function startSdk(
     readers: [
       new PeriodicExportingMetricReader({
         exporter: exporters.metrics,
-        exportIntervalMillis: 60_000,
+        exportIntervalMillis:
+          options.environment === 'development' ? 10_000 : 60_000,
       }),
     ],
   });

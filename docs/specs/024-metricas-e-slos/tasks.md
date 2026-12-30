@@ -3,7 +3,7 @@
 **Spec:** [spec.md](./spec.md) · [design.md](./design.md)
 **Branches:** curtas, a partir de `main` (ADR-0017); ver tabela Pull requests
 **Ambiente de validação:** local (Postgres e Grafana em container)
-**Status geral:** em planejamento
+**Status geral:** em andamento
 
 ## Cobertura
 | CA | Tasks |
@@ -18,14 +18,14 @@
 ## Pull requests
 | Branch | Tasks | PR |
 |--------|-------|----|
-| `feat/ei-221-metrics-and-slos` | EI-221, EI-222, EI-223, EI-224 | *(execução)* |
+| `feat/ei-221-metrics-and-slos` | EI-221, EI-222, EI-223, EI-224 | [#101](https://github.com/devRafaCoelho/estoque-inteligente/pull/101) |
 | `docs/ei-225-close-stage-8` | EI-225 | *(execução)* |
 
 ---
 
 ## Implementação
 
-- [ ] **EI-221. Medir HTTP e estoque**
+- [x] **EI-221. Medir HTTP e estoque**
   - **Atende:** CA-01, CA-02 (RF-01, RNF-02, RF-02, RN-02)
   - **Camada:** api
   - **Depende de:** —
@@ -38,12 +38,12 @@
   - **Validação:** unit
   - **Teste:** `apps/api/src/modules/inventory/adapters/out/metered-inventory-logger.spec.ts` (criar) + cenários:
     1. Dado uma requisição então a duração é registrada com o modelo da rota e o status
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Histograma HTTP, `MeteredInventoryLogger` e `wasCorrected` no domínio.
+  - **Resultado:** pass — `metered-inventory-logger.spec.ts` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** O decorator mede o negócio sem levar telemetria aos casos de uso.
 
-- [ ] **EI-222. Medir e reprocessar o outbox**
+- [x] **EI-222. Medir e reprocessar o outbox**
   - **Atende:** CA-03, CA-04 (RF-03, RNF-01, RF-04, RN-01)
   - **Camada:** api
   - **Depende de:** EI-221
@@ -56,12 +56,12 @@
   - **Validação:** integration
   - **Teste:** `apps/api/test/outbox-retry.int.spec.ts` (criar) + cenários:
     1. Dado um evento entregue então o atraso é registrado
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Métricas do outbox, `POST /internal/jobs/outbox-retry` e opção no workflow de jobs.
+  - **Resultado:** pass — `outbox-retry.int.spec.ts` passou. Gate: `pnpm verify` passou.
+  - **Achados:** —
+  - **Aprendizado:** Um gauge alimentado em memória não acorda o banco.
 
-- [ ] **EI-223. Versionar painel, SLOs e alertas**
+- [x] **EI-223. Versionar painel, SLOs e alertas**
   - **Atende:** CA-05 (RF-05)
   - **Camada:** infra
   - **Depende de:** EI-222
@@ -74,12 +74,12 @@
   - **Validação:** unit
   - **Teste:** `tools/observability.test.mjs` (criar) + cenários:
     1. Dado os arquivos do Grafana então usam só métricas emitidas pela API
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** `observability/dashboard.json`, `alerts.json` e `tools/publish-observability.mjs`.
+  - **Resultado:** pass — `observability.test.mjs` passou; as cinco regras foram avaliadas sem erro no Grafana local. Gate: `pnpm verify` passou.
+  - **Achados:** As consultas passaram a contar séries novas.
+  - **Aprendizado:** Com pouco tráfego, `increase()` sozinho esconde quase tudo.
 
-- [ ] **EI-224. Validar no Grafana local**
+- [x] **EI-224. Validar no Grafana local**
   - **Atende:** CA-05 (RF-05)
   - **Camada:** infra
   - **Depende de:** EI-223
@@ -92,10 +92,10 @@
   - **Validação:** manual
   - **Teste:** Roteiro no Grafana local + cenários:
     1. Dado um erro então o trace e o log são achados pelo `X-Request-Id`.
-  - **Done:** *(execução)*
-  - **Resultado:** *(execução)*
-  - **Achados:** *(execução)*
-  - **Aprendizado:** *(execução)*
+  - **Done:** Tráfego gerado contra a API local com `grafana/otel-lgtm`.
+  - **Resultado:** pass — Um erro 500 provocado foi achado no Tempo e no Loki pelo `X-Request-Id`, e o painel mostrou os dados. Gate: `pnpm verify` passou.
+  - **Achados:** A tabela do span vinha de uma subconsulta; agora vale a do nível externo.
+  - **Aprendizado:** O mesmo id nas três fontes encurta a investigação.
 
 ---
 

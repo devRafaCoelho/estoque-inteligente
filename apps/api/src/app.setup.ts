@@ -9,6 +9,7 @@ import {
 import { REPLAYED_HEADER } from './shared/idempotency/idempotency.http.js';
 import { REQUEST_ID_HEADER } from './shared/logging/request-id.js';
 import { setupOpenApi } from './shared/openapi/openapi.js';
+import { recordHttp } from './shared/telemetry/metrics.js';
 import { createHttpTracing } from './shared/telemetry/http-tracing.js';
 
 /** Configuração HTTP comum à execução e aos testes. */
@@ -18,7 +19,7 @@ export function setupApp(
 ): INestApplication {
   app.useLogger(app.get(Logger));
   // Antes de qualquer outro middleware, para toda resposta ter id e log.
-  app.use(createHttpTracing());
+  app.use(createHttpTracing(recordHttp));
   app.use(createRequestLogger(logger));
   const { corsOrigins } = app.get<AppConfig>(APP_CONFIG);
   app.enableCors({

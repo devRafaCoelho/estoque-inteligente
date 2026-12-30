@@ -1,10 +1,11 @@
 import { LinkedProductNotFoundError } from '../../domain/errors.js';
 import { purchaseOf } from '../../domain/events.js';
-import type {
-  Intake,
-  IntakeItem,
-  IntakeRevision,
-  IntakeSource,
+import {
+  wasCorrected,
+  type Intake,
+  type IntakeItem,
+  type IntakeRevision,
+  type IntakeSource,
 } from '../../domain/intake.js';
 import type { InventoryScope } from '../../domain/scope.js';
 import {
@@ -79,12 +80,14 @@ export class ConfirmIntake {
       scope,
       options,
       () => this.confirm(scope, id, input),
-      ({ intake, products, purchase }) =>
+      ({ intake, products, purchase, corrected }) =>
         this.logger.intakeConfirmed({
           intakeId: intake.id,
           userId: scope.userId,
           itemCount: products.length,
           purchaseId: purchase?.id ?? null,
+          source: intake.snapshot().source,
+          corrected,
         }),
     );
   }
@@ -93,14 +96,17 @@ export class ConfirmIntake {
     scope: InventoryScope,
     id: string,
     { items, storeName, purchasedAt }: IntakeConfirmationInput,
-  ): Promise<ConfirmedIntake> {
+  ): Promise<ConfirmedIntake & { corrected: boolean }> {
     const intake = found(await this.intakes.lock(scope.userId, id));
     intake.assertDraft('confirm');
     const now = this.clock.now();
+    const drafted = intake.items;
     const included = intake.review(
       { storeName, items: await this.sanitize(scope, intake, items) },
       now,
     );
+    const { source } = intake.snapshot();
+    const corrected = source !== 'manual' && wasCorrected(drafted, included);
 
     // Ordem dos locks: rascunho, nomes do catálogo e então produtos.
     const resolved = await this.catalog.prepareIntake(
@@ -151,6 +157,7 @@ export class ConfirmIntake {
     const purchaseId = await this.events.intakeConfirmed(event);
     return {
       intake: saved,
+      corrected,
       purchase:
         purchase && purchaseId
           ? {

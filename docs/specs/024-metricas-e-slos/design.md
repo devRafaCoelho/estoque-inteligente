@@ -36,4 +36,4 @@ Nenhuma migration.
 5. **Aprovação** por delegação do usuário.
 
 ## Riscos
-- Contadores que nascem com valor 1 podem ser subcontados por `increase()` no Prometheus.
+- Contadores que nascem com valor 1 podem ser subcontados por `increase()` no Prometheus. As consultas somam o valor das séries novas, e as séries conhecidas começam em zero.

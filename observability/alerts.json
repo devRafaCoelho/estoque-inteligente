@@ -1,0 +1,291 @@
+{
+  "title": "estoque-inteligente",
+  "interval": 300,
+  "rules": [
+    {
+      "uid": "ei-confirm-latency",
+      "title": "Confirmações lentas",
+      "condition": "C",
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "severity": "warning",
+        "service": "estoque-inteligente"
+      },
+      "annotations": {
+        "summary": "Menos de 95 % das confirmações em 24 h levaram menos de 500 ms.",
+        "description": "Abra no Tempo os traces lentos de /confirm e veja se o tempo está no banco ou em espera por locks.",
+        "__dashboardUid__": "estoque-inteligente",
+        "__panelId__": "2"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 86400,
+            "to": 0
+          },
+          "datasourceUid": "${DATASOURCE_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "(sum (((increase(http_server_request_duration_seconds_bucket{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\",le=\"0.5\"}[24h]) and http_server_request_duration_seconds_bucket{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\",le=\"0.5\"} offset 24h) or (last_over_time(http_server_request_duration_seconds_bucket{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\",le=\"0.5\"}[24h]) unless http_server_request_duration_seconds_bucket{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\",le=\"0.5\"} offset 24h))) / (sum (((increase(http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"}[24h]) and http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"} offset 24h) or (last_over_time(http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"}[24h]) unless http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"} offset 24h))) > 0)) and on() (sum (((increase(http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"}[24h]) and http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"} offset 24h) or (last_over_time(http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"}[24h]) unless http_server_request_duration_seconds_count{http_route=~\"/api/(intakes|stock-outs)/:id/confirm\",http_request_method=\"POST\"} offset 24h))) >= 10)",
+            "instant": true,
+            "range": false,
+            "intervalMs": 60000,
+            "maxDataPoints": 43200
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "lt",
+                  "params": [0.95]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "ei-receipt-success",
+      "title": "Leitura de foto falhando",
+      "condition": "C",
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "severity": "warning",
+        "service": "estoque-inteligente"
+      },
+      "annotations": {
+        "summary": "Menos de 90 % das fotos foram lidas em 24 h.",
+        "description": "Veja o código da falha no painel. ai_auth_failed e ai_model_unavailable pedem ajuste de AI_API_KEY ou AI_MODEL.",
+        "__dashboardUid__": "estoque-inteligente",
+        "__panelId__": "3"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 86400,
+            "to": 0
+          },
+          "datasourceUid": "${DATASOURCE_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "((sum (((increase(estoque_receipts_parsed_total{outcome=\"success\"}[24h]) and estoque_receipts_parsed_total{outcome=\"success\"} offset 24h) or (last_over_time(estoque_receipts_parsed_total{outcome=\"success\"}[24h]) unless estoque_receipts_parsed_total{outcome=\"success\"} offset 24h))) or vector(0)) / (sum (((increase(estoque_receipts_parsed_total[24h]) and estoque_receipts_parsed_total offset 24h) or (last_over_time(estoque_receipts_parsed_total[24h]) unless estoque_receipts_parsed_total offset 24h))) > 0)) and on() (sum (((increase(estoque_receipts_parsed_total[24h]) and estoque_receipts_parsed_total offset 24h) or (last_over_time(estoque_receipts_parsed_total[24h]) unless estoque_receipts_parsed_total offset 24h))) >= 5)",
+            "instant": true,
+            "range": false,
+            "intervalMs": 60000,
+            "maxDataPoints": 43200
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "lt",
+                  "params": [0.9]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "ei-http-errors",
+      "title": "Erros 5xx acima do limite",
+      "condition": "C",
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "severity": "warning",
+        "service": "estoque-inteligente"
+      },
+      "annotations": {
+        "summary": "Mais de 5 % das respostas na última hora foram 5xx.",
+        "description": "Abra os logs de erro, copie o trace_id e procure o trace no Tempo.",
+        "__dashboardUid__": "estoque-inteligente",
+        "__panelId__": "4"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 3600,
+            "to": 0
+          },
+          "datasourceUid": "${DATASOURCE_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "((sum (((increase(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[1h]) and http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"} offset 1h) or (last_over_time(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[1h]) unless http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"} offset 1h))) or vector(0)) / (sum (((increase(http_server_request_duration_seconds_count[1h]) and http_server_request_duration_seconds_count offset 1h) or (last_over_time(http_server_request_duration_seconds_count[1h]) unless http_server_request_duration_seconds_count offset 1h))) > 0)) and on() (sum (((increase(http_server_request_duration_seconds_count[1h]) and http_server_request_duration_seconds_count offset 1h) or (last_over_time(http_server_request_duration_seconds_count[1h]) unless http_server_request_duration_seconds_count offset 1h))) >= 20)",
+            "instant": true,
+            "range": false,
+            "intervalMs": 60000,
+            "maxDataPoints": 43200
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [0.05]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "ei-outbox-failed",
+      "title": "Eventos parados no outbox",
+      "condition": "C",
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "severity": "warning",
+        "service": "estoque-inteligente"
+      },
+      "annotations": {
+        "summary": "Há eventos do outbox que esgotaram as tentativas.",
+        "description": "Procure outbox.dead nos logs, corrija a causa e rode o workflow Jobs com a opção outbox-retry.",
+        "__dashboardUid__": "estoque-inteligente",
+        "__panelId__": "5"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "${DATASOURCE_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "max(estoque_outbox_failed)",
+            "instant": true,
+            "range": false,
+            "intervalMs": 60000,
+            "maxDataPoints": 43200
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [0]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "ei-outbox-lag",
+      "title": "Outbox atrasado",
+      "condition": "C",
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "severity": "warning",
+        "service": "estoque-inteligente"
+      },
+      "annotations": {
+        "summary": "Eventos do outbox levaram mais de 5 minutos para serem entregues.",
+        "description": "Procure outbox.delivery_failed nos logs. Um evento reprocessado também dispara este alerta.",
+        "__dashboardUid__": "estoque-inteligente",
+        "__panelId__": "5"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 3600,
+            "to": 0
+          },
+          "datasourceUid": "${DATASOURCE_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "sum (((increase(estoque_outbox_lag_seconds_count[1h]) and estoque_outbox_lag_seconds_count offset 1h) or (last_over_time(estoque_outbox_lag_seconds_count[1h]) unless estoque_outbox_lag_seconds_count offset 1h))) - sum (((increase(estoque_outbox_lag_seconds_bucket{le=~\"300|300.0\"}[1h]) and estoque_outbox_lag_seconds_bucket{le=~\"300|300.0\"} offset 1h) or (last_over_time(estoque_outbox_lag_seconds_bucket{le=~\"300|300.0\"}[1h]) unless estoque_outbox_lag_seconds_bucket{le=~\"300|300.0\"} offset 1h)))",
+            "instant": true,
+            "range": false,
+            "intervalMs": 60000,
+            "maxDataPoints": 43200
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [0]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

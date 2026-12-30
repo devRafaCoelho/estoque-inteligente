@@ -24,5 +24,13 @@ services:
       timeout: 5s
       retries: 15
 
+  # Opcional: docker compose --profile observability up -d grafana
+  grafana:
+    image: grafana/otel-lgtm:0.44.0
+    profiles: [observability]
+    ports:
+      - '127.0.0.1:${GRAFANA_PORT:-3000}:3000'
+      - '127.0.0.1:4318:4318'
+
 volumes:
   postgres-data:

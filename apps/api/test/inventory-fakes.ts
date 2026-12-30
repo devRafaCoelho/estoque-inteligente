@@ -685,6 +685,7 @@ export function stockOutFakes() {
     stockOutDrafter,
     events,
     confirmer,
+    intakes,
     createIn: new CreateManualIntake(uow, intakes, catalog, clock, logger),
     confirmIn: new ConfirmIntake(
       confirmer,

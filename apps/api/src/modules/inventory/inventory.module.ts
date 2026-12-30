@@ -60,6 +60,7 @@ import { registerInventoryErrors } from './adapters/in/http/inventory-errors.js'
 import { CatalogAdapter } from './adapters/out/catalog/catalog-adapter.js';
 import { CatalogProductMatcher } from './adapters/out/catalog/catalog-product-matcher.js';
 import { PrismaIntakeRepository } from './adapters/out/persistence/prisma-intake-repository.js';
+import { MeteredInventoryLogger } from './adapters/out/metered-inventory-logger.js';
 import { PinoInventoryLogger } from './adapters/out/pino-inventory-logger.js';
 import { CLOCK, type Clock } from './application/ports/clock.js';
 import {
@@ -187,7 +188,7 @@ const directory = dep<CatalogDirectoryService>(CatalogDirectoryService);
     provide(
       INVENTORY_LOGGER,
       [dep<EventLogger>(PinoLogger)],
-      (l) => new PinoInventoryLogger(l),
+      (l) => new MeteredInventoryLogger(new PinoInventoryLogger(l)),
     ),
     useCase(CreateManualIntake, uow, intakes, catalog, clock, logger),
     useCase(ListIntakes, intakes),

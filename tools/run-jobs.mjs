@@ -35,17 +35,25 @@ async function wakeUp(base, { fetcher, wait, attempts }) {
   throw new Error('A API não respondeu em /health.');
 }
 
+/** Jobs agendados ou, sob demanda, o reprocessamento do outbox. */
+export function jobsFor({ JOB, EVENT_ID }) {
+  if (!JOB || JOB === 'scheduled') return JOBS;
+  if (JOB !== 'outbox-retry') throw new Error(`Job desconhecido: ${JOB}.`);
+  return [EVENT_ID ? `${JOB}?eventId=${encodeURIComponent(EVENT_ID)}` : JOB];
+}
+
 /** Roda todos os jobs, mesmo se um falhar, e devolve se tudo deu certo. */
 export async function runJobs(
   env,
   { fetcher = fetch, wait = sleep, attempts = 5, log = console.log } = {},
 ) {
   if (!env.API_URL) throw new Error('Informe API_URL.');
+  const jobs = jobsFor(env);
   const base = env.API_URL.replace(/\/+$/, '');
   await wakeUp(base, { fetcher, wait, attempts });
 
   let ok = true;
-  for (const job of JOBS) {
+  for (const job of jobs) {
     try {
       // O token OIDC dura poucos minutos.
       const token = await credential(env, fetcher);

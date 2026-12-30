@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { runJobs } from './run-jobs.mjs';
+import { JOBS, jobsFor, runJobs } from './run-jobs.mjs';
 
 const env = {
   API_URL: 'https://api.test/',
@@ -60,4 +60,15 @@ test('the workflow schedules the runner with OIDC permission [CA-11]', () => {
   assert.match(yml, /cron: '20 12,21 \* \* \*'/);
   assert.match(yml, /id-token: write/);
   assert.match(yml, /node tools\/run-jobs\.mjs/);
+});
+
+test('retries the outbox only on demand', async () => {
+  const api = fakeApi();
+  assert.equal(await runJobs({ ...env, JOB: 'outbox-retry' }, api.deps), true);
+  assert.deepEqual(api.calls, [['/internal/jobs/outbox-retry', 'Bearer oidc']]);
+  assert.deepEqual(jobsFor({ JOB: 'outbox-retry', EVENT_ID: 'a&b' }), [
+    'outbox-retry?eventId=a%26b',
+  ]);
+  assert.deepEqual(jobsFor({ JOB: '' }), JOBS);
+  await assert.rejects(runJobs({ ...env, JOB: 'x' }, api.deps), /desconhecido/);
 });

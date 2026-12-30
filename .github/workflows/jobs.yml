@@ -5,6 +5,16 @@ on:
   schedule:
     - cron: '20 12,21 * * *'
   workflow_dispatch:
+    inputs:
+      job:
+        description: Jobs a executar
+        type: choice
+        options: [scheduled, outbox-retry]
+        default: scheduled
+      event_id:
+        description: Id do evento para outbox-retry (vazio = todos os falhos)
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -31,4 +41,6 @@ jobs:
       - run: node tools/run-jobs.mjs
         env:
           API_URL: ${{ vars.API_URL || 'https://estoque-inteligente-service-api.onrender.com' }}
+          JOB: ${{ inputs.job }}
+          EVENT_ID: ${{ inputs.event_id }}
           INTERNAL_JOBS_SECRET: ${{ secrets.INTERNAL_JOBS_SECRET }}
