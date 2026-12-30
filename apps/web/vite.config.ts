@@ -91,8 +91,8 @@ export default defineConfig(({ mode }) => {
           short_name: 'Estoque',
           description:
             'Controle de estoque doméstico com entradas inteligentes e financeiro simples.',
-          theme_color: '#0f3d28',
-          background_color: '#f7f4ef',
+          theme_color: '#123626',
+          background_color: '#0E2A1C',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

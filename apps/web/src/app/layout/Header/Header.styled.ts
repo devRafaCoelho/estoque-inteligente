@@ -88,14 +88,13 @@ export const desktopNavMenuPaperSx: SxProps<Theme> = {
   mt: 1,
   minWidth: 220,
   borderRadius: 2,
-  boxShadow: '0 8px 30px rgba(15,61,40,0.18)',
 };
 
 export const desktopNavMenuItemSx = (active: boolean): SxProps<Theme> => ({
   gap: 1,
   py: 1.1,
   fontWeight: active ? 700 : 500,
-  color: active ? 'primary.dark' : 'text.primary',
+  color: active ? 'primary.light' : 'text.primary',
   '&.Mui-selected': {
     bgcolor: 'rgba(31,122,77,0.12)',
   },
@@ -143,7 +142,7 @@ export const mobileDrawerItemSx: SxProps<Theme> = {
   mb: 0.5,
   '&.Mui-selected': {
     bgcolor: 'rgba(31,122,77,0.12)',
-    color: 'primary.dark',
+    color: 'primary.light',
     '& .MuiListItemIcon-root': { color: 'primary.main' },
   },
 };
@@ -157,7 +156,6 @@ export const profileMenuPaperSx: SxProps<Theme> = {
   mt: 1,
   minWidth: 220,
   borderRadius: 2,
-  boxShadow: '0 8px 30px rgba(15,61,40,0.18)',
 };
 
 export const profileMenuUserBoxSx: SxProps<Theme> = {

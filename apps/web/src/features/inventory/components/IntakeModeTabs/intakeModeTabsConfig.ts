@@ -5,7 +5,7 @@ export const INTAKE_MODE_TABS_CONFIG: {
   defaultMode: IntakeMode;
 } = {
   modes: ['text', 'photo', 'manual'],
-  defaultMode: 'text',
+  defaultMode: 'photo',
 };
 
 export const INTAKE_MODE_TABS_COPY = {

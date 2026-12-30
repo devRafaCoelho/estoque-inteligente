@@ -11,6 +11,7 @@ const SEGMENTED_OPTION_RADIUS_PX = Math.max(CARD_BORDER_RADIUS_PX - 4, 8);
 interface SegmentedLayout {
   stretch?: boolean;
   scrollable?: boolean;
+  wrap?: boolean;
 }
 
 export const segmentedControlTrackSx = {
@@ -37,6 +38,7 @@ export const segmentedControlScrollSx = {
 export function segmentedControlGroupSx({
   stretch,
   scrollable,
+  wrap,
 }: SegmentedLayout) {
   return {
     ...(scrollable
@@ -47,8 +49,9 @@ export function segmentedControlGroupSx({
         }
       : segmentedControlTrackSx),
     gap: 0.5,
-    width: stretch ? '100%' : 'max-content',
+    width: stretch || wrap ? '100%' : 'max-content',
     minWidth: scrollable ? '100%' : undefined,
+    flexWrap: wrap ? 'wrap' : 'nowrap',
     '& .MuiToggleButtonGroup-grouped': {
       border: 0,
       borderRadius: `${SEGMENTED_OPTION_RADIUS_PX}px !important`,
@@ -57,10 +60,14 @@ export function segmentedControlGroupSx({
   } satisfies SxProps<Theme>;
 }
 
-export function segmentedOptionSx({ stretch, scrollable }: SegmentedLayout) {
+export function segmentedOptionSx({
+  stretch,
+  scrollable,
+  wrap,
+}: SegmentedLayout) {
   return {
     flex: stretch ? 1 : '0 0 auto',
-    minWidth: scrollable ? 72 : undefined,
+    minWidth: scrollable || wrap ? 56 : undefined,
     px: scrollable ? 1.75 : 1.25,
     textTransform: 'none',
     fontWeight: 700,

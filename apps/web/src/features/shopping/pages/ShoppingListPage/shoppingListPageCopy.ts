@@ -27,8 +27,8 @@ export const SHOPPING_LIST_PAGE_COPY = {
   itemsAddedAndMerged: (added: number, merged: number) =>
     `${added} novo(s) · ${merged} somado(s) na lista`,
   addError: 'Erro ao adicionar item',
-  title: 'Lista de compras',
-  subtitle: 'Monte a lista pelo estoque, texto ou voz',
+  title: 'Lista',
+  subtitle: 'Marque o que já pegou. No mercado, esse é o gesto principal.',
   generate: 'Gerar lista automática',
   generateUpdate: 'Atualizar lista automática',
   generateDisabledHint: 'Nada novo para sugerir agora',

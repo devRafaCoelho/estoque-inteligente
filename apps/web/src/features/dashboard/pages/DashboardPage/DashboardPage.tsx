@@ -7,28 +7,20 @@ import type {
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
-import DocumentScannerOutlinedIcon from '@mui/icons-material/DocumentScannerOutlined';
-import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
+import QrCodeScannerOutlinedIcon from '@mui/icons-material/QrCodeScannerOutlined';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardActionArea from '@mui/material/CardActionArea';
 import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { useTheme } from '@mui/material/styles';
 import ProductCard from '../../../../shared/ui/common/ProductCard/ProductCard';
 import StockStatusChip from '../../../../shared/ui/common/StockStatusChip/StockStatusChip';
 import EmptyState from '../../../../shared/ui/common/EmptyState/EmptyState';
@@ -41,6 +33,7 @@ import { getDashboardStats } from '../../api/dashboard';
 import { getFinanceSummary } from '../../../../shared/api/finance';
 import { formatMoney } from '../../../../shared/lib/money';
 import { isNotificationNavigable } from '../../../notifications/lib/resolveNotificationDestination';
+import { useOnline } from '../../../../shared/offline/useOffline';
 import {
   pageLoadingBoxSx,
   pageHeaderSubtitleSx,
@@ -51,8 +44,6 @@ import {
   pageStackSpacing,
   headerRowSx,
   headerTextSx,
-  headerIntakeActionsSx,
-  headerIntakeButtonSx,
   statsRowSpacing,
   statsRowDirection,
   statsRowSx,
@@ -108,11 +99,10 @@ function StatCard({ status, value, onClick, ariaLabel }: StatCardProps) {
 }
 
 export default function DashboardPage() {
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const { user } = useAuth();
   const navigate = useNavigate();
   const { error } = useAppSnackbar();
+  const online = useOnline();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<Record<StockStatus, number>>({
     ok: 0,
@@ -125,11 +115,8 @@ export default function DashboardPage() {
     FinanceSummaryResponse['month'] | null
   >(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [addProductAnchorEl, setAddProductAnchorEl] =
-    useState<HTMLElement | null>(null);
 
   const { stockStatus, paths, locale } = DASHBOARD_PAGE_CONFIG;
-  const addProductMenuOpen = Boolean(addProductAnchorEl);
 
   const load = useCallback(
     async ({ silent = false }: { silent?: boolean } = {}) => {
@@ -175,13 +162,12 @@ export default function DashboardPage() {
     }
   };
 
-  const handleAddProductMenuClose = () => {
-    setAddProductAnchorEl(null);
-  };
-
-  const handleAddProductOption = (path: string) => {
-    handleAddProductMenuClose();
-    navigate(path);
+  const handleBuy = () => {
+    if (!online) {
+      error(DASHBOARD_PAGE_COPY.buyOffline);
+      return;
+    }
+    navigate(paths.intake);
   };
 
   if (loading) {
@@ -204,117 +190,47 @@ export default function DashboardPage() {
             {DASHBOARD_PAGE_COPY.subtitle}
           </Typography>
         </Box>
-
-        {isDesktop ? (
-          <Box sx={headerIntakeActionsSx}>
-            <Button
-              variant="outlined"
-              size="small"
-              startIcon={<DocumentScannerOutlinedIcon />}
-              disabled
-              sx={headerIntakeButtonSx}
-            >
-              {DASHBOARD_PAGE_COPY.ctaScanner}
-            </Button>
-            <Button
-              variant="contained"
-              size="small"
-              startIcon={<Inventory2OutlinedIcon />}
-              endIcon={<KeyboardArrowDownIcon />}
-              aria-haspopup="menu"
-              aria-expanded={addProductMenuOpen ? 'true' : undefined}
-              aria-controls={
-                addProductMenuOpen ? 'dashboard-add-product-menu' : undefined
-              }
-              aria-label={DASHBOARD_PAGE_COPY.ctaAddProductAria}
-              onClick={(event) => setAddProductAnchorEl(event.currentTarget)}
-              sx={headerIntakeButtonSx}
-            >
-              {DASHBOARD_PAGE_COPY.ctaAddProduct}
-            </Button>
-            <Menu
-              id="dashboard-add-product-menu"
-              anchorEl={addProductAnchorEl}
-              open={addProductMenuOpen}
-              onClose={handleAddProductMenuClose}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-            >
-              <MenuItem onClick={() => handleAddProductOption(paths.intake)}>
-                <ListItemIcon>
-                  <EditNoteOutlinedIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText>{DASHBOARD_PAGE_COPY.ctaText}</ListItemText>
-              </MenuItem>
-              <MenuItem
-                onClick={() => handleAddProductOption(paths.productCreate)}
-              >
-                <ListItemIcon>
-                  <Inventory2OutlinedIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText>{DASHBOARD_PAGE_COPY.ctaManual}</ListItemText>
-              </MenuItem>
-            </Menu>
-          </Box>
-        ) : null}
       </Box>
 
-      <Card sx={assistantCardSx} variant="outlined">
-        <CardActionArea onClick={() => navigate(paths.chat)}>
-          <CardContent sx={assistantCardContentSx}>
-            <Box sx={assistantCardTextSx}>
-              <Box sx={assistantCardTitleRowSx}>
-                <ChatOutlinedIcon sx={assistantCardIconSx} />
-                <Typography variant="body2" color="text.secondary">
-                  {DASHBOARD_PAGE_COPY.assistantTitle}
-                </Typography>
-              </Box>
-              <Typography sx={assistantCardDescriptionSx}>
-                {DASHBOARD_PAGE_COPY.assistantDescription}
-              </Typography>
-            </Box>
-            <Box sx={assistantCardCtaSx}>
-              <Typography variant="body2" sx={assistantCardCtaLabelSx}>
-                {DASHBOARD_PAGE_COPY.assistantCta}
-              </Typography>
-              <ChevronRightIcon fontSize="small" />
-            </Box>
-          </CardContent>
-        </CardActionArea>
-      </Card>
+      {!online ? (
+        <Alert severity="warning">{DASHBOARD_PAGE_COPY.buyOffline}</Alert>
+      ) : null}
 
-      <Card sx={monthSpendCardSx} variant="outlined">
-        <CardActionArea onClick={() => navigate(paths.finance)}>
-          <CardContent sx={monthSpendContentSx}>
-            <Box>
-              <Typography variant="body2" color="text.secondary">
-                {DASHBOARD_PAGE_COPY.monthlySpendTitle}
-              </Typography>
-              <Typography variant="h5" fontWeight={800} mt={0.5}>
-                {monthSpend ? formatMoney(monthSpend.total) : formatMoney(0)}
-              </Typography>
-              {!monthSpend?.count ? (
-                <Typography variant="caption" color="text.secondary">
-                  {DASHBOARD_PAGE_COPY.monthlySpendEmpty}
-                </Typography>
-              ) : null}
-            </Box>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.5,
-                color: 'primary.main',
-              }}
-            >
-              <Typography variant="body2" fontWeight={700}>
-                {DASHBOARD_PAGE_COPY.monthlySpendCta}
-              </Typography>
-              <ChevronRightIcon fontSize="small" />
-            </Box>
-          </CardContent>
-        </CardActionArea>
-      </Card>
+      <Button
+        variant="contained"
+        size="large"
+        startIcon={<QrCodeScannerOutlinedIcon />}
+        onClick={handleBuy}
+        sx={{ minHeight: 52, borderRadius: 3 }}
+      >
+        {DASHBOARD_PAGE_COPY.ctaBuy}
+      </Button>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: -1.5 }}>
+        {DASHBOARD_PAGE_COPY.ctaBuyHint}
+      </Typography>
+
+      <Box>
+        <Box sx={sectionTitleRowSx}>
+          <WarningAmberOutlinedIcon sx={sectionTitleIconSx} aria-hidden />
+          <Typography variant="h6" sx={sectionTitleTextSx}>
+            {DASHBOARD_PAGE_COPY.attentionTitle}
+          </Typography>
+        </Box>
+        {criticalProducts.length === 0 ? (
+          <EmptyState
+            size="sm"
+            icon={CheckCircleOutlineIcon}
+            title={DASHBOARD_PAGE_COPY.nothingUrgentTitle}
+            description={DASHBOARD_PAGE_COPY.nothingUrgentDescription}
+          />
+        ) : (
+          <Stack spacing={criticalListSpacing}>
+            {criticalProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </Stack>
+        )}
+      </Box>
 
       <Stack
         direction={statsRowDirection}
@@ -376,28 +292,62 @@ export default function DashboardPage() {
         </Box>
       ) : null}
 
-      <Box>
-        <Box sx={sectionTitleRowSx}>
-          <WarningAmberOutlinedIcon sx={sectionTitleIconSx} aria-hidden />
-          <Typography variant="h6" sx={sectionTitleTextSx}>
-            {DASHBOARD_PAGE_COPY.attentionTitle}
-          </Typography>
-        </Box>
-        {criticalProducts.length === 0 ? (
-          <EmptyState
-            size="sm"
-            icon={CheckCircleOutlineIcon}
-            title={DASHBOARD_PAGE_COPY.nothingUrgentTitle}
-            description={DASHBOARD_PAGE_COPY.nothingUrgentDescription}
-          />
-        ) : (
-          <Stack spacing={criticalListSpacing}>
-            {criticalProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </Stack>
-        )}
-      </Box>
+      <Card sx={monthSpendCardSx} variant="outlined">
+        <CardActionArea onClick={() => navigate(paths.finance)}>
+          <CardContent sx={monthSpendContentSx}>
+            <Box>
+              <Typography variant="body2" color="text.secondary">
+                {DASHBOARD_PAGE_COPY.monthlySpendTitle}
+              </Typography>
+              <Typography variant="h5" fontWeight={800} mt={0.5}>
+                {monthSpend ? formatMoney(monthSpend.total) : formatMoney(0)}
+              </Typography>
+              {!monthSpend?.count ? (
+                <Typography variant="caption" color="text.secondary">
+                  {DASHBOARD_PAGE_COPY.monthlySpendEmpty}
+                </Typography>
+              ) : null}
+            </Box>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                color: 'primary.main',
+              }}
+            >
+              <Typography variant="body2" fontWeight={700}>
+                {DASHBOARD_PAGE_COPY.monthlySpendCta}
+              </Typography>
+              <ChevronRightIcon fontSize="small" />
+            </Box>
+          </CardContent>
+        </CardActionArea>
+      </Card>
+
+      <Card sx={assistantCardSx} variant="outlined">
+        <CardActionArea onClick={() => navigate(paths.chat)}>
+          <CardContent sx={assistantCardContentSx}>
+            <Box sx={assistantCardTextSx}>
+              <Box sx={assistantCardTitleRowSx}>
+                <ChatOutlinedIcon sx={assistantCardIconSx} />
+                <Typography variant="body2" color="text.secondary">
+                  {DASHBOARD_PAGE_COPY.assistantTitle}
+                </Typography>
+              </Box>
+              <Typography sx={assistantCardDescriptionSx}>
+                {DASHBOARD_PAGE_COPY.assistantDescription}
+              </Typography>
+            </Box>
+            <Box sx={assistantCardCtaSx}>
+              <Typography variant="body2" sx={assistantCardCtaLabelSx}>
+                {DASHBOARD_PAGE_COPY.assistantCta}
+              </Typography>
+              <ChevronRightIcon fontSize="small" />
+            </Box>
+          </CardContent>
+        </CardActionArea>
+      </Card>
     </Stack>
   );
 }

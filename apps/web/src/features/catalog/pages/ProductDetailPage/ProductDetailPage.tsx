@@ -27,6 +27,7 @@ import {
 import StockStatusChip from '../../../../shared/ui/common/StockStatusChip/StockStatusChip';
 import LoadingButton from '../../../../shared/ui/common/LoadingButton/LoadingButton';
 import ConsumeProductDialog from '../../components/ConsumeProductDialog/ConsumeProductDialog';
+import RestockProductDialog from '../../components/RestockProductDialog/RestockProductDialog';
 import ProductFormDialog from '../../components/ProductFormDialog/ProductFormDialog';
 import ConfirmDialog from '../../../../shared/ui/common/ConfirmDialog/ConfirmDialog';
 import { PRODUCT_FORM_DIALOG_COPY } from '../../components/ProductFormDialog/productFormDialogConfig';
@@ -47,6 +48,7 @@ import {
   planConsumption,
   planMarkOut,
   planQuantityAdjustment,
+  planRestock,
   resolveSuggestedConsume,
   type ConsumeSource,
 } from '../../lib/stockDrafts';
@@ -84,6 +86,7 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [consumeOpen, setConsumeOpen] = useState(false);
+  const [restockOpen, setRestockOpen] = useState(false);
   const [suggestedConsumeQty, setSuggestedConsumeQty] = useState<number | null>(
     null,
   );
@@ -161,6 +164,26 @@ export default function ProductDetailPage() {
         opened = true;
       } catch (err) {
         error(errorMessage(err, PRODUCT_DETAIL_COPY.consumeError));
+      }
+    });
+    return opened;
+  };
+
+  const handleRestock = async (quantity: number, unitPrice: number | null) => {
+    if (!product) return false;
+    if (!online) {
+      error(PRODUCT_DETAIL_COPY.restockOffline);
+      return false;
+    }
+    const body = planRestock(product, quantity, unitPrice);
+    if (!body) return false;
+    let opened = false;
+    await runExclusive(async () => {
+      try {
+        await openStockDraft({ kind: 'intake', body });
+        opened = true;
+      } catch (err) {
+        error(errorMessage(err, PRODUCT_DETAIL_COPY.restockError));
       }
     });
     return opened;
@@ -286,13 +309,6 @@ export default function ProductDetailPage() {
 
       <Stack direction={actionsRowSx.direction} spacing={actionsRowSpacing}>
         <Button
-          variant="outlined"
-          disabled={markingOut}
-          onClick={() => setEditOpen(true)}
-        >
-          {PRODUCT_DETAIL_COPY.editAction}
-        </Button>
-        <Button
           variant="contained"
           disabled={product.quantity <= 0 || markingOut}
           onClick={() => {
@@ -300,6 +316,7 @@ export default function ProductDetailPage() {
             setConsumeSource('manual');
             setConsumeOpen(true);
           }}
+          sx={{ minHeight: 48 }}
         >
           {PRODUCT_DETAIL_COPY.consumeAction}
         </Button>
@@ -309,11 +326,35 @@ export default function ProductDetailPage() {
           loading={markingOut}
           disabled={product.quantity <= 0}
           onClick={handleMarkOut}
+          sx={{ minHeight: 48 }}
         >
           {PRODUCT_DETAIL_COPY.markOutAction}
         </LoadingButton>
         <Button
           variant="outlined"
+          disabled={markingOut}
+          onClick={() => {
+            if (!online) {
+              error(PRODUCT_DETAIL_COPY.restockOffline);
+              return;
+            }
+            setRestockOpen(true);
+          }}
+          sx={{ minHeight: 48 }}
+        >
+          {PRODUCT_DETAIL_COPY.restockAction}
+        </Button>
+      </Stack>
+      <Stack direction="row" spacing={1}>
+        <Button
+          variant="text"
+          disabled={markingOut}
+          onClick={() => setEditOpen(true)}
+        >
+          {PRODUCT_DETAIL_COPY.editAction}
+        </Button>
+        <Button
+          variant="text"
           color="error"
           disabled={markingOut}
           onClick={() => setDeleteOpen(true)}
@@ -362,6 +403,13 @@ export default function ProductDetailPage() {
         product={product}
         initialQuantity={suggestedConsumeQty}
         onConfirm={handleConsume}
+      />
+
+      <RestockProductDialog
+        open={restockOpen}
+        onClose={() => setRestockOpen(false)}
+        product={product}
+        onConfirm={handleRestock}
       />
 
       <ProductFormDialog

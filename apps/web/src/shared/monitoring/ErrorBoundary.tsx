@@ -1,8 +1,12 @@
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
 import { Component, type ReactNode } from 'react';
-import { reportError } from './monitoring';
+import StatusPage from '../ui/StatusPage/StatusPage';
+import {
+  ERROR_BOUNDARY_COPY,
+  goHomeAfterBoundaryError,
+  reloadAfterBoundaryError,
+  reportBoundaryError,
+} from './errorBoundaryFallback';
 
 /** Evita a tela em branco quando um componente falha ao renderizar. */
 export class ErrorBoundary extends Component<
@@ -16,23 +20,35 @@ export class ErrorBoundary extends Component<
   }
 
   override componentDidCatch(error: unknown) {
-    reportError(error);
+    reportBoundaryError(error);
   }
 
   override render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <Box sx={{ p: 4, textAlign: 'center' }} role="alert">
-        <Typography variant="h6" gutterBottom>
-          Algo deu errado
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          Não foi possível mostrar esta tela. Recarregue para continuar.
-        </Typography>
-        <Button variant="contained" onClick={() => window.location.reload()}>
-          Recarregar
-        </Button>
-      </Box>
+      <StatusPage
+        role="alert"
+        title={ERROR_BOUNDARY_COPY.title}
+        subtitle={ERROR_BOUNDARY_COPY.subtitle}
+        actions={
+          <>
+            <Button
+              variant="contained"
+              fullWidth
+              onClick={reloadAfterBoundaryError}
+            >
+              {ERROR_BOUNDARY_COPY.reload}
+            </Button>
+            <Button
+              variant="outlined"
+              fullWidth
+              onClick={goHomeAfterBoundaryError}
+            >
+              {ERROR_BOUNDARY_COPY.home}
+            </Button>
+          </>
+        }
+      />
     );
   }
 }

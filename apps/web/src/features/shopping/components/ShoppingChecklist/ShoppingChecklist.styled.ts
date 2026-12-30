@@ -9,7 +9,8 @@ export const checklistItemSx = (checked: boolean) =>
     alignItems: 'center',
     gap: 1,
     px: 1.25,
-    py: 1,
+    py: 1.25,
+    minHeight: 52,
     ...listItemSurfaceSx,
     opacity: checked ? 0.55 : 1,
   }) satisfies SxProps<Theme>;

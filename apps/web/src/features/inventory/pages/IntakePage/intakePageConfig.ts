@@ -5,7 +5,7 @@ export const INTAKE_PAGE_CONFIG = {
   formMode: 'onTouched' as const,
   draftsStatus: 'draft',
   draftsLimit: 20,
-  defaultMode: 'text' as const,
+  defaultMode: 'photo' as const,
   modes: {
     text: 'text',
     photo: 'photo',

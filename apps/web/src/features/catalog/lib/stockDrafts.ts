@@ -49,6 +49,24 @@ function toIntakeItem(product: DraftProduct, quantity: number): IntakeItemBody {
 export const hasStagedQuantity = (items: readonly StagedQuantity[]) =>
   items.some((item) => roundQuantity(item.quantity) > 0);
 
+/** Rascunho de entrada para repor um produto que já existe. */
+export function planRestock(
+  product: DraftProduct,
+  quantity: number,
+  unitPrice?: number | null,
+): IntakeCreateBody | null {
+  const rounded = roundQuantity(quantity);
+  if (rounded <= 0) return null;
+  const item = toIntakeItem(product, rounded);
+  return {
+    items: [
+      unitPrice != null && Number.isFinite(unitPrice)
+        ? { ...item, unitPrice }
+        : item,
+    ],
+  };
+}
+
 /** Rascunho de entrada para os produtos criados com quantidade informada. */
 export function planInitialIntake(
   staged: readonly StagedQuantity[],

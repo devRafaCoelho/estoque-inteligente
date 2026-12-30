@@ -7,12 +7,15 @@ import {
   platform,
   type SocialCredential,
 } from '../../../../platform';
+import { socialAuthIconOnly } from '../../../../shared/lib/socialAuthPresentation';
+import { useShellMode } from '../../../../shared/lib/useShellMode';
 import { GOOGLE_SIGN_IN_BUTTON_CONFIG } from './googleSignInButtonConfig';
 import { GOOGLE_SIGN_IN_BUTTON_COPY } from './googleSignInButtonCopy';
 import {
   googleGlyphSx,
   googleSignInButtonSx,
   googleSignInHiddenHostSx,
+  googleSignInIconOnlySx,
   googleSignInWrapperSx,
 } from './GoogleSignInButton.styled';
 
@@ -74,6 +77,7 @@ export default function GoogleSignInButton({
 }: GoogleSignInButtonProps) {
   const google = platform.socialAuth.google;
   const isWidget = google?.mode === 'widget';
+  const iconOnly = socialAuthIconOnly(useShellMode());
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -147,16 +151,17 @@ export default function GoogleSignInButton({
   };
 
   return (
-    <Box sx={googleSignInWrapperSx(disabled || busy)}>
+    <Box sx={googleSignInWrapperSx(disabled || busy, iconOnly)}>
       <Button
-        fullWidth
+        fullWidth={!iconOnly}
         size="large"
         variant="outlined"
+        aria-label={GOOGLE_SIGN_IN_BUTTON_COPY.buttonLabel}
         tabIndex={isWidget ? -1 : undefined}
         onClick={isWidget ? undefined : handlePrompt}
         disabled={disabled || busy || (isWidget && !ready)}
         startIcon={
-          busy ? (
+          iconOnly ? undefined : busy ? (
             <CircularProgress
               size={GOOGLE_SIGN_IN_BUTTON_CONFIG.progressSize}
               color="inherit"
@@ -165,9 +170,24 @@ export default function GoogleSignInButton({
             <GoogleGlyph />
           )
         }
-        sx={googleSignInButtonSx}
+        sx={
+          iconOnly
+            ? { ...googleSignInButtonSx, ...googleSignInIconOnlySx }
+            : googleSignInButtonSx
+        }
       >
-        {GOOGLE_SIGN_IN_BUTTON_COPY.buttonLabel}
+        {iconOnly ? (
+          busy ? (
+            <CircularProgress
+              size={GOOGLE_SIGN_IN_BUTTON_CONFIG.progressSize}
+              color="inherit"
+            />
+          ) : (
+            <GoogleGlyph />
+          )
+        ) : (
+          GOOGLE_SIGN_IN_BUTTON_COPY.buttonLabel
+        )}
       </Button>
       {isWidget && (
         <Box

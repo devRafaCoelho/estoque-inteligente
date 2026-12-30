@@ -345,6 +345,15 @@ export default function IntakePhotoPanel({
           >
             <LoadingButton
               type="button"
+              variant="contained"
+              startIcon={<QrCodeScannerOutlinedIcon />}
+              disabled={busy}
+              onClick={openQrFlow}
+            >
+              {INTAKE_PHOTO_COPY.qr}
+            </LoadingButton>
+            <LoadingButton
+              type="button"
               variant="outlined"
               startIcon={<PhotoCameraOutlinedIcon />}
               disabled={busy}
@@ -360,15 +369,6 @@ export default function IntakePhotoPanel({
               onClick={() => openPicker('gallery')}
             >
               {INTAKE_PHOTO_COPY.gallery}
-            </LoadingButton>
-            <LoadingButton
-              type="button"
-              variant="outlined"
-              startIcon={<QrCodeScannerOutlinedIcon />}
-              disabled={busy}
-              onClick={openQrFlow}
-            >
-              {INTAKE_PHOTO_COPY.qr}
             </LoadingButton>
           </Stack>
         </Box>

@@ -5,7 +5,9 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
@@ -39,6 +41,7 @@ import { updateMe } from '../../../../shared/api/account';
 import { resolveOcrError, withTimeout } from '../../lib/ocrError';
 import { platform } from '../../../../platform';
 import { resolveNfError } from '../../lib/nfError';
+import { useOnline } from '../../../../shared/offline/useOffline';
 import { pageHeaderSubtitleSx } from '../../../../shared/ui/styles/pageStyles';
 import {
   formatIntakeDraftTitle,
@@ -46,6 +49,7 @@ import {
   INTAKE_PAGE_COPY,
 } from './intakePageCopy';
 import { INTAKE_PAGE_CONFIG } from './intakePageConfig';
+import { resolveInitialMode, shouldStartInQr } from '../../lib/intakeMode';
 import {
   draftItemBodySx,
   draftItemMetaSx,
@@ -68,29 +72,17 @@ interface PhotoError {
   ufUnsupported?: boolean;
 }
 
-function resolveInitialMode(searchParams: URLSearchParams): IntakeMode {
-  const raw = String(searchParams.get('mode') || '').toLowerCase();
-  if (raw === 'photo' || raw === 'qr' || raw === 'nfe' || raw === 'nf') {
-    return INTAKE_PAGE_CONFIG.modes.photo;
-  }
-  if (raw === 'manual') return INTAKE_PAGE_CONFIG.modes.manual;
-  // voice legado → texto (mic no mesmo campo)
-  if (raw === 'text' || raw === 'voice') return INTAKE_PAGE_CONFIG.modes.text;
-  return INTAKE_PAGE_CONFIG.defaultMode;
-}
-
-function shouldStartInQr(searchParams: URLSearchParams) {
-  const raw = String(searchParams.get('mode') || '').toLowerCase();
-  return raw === 'qr' || raw === 'nfe' || raw === 'nf';
-}
-
 export default function IntakePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, updateSessionUser } = useAuth();
   const { success, error } = useAppSnackbar();
+  const online = useOnline();
   const [mode, setMode] = useState<IntakeMode>(() =>
     resolveInitialMode(searchParams),
+  );
+  const [otherWaysOpen, setOtherWaysOpen] = useState(
+    () => resolveInitialMode(searchParams) !== INTAKE_PAGE_CONFIG.modes.photo,
   );
   const [loading, setLoading] = useState(false);
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -147,10 +139,19 @@ export default function IntakePage() {
   }, [loadDrafts]);
 
   useEffect(() => {
-    setMode(resolveInitialMode(searchParams));
+    const next = resolveInitialMode(searchParams);
+    setMode(next);
+    setOtherWaysOpen(next !== INTAKE_PAGE_CONFIG.modes.photo);
   }, [searchParams]);
 
+  const ensureOnline = () => {
+    if (online) return true;
+    error(INTAKE_PAGE_COPY.offlineParse);
+    return false;
+  };
+
   const onSubmit = async (values: TextParseForm) => {
+    if (!ensureOnline()) return;
     setLoading(true);
     try {
       const data = await parseIntakeText(buildIntakeParsePayload(values));
@@ -163,6 +164,7 @@ export default function IntakePage() {
   };
 
   const handlePhotoSubmit = async (file: File) => {
+    if (!ensureOnline()) return;
     setPhotoError(null);
     setPhotoLoading(true);
     try {
@@ -198,11 +200,13 @@ export default function IntakePage() {
   const handleModeChange = (next: IntakeMode) => {
     setPhotoError(null);
     setMode(next);
+    setOtherWaysOpen(next !== INTAKE_PAGE_CONFIG.modes.photo);
   };
 
   const handleUseTextFromPhoto = () => {
     setPhotoError(null);
     setMode(INTAKE_PAGE_CONFIG.modes.text);
+    setOtherWaysOpen(true);
   };
 
   const handleSaveDefaultState = async (code: string) => {
@@ -212,6 +216,9 @@ export default function IntakePage() {
   };
 
   const handleNfValidated = async (payload: NfQrPayload) => {
+    if (!ensureOnline()) {
+      throw new Error('offline');
+    }
     setPhotoError(null);
     setNfLoading(true);
     try {
@@ -234,6 +241,7 @@ export default function IntakePage() {
       navigate(INTAKE_PAGE_CONFIG.paths.preview(intake.id));
     } catch (err) {
       if (err instanceof Error && err.message === 'empty') throw err;
+      if (err instanceof Error && err.message === 'offline') throw err;
       const resolved = resolveNfError(err);
       setPhotoError({
         message: resolved.message,
@@ -295,47 +303,11 @@ export default function IntakePage() {
         </Typography>
       </Box>
 
-      <IntakeModeTabs
-        value={mode}
-        onChange={handleModeChange}
-        disabled={busy}
-      />
+      {!online ? (
+        <Alert severity="warning">{INTAKE_PAGE_COPY.offlineParse}</Alert>
+      ) : null}
 
-      {isTextMode && (
-        <Stack spacing={textModeStackSpacing}>
-          <Typography variant="body2" color="text.secondary" sx={voiceHintSx}>
-            {INTAKE_PAGE_COPY.textHint}
-          </Typography>
-          <SpeechTextField
-            label={INTAKE_PAGE_COPY.textLabel}
-            placeholder={INTAKE_PAGE_COPY.textPlaceholder}
-            fullWidth
-            multiline
-            minRows={1}
-            maxRows={6}
-            error={Boolean(errors.text)}
-            helperText={errors.text?.message}
-            value={text ?? ''}
-            inputRef={textRef}
-            speechDisabled={busy}
-            showSubmit
-            submitType="submit"
-            submitLoading={loading}
-            submitDisabled={String(text || '').trim().length < 3 || busy}
-            submitAriaLabel={INTAKE_PAGE_COPY.submitAria}
-            slotProps={{ inputLabel: { shrink: true } }}
-            {...textField}
-            onChange={(next: string) =>
-              setValue('text', next, {
-                shouldValidate: true,
-                shouldDirty: true,
-              })
-            }
-          />
-        </Stack>
-      )}
-
-      {isPhotoMode && (
+      {isPhotoMode && online ? (
         <IntakePhotoPanel
           loading={photoLoading || nfLoading}
           disabled={busy}
@@ -353,11 +325,86 @@ export default function IntakePage() {
           onInvalid={(message) => error(message)}
           onSubmit={handlePhotoSubmit}
         />
+      ) : null}
+
+      {isPhotoMode && !online ? (
+        <Button variant="contained" disabled sx={{ minHeight: 48 }}>
+          Ler QR da nota
+        </Button>
+      ) : null}
+
+      {!otherWaysOpen && isPhotoMode ? (
+        <Box>
+          <Button
+            variant="text"
+            onClick={() => {
+              setOtherWaysOpen(true);
+              setMode(INTAKE_PAGE_CONFIG.modes.text);
+            }}
+          >
+            {INTAKE_PAGE_COPY.otherWays}
+          </Button>
+          <Typography variant="body2" color="text.secondary">
+            {INTAKE_PAGE_COPY.otherWaysHint}
+          </Typography>
+        </Box>
+      ) : (
+        <Stack spacing={1.5}>
+          {isPhotoMode ? null : (
+            <Button
+              variant="text"
+              onClick={() => handleModeChange(INTAKE_PAGE_CONFIG.modes.photo)}
+            >
+              {INTAKE_PAGE_COPY.backToReceipt}
+            </Button>
+          )}
+          <IntakeModeTabs
+            value={mode}
+            onChange={handleModeChange}
+            disabled={busy}
+          />
+        </Stack>
+      )}
+
+      {isTextMode && (
+        <Stack spacing={textModeStackSpacing}>
+          <Typography variant="body2" color="text.secondary" sx={voiceHintSx}>
+            {INTAKE_PAGE_COPY.textHint}
+          </Typography>
+          <SpeechTextField
+            label={INTAKE_PAGE_COPY.textLabel}
+            placeholder={INTAKE_PAGE_COPY.textPlaceholder}
+            fullWidth
+            multiline
+            minRows={1}
+            maxRows={6}
+            error={Boolean(errors.text)}
+            helperText={errors.text?.message}
+            value={text ?? ''}
+            inputRef={textRef}
+            speechDisabled={busy || !online}
+            showSubmit
+            submitType="submit"
+            submitLoading={loading}
+            submitDisabled={
+              String(text || '').trim().length < 3 || busy || !online
+            }
+            submitAriaLabel={INTAKE_PAGE_COPY.submitAria}
+            slotProps={{ inputLabel: { shrink: true } }}
+            {...textField}
+            onChange={(next: string) =>
+              setValue('text', next, {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
+            }
+          />
+        </Stack>
       )}
 
       {isManualMode && (
         <ManualProductStage
-          disabled={busy}
+          disabled={busy || !online}
           onSaved={() => navigate(INTAKE_PAGE_CONFIG.paths.products)}
         />
       )}

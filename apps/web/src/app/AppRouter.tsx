@@ -20,6 +20,7 @@ import SharedShoppingListPage from '../features/shopping/pages/SharedShoppingLis
 import NotificationsPage from '../features/notifications/pages/NotificationsPage/NotificationsPage';
 import FinancePage from '../features/finance/pages/FinancePage/FinancePage';
 import ChatPage from '../features/assistant/pages/ChatPage/ChatPage';
+import NotFoundPage from './pages/NotFoundPage/NotFoundPage';
 
 export default function AppRouter() {
   return (
@@ -60,7 +61,7 @@ export default function AppRouter() {
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

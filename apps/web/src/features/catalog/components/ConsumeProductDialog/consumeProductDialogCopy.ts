@@ -1,5 +1,5 @@
 export const CONSUME_PRODUCT_DIALOG_COPY = {
-  titlePrefix: 'Dar baixa —',
+  titlePrefix: 'Usei —',
   currentStockPrefix: 'Estoque atual:',
   usualHint: (qtyLabel: string) =>
     `Usei o usual: ${qtyLabel} (você pode editar)`,

@@ -7,6 +7,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -26,6 +27,18 @@ import { resolveSafeInternalPath } from '../../../../shared/lib/resolveSafeInter
 import { LOGIN_PAGE_CONFIG } from './loginPageConfig';
 import { LOGIN_PAGE_COPY } from './loginPageCopy';
 import { isFilled } from '../../../../shared/lib/formValidation';
+
+function AuthCopyLines({ lines }: { lines: readonly string[] }) {
+  return (
+    <>
+      {lines.map((line) => (
+        <Box key={line} component="span" sx={{ display: 'block' }}>
+          {line}
+        </Box>
+      ))}
+    </>
+  );
+}
 
 function isInvalidCredentialsError(err: unknown) {
   if (!(err instanceof ApiError) || err.status !== 401) return false;
@@ -117,8 +130,11 @@ export default function LoginPage() {
 
   return (
     <AuthSplitLayout
-      formTitle={LOGIN_PAGE_COPY.formTitle}
+      formTitle={<AuthCopyLines lines={LOGIN_PAGE_COPY.formTitleLines} />}
+      formSubtitle={<AuthCopyLines lines={LOGIN_PAGE_COPY.formSubtitleLines} />}
       brandSubtitle={LOGIN_PAGE_COPY.brandSubtitle}
+      headerAlign="center"
+      headerSpacing="spacious"
     >
       <Stack spacing={LOGIN_PAGE_CONFIG.stackSpacing}>
         <SocialAuthButtons

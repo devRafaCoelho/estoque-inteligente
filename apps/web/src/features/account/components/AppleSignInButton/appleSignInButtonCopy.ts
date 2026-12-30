@@ -4,4 +4,5 @@ export const APPLE_SIGN_IN_BUTTON_COPY = {
   unavailable: 'Apple JS indisponível',
   noIdToken: 'Apple não retornou id_token',
   loginFailed: 'Falha no login com Apple',
+  notConfigured: 'O login com Apple ainda não está disponível.',
 };

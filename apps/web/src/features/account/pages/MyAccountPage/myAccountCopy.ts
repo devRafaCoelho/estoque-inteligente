@@ -54,7 +54,7 @@ export const DELETE_ACCOUNT_COPY = {
 };
 
 export const MY_ACCOUNT_PAGE_COPY = {
-  title: 'Minha Conta',
+  title: 'Conta',
   subtitle: 'Gerencie seus dados, alertas, conta familiar e formas de acesso',
   profileSuccess: 'Dados atualizados com sucesso!',
   profileError: 'Não foi possível atualizar os dados da conta.',

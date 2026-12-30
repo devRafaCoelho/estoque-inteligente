@@ -1,16 +1,15 @@
 export const DASHBOARD_PAGE_COPY = {
   loadError: 'Erro ao carregar dashboard',
   greetingFallback: 'você',
-  subtitle: 'Acompanhe o estoque e registre compras com facilidade',
+  subtitle: 'Registre a compra pela nota e acompanhe o que está acabando.',
   assistantTitle: 'Pergunte ao assistente',
   assistantDescription:
     'Descubra o que comprar, confira o estoque e monte baixas por conversa.',
   assistantCta: 'Abrir assistente',
-  ctaScanner: 'Scanner de NF',
-  ctaAddProduct: 'Adicionar novo produto',
-  ctaAddProductAria: 'Abrir opções para adicionar produto',
-  ctaText: 'Entrada por texto',
-  ctaManual: 'Entrada manual',
+  ctaBuy: 'Comprar',
+  ctaBuyHint: 'QR da nota ou foto do cupom',
+  buyOffline:
+    'A leitura da nota precisa de rede. O estoque em cache continua disponível.',
   monthlySpendTitle: 'Gasto deste mês',
   monthlySpendEmpty: 'Sem compras com preço neste mês',
   monthlySpendCta: 'Ver financeiro',

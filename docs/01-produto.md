@@ -29,7 +29,7 @@ O **Estoque Inteligente** é um assistente de estoque doméstico, pensado para o
 
 | Área | O que faz |
 |------|-----------|
-| Conta | Cadastro e login (e-mail/senha, Google; Apple preparado), reset de senha, perfil, preferências |
+| Conta | Cadastro e login (e-mail/senha, Google; Apple preparado), reset de senha, perfil, preferências; páginas de endereço inexistente e de falha de tela |
 | Casa (família) | Dono cria a casa e convida por e-mail; membros compartilham estoque e lista |
 | Produtos | Catálogo do estoque com categoria, unidade, apelidos (aliases), quantidade e histórico |
 | Entrada (compra) | Texto, voz, foto do cupom, QR/chave da NF-e ou manual → rascunho → **preview** → confirmar |

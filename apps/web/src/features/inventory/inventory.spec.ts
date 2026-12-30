@@ -18,6 +18,7 @@ import {
   buildStockOutPreviewPayload,
   type StockOutFormItem,
 } from './lib/stockOutForm';
+import { resolveInitialMode, shouldStartInQr } from './lib/intakeMode';
 import { textParseSchema } from './lib/textParseSchema';
 
 const DRAFT_ID = '0b0f7a52-6f0e-4c8e-9d55-1f2a3b4c5d6e';
@@ -66,6 +67,33 @@ const apiError = (
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+describe('resolveInitialMode', () => {
+  it('opens the receipt flow when the query is empty [CA-01]', () => {
+    expect(resolveInitialMode(new URLSearchParams())).toBe('photo');
+    expect(shouldStartInQr(new URLSearchParams())).toBe(false);
+  });
+
+  it('keeps the legacy text mode [CA-06]', () => {
+    expect(resolveInitialMode(new URLSearchParams('mode=text'))).toBe('text');
+    expect(shouldStartInQr(new URLSearchParams('mode=text'))).toBe(false);
+  });
+
+  it('opens photo without auto-starting the QR reader', () => {
+    expect(resolveInitialMode(new URLSearchParams('mode=photo'))).toBe('photo');
+    expect(shouldStartInQr(new URLSearchParams('mode=photo'))).toBe(false);
+  });
+
+  it('opens the form when mode=manual', () => {
+    expect(resolveInitialMode(new URLSearchParams('mode=manual'))).toBe(
+      'manual',
+    );
+  });
+
+  it('auto-starts the QR reader when mode=qr', () => {
+    expect(shouldStartInQr(new URLSearchParams('mode=qr'))).toBe(true);
+  });
 });
 
 describe('buildIntakePreviewPayload', () => {

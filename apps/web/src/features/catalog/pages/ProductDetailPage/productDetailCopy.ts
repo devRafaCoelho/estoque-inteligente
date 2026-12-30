@@ -9,8 +9,12 @@ export const PRODUCT_DETAIL_COPY = {
     'O produto foi atualizado, mas não foi possível abrir a revisão do saldo. O saldo não mudou.',
   updateError: 'Erro ao atualizar produto',
   editAction: 'Editar',
-  consumeAction: 'Dar baixa',
-  markOutAction: 'Marcar acabou',
+  consumeAction: 'Usei',
+  markOutAction: 'Acabou',
+  restockAction: 'Comprei mais',
+  restockError: 'Erro ao abrir a revisão da entrada',
+  restockOffline:
+    'A reposição precisa de rede. A baixa continua disponível sem conexão.',
   deleteAction: 'Excluir',
   deleteConfirmTitle: 'Excluir produto?',
   deleteConfirmDescription: (name: string) =>
