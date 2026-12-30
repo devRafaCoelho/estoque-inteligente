@@ -40,3 +40,6 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [022 — Fim das exceções da migração](./022-fim-das-excecoes-da-migracao/spec.md) | 7 | concluída |
 | [023 — Traces com OpenTelemetry e Sentry na API](./023-opentelemetry/spec.md) | 8 | concluída |
 | [024 — Métricas, SLOs e operação do outbox](./024-metricas-e-slos/spec.md) | 8 | concluída |
+| [025 — Base AWS em CDK com proteção de custo](./025-aws-base-cdk/spec.md) | 9 | aprovada |
+| [026 — Agendamento com EventBridge e fila do digest](./026-agendamento-e-fila-digest/spec.md) | 9 | aprovada |
+| [027 — Segredos da API no SSM Parameter Store](./027-segredos-ssm/spec.md) | 9 | aprovada |
