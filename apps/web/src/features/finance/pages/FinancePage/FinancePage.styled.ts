@@ -3,6 +3,11 @@ import { listItemSurfaceSx } from '../../../../shared/ui/styles/surfaceStyles';
 
 export const pageStackSpacing = 3;
 
+export const financePageSx: SxProps<Theme> = {
+  overflowX: 'hidden',
+  maxWidth: '100%',
+};
+
 export const summaryCardSx: SxProps<Theme> = {
   width: '100%',
 };

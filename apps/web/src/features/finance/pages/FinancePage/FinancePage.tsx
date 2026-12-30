@@ -45,6 +45,7 @@ import {
   categoryMonthControlSx,
   categoryRowSx,
   deltaSx,
+  financePageSx,
   pageStackSpacing,
   recentItemSx,
   sectionCardSx,
@@ -167,7 +168,7 @@ export default function FinancePage() {
   const rising = (summary?.month.deltaPercent || 0) > 0;
 
   return (
-    <Stack spacing={pageStackSpacing}>
+    <Stack spacing={pageStackSpacing} sx={financePageSx}>
       <Box>
         <Typography variant="h5">{FINANCE_PAGE_COPY.title}</Typography>
         <Typography sx={pageHeaderSubtitleSx}>
@@ -268,7 +269,7 @@ export default function FinancePage() {
         </Typography>
         <Box sx={categoryMonthControlSx}>
           <SegmentedControl
-            scrollable
+            wrap
             value={selectedMonth}
             onChange={handleSelectMonth}
             ariaLabel={FINANCE_PAGE_COPY.categoriesMonthAria}

@@ -1,8 +1,8 @@
 import type { StockOutSummary } from '@estoque/contracts';
 export const STOCK_OUT_PAGE_COPY = {
   backAria: 'Voltar',
-  title: 'Baixa no estoque',
-  subtitle: 'Descreva o que foi consumido em texto ou por voz',
+  title: 'Baixa de vários itens',
+  subtitle: 'Descreva o que foi usado em texto ou por voz',
   offlineSubtitle:
     'Sem conexão. Escolha os produtos e informe as quantidades na revisão.',
   textLabel: 'O que você usou?',
@@ -11,7 +11,7 @@ export const STOCK_OUT_PAGE_COPY = {
   submitAria: 'Revisar itens',
   parseError: 'Não foi possível interpretar a baixa',
   intakePrompt: 'Quer registrar uma compra?',
-  intakeLink: 'Entrada por texto ou voz',
+  intakeLink: 'Comprar pela nota',
   draftsTitle: 'Rascunhos salvos',
   draftsLoadError: 'Erro ao carregar rascunhos',
   draftUntitled: 'Baixa sem título',

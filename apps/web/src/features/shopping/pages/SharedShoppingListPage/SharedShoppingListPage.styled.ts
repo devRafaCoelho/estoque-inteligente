@@ -2,7 +2,7 @@ import type { SxProps, Theme } from '@mui/material/styles';
 
 export const sharedPageRootSx = {
   minHeight: '100dvh',
-  bgcolor: 'background.default',
+  background: 'transparent',
   px: { xs: 2, sm: 3 },
   py: { xs: 2.5, sm: 4 },
 } satisfies SxProps<Theme>;

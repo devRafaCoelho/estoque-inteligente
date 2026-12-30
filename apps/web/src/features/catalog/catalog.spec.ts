@@ -25,6 +25,7 @@ import {
   planInitialIntake,
   planMarkOut,
   planQuantityAdjustment,
+  planRestock,
   resolveSuggestedConsume,
   roundQuantity,
   type DraftProduct,
@@ -229,6 +230,28 @@ describe('planQuantityAdjustment', () => {
     expect(planQuantityAdjustment(saved, 2)).toBeNull();
     expect(planQuantityAdjustment(saved, 2.0001)).toBeNull();
     expect(planQuantityAdjustment(saved, 4, 4)).toBeNull();
+  });
+});
+
+describe('planRestock', () => {
+  it('drafts an intake for an existing product [CA-04]', () => {
+    expect(planRestock(rice, 2, 5.5)).toStrictEqual({
+      items: [
+        {
+          productId: RICE_ID,
+          name: 'Arroz',
+          quantity: 2,
+          unit: 'kg',
+          category: 'grocery',
+          matchedExisting: true,
+          unitPrice: 5.5,
+        },
+      ],
+    });
+  });
+
+  it('plans nothing without a positive quantity', () => {
+    expect(planRestock(rice, 0)).toBeNull();
   });
 });
 

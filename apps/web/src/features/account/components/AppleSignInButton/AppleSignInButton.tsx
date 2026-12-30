@@ -7,9 +7,14 @@ import {
   platform,
   type SocialCredential,
 } from '../../../../platform';
+import { socialAuthIconOnly } from '../../../../shared/lib/socialAuthPresentation';
+import { useShellMode } from '../../../../shared/lib/useShellMode';
 import { APPLE_SIGN_IN_BUTTON_CONFIG } from './appleSignInButtonConfig';
 import { APPLE_SIGN_IN_BUTTON_COPY } from './appleSignInButtonCopy';
-import { appleSignInButtonSx } from './AppleSignInButton.styled';
+import {
+  appleSignInButtonSx,
+  appleSignInIconOnlySx,
+} from './AppleSignInButton.styled';
 
 export function isAppleAuthConfigured() {
   return Boolean(platform.socialAuth.apple);
@@ -28,12 +33,17 @@ export default function AppleSignInButton({
   disabled = false,
   label = APPLE_SIGN_IN_BUTTON_COPY.defaultLabel,
 }: AppleSignInButtonProps) {
-  const [ready, setReady] = useState(false);
+  const configured = isAppleAuthConfigured();
+  const iconOnly = socialAuthIconOnly(useShellMode());
+  const [ready, setReady] = useState(!configured);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const apple = platform.socialAuth.apple;
-    if (!apple) return undefined;
+    if (!apple) {
+      setReady(true);
+      return undefined;
+    }
     let cancelled = false;
     apple
       .prepare()
@@ -54,6 +64,10 @@ export default function AppleSignInButton({
   }, [onError]);
 
   const handleClick = useCallback(async () => {
+    if (!configured) {
+      onError?.(APPLE_SIGN_IN_BUTTON_COPY.notConfigured);
+      return;
+    }
     const apple = platform.socialAuth.apple;
     if (!apple || !ready || loading) return;
     setLoading(true);
@@ -72,19 +86,18 @@ export default function AppleSignInButton({
     } finally {
       setLoading(false);
     }
-  }, [ready, loading, onSuccess, onError]);
-
-  if (!isAppleAuthConfigured()) return null;
+  }, [configured, ready, loading, onSuccess, onError]);
 
   return (
     <Button
-      fullWidth
+      fullWidth={!iconOnly}
       size="large"
       variant="outlined"
+      aria-label={label}
       onClick={handleClick}
       disabled={disabled || !ready || loading}
       startIcon={
-        loading ? (
+        iconOnly ? undefined : loading ? (
           <CircularProgress
             size={APPLE_SIGN_IN_BUTTON_CONFIG.progressSize}
             color="inherit"
@@ -93,9 +106,24 @@ export default function AppleSignInButton({
           <AppleIcon />
         )
       }
-      sx={appleSignInButtonSx}
+      sx={
+        iconOnly
+          ? { ...appleSignInButtonSx, ...appleSignInIconOnlySx }
+          : appleSignInButtonSx
+      }
     >
-      {label}
+      {iconOnly ? (
+        loading ? (
+          <CircularProgress
+            size={APPLE_SIGN_IN_BUTTON_CONFIG.progressSize}
+            color="inherit"
+          />
+        ) : (
+          <AppleIcon />
+        )
+      ) : (
+        label
+      )}
     </Button>
   );
 }

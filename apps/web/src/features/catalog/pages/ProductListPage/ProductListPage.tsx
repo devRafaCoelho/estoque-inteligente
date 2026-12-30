@@ -1,7 +1,8 @@
 import { useDataVersion } from '../../../../shared/api/offline';
 import type { Product } from '@estoque/contracts';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import Button from '@mui/material/Button';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import SearchOffOutlinedIcon from '@mui/icons-material/SearchOffOutlined';
 import Box from '@mui/material/Box';
@@ -53,6 +54,7 @@ function resolveStatusParam(raw: string | null) {
 
 export default function ProductListPage() {
   const { error } = useAppSnackbar();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
@@ -139,6 +141,12 @@ export default function ProductListPage() {
         <Typography variant="body2" sx={pageHeaderSubtitleSx}>
           {PRODUCT_LIST_COPY.subtitle}
         </Typography>
+        <Button
+          onClick={() => navigate('/baixa')}
+          sx={{ mt: 1, px: 0, minHeight: 44 }}
+        >
+          {PRODUCT_LIST_COPY.multiItemStockOut}
+        </Button>
       </Box>
 
       <Box sx={searchRowSx}>

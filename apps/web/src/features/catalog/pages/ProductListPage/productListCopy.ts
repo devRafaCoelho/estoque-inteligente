@@ -1,6 +1,7 @@
 export const PRODUCT_LIST_COPY = {
-  title: 'Produtos',
-  subtitle: 'Busque, filtre e acompanhe o que tem em casa',
+  title: 'Estoque',
+  subtitle: 'Toque num item para usar, marcar que acabou ou repor.',
+  multiItemStockOut: 'Baixa de vários itens',
   searchPlaceholder: 'Buscar produto...',
   categoryLabel: 'Categoria',
   categoryAll: 'Todas',
@@ -10,7 +11,7 @@ export const PRODUCT_LIST_COPY = {
   filterOut: 'Zerados',
   emptyDefaultTitle: 'Estoque vazio',
   emptyDefaultDescription:
-    'Adicione o primeiro produto pela Entrada ou cadastro manual.',
+    'Registre a compra pela nota ou cadastre um produto em Outras formas.',
   emptyFilteredTitle: 'Nenhum produto encontrado',
   emptyFilteredDescription:
     'Tente alterar os filtros ou a busca para ver resultados.',

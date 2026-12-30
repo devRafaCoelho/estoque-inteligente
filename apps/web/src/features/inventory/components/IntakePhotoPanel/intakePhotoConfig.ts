@@ -12,11 +12,11 @@ export const INTAKE_PHOTO_CONFIG = {
 };
 
 export const INTAKE_PHOTO_COPY = {
-  title: 'Foto da nota',
-  hint: 'Tire uma foto, escolha da galeria ou leia o QR da nota.',
-  camera: 'Câmera',
+  title: 'Nota fiscal',
+  hint: 'Leia o QR da NF-e. Se preferir, fotografe o cupom.',
+  camera: 'Fotografar o cupom',
   gallery: 'Galeria',
-  qr: 'QR da nota',
+  qr: 'Ler QR da nota',
   qrDisabledHint: 'Leitura de QR da nota em breve',
   openQr: 'Abrir leitura de QR',
   sefazFallbackTitle: 'Consulta à SEFAZ indisponível',

@@ -2,17 +2,17 @@ import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import type { SocialCredential } from '../../../../platform';
+import { socialAuthIconOnly } from '../../../../shared/lib/socialAuthPresentation';
+import { useShellMode } from '../../../../shared/lib/useShellMode';
 import GoogleSignInButton, {
   isGoogleAuthConfigured,
 } from '../GoogleSignInButton/GoogleSignInButton';
-import AppleSignInButton, {
-  isAppleAuthConfigured,
-} from '../AppleSignInButton/AppleSignInButton';
+import AppleSignInButton from '../AppleSignInButton/AppleSignInButton';
 import { SOCIAL_AUTH_BUTTONS_CONFIG } from './socialAuthButtonsConfig';
 import { SOCIAL_AUTH_BUTTONS_COPY } from './socialAuthButtonsCopy';
 
 export function hasSocialAuthConfigured() {
-  return isGoogleAuthConfigured() || isAppleAuthConfigured();
+  return isGoogleAuthConfigured();
 }
 
 export interface SocialAuthButtonsProps {
@@ -22,27 +22,34 @@ export interface SocialAuthButtonsProps {
   disabled?: boolean;
 }
 
-/** Bloco social para Login/Cadastro. */
+/** Bloco social para Login/Cadastro. O botão Apple aparece mesmo sem Client ID. */
 export default function SocialAuthButtons({
   onGoogle,
   onApple,
   onError,
   disabled = false,
 }: SocialAuthButtonsProps) {
-  if (!hasSocialAuthConfigured()) return null;
+  const iconOnly = socialAuthIconOnly(useShellMode());
 
   return (
     <Stack spacing={SOCIAL_AUTH_BUTTONS_CONFIG.stackSpacing}>
-      <GoogleSignInButton
-        onSuccess={onGoogle}
-        onError={onError}
-        disabled={disabled}
-      />
-      <AppleSignInButton
-        onSuccess={onApple}
-        onError={onError}
-        disabled={disabled}
-      />
+      <Stack
+        direction={iconOnly ? 'row' : 'column'}
+        spacing={iconOnly ? 2 : SOCIAL_AUTH_BUTTONS_CONFIG.stackSpacing}
+        justifyContent={iconOnly ? 'center' : undefined}
+        alignItems={iconOnly ? 'center' : 'stretch'}
+      >
+        <GoogleSignInButton
+          onSuccess={onGoogle}
+          onError={onError}
+          disabled={disabled}
+        />
+        <AppleSignInButton
+          onSuccess={onApple}
+          onError={onError}
+          disabled={disabled}
+        />
+      </Stack>
       <Divider>
         <Typography variant="caption" color="text.secondary" fontWeight={700}>
           {SOCIAL_AUTH_BUTTONS_COPY.divider}

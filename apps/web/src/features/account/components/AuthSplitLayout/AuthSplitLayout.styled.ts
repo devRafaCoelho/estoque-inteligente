@@ -1,13 +1,13 @@
 import type { SxProps, Theme } from '@mui/material/styles';
+import { APP_PAGE_GRADIENT } from '../../../../shared/ui/theme';
+
 export const authSplitRootSx = (theme: Theme, isMobile: boolean) =>
   ({
     minHeight: '100dvh',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: isMobile
-      ? theme.palette.background.default
-      : `linear-gradient(90deg, ${theme.palette.primary.dark} 50%, ${theme.palette.background.default} 50%)`,
+    background: isMobile ? 'transparent' : APP_PAGE_GRADIENT,
     p: { xs: 0, md: 3 },
   }) satisfies SxProps<Theme>;
 
@@ -23,13 +23,13 @@ export const authSplitPaperSx = (theme: Theme) =>
     border: 'none',
     outline: 'none',
     background: {
-      xs: theme.palette.background.paper,
+      xs: 'transparent',
       md: `linear-gradient(90deg, ${theme.palette.primary.dark} 46%, ${theme.palette.background.paper} 46%)`,
     },
     bgcolor: 'transparent',
     boxShadow: {
       xs: 'none',
-      md: '0 18px 48px rgba(15, 61, 40, 0.28)',
+      md: '0 18px 48px rgba(6, 32, 22, 0.45)',
     },
   }) satisfies SxProps<Theme>;
 
@@ -38,14 +38,14 @@ export const authSplitBrandPanelSx = (theme: Theme, isMobile: boolean) =>
     flex: { md: '0 0 46%' },
     alignSelf: 'stretch',
     background: isMobile
-      ? `linear-gradient(145deg, ${theme.palette.primary.dark} 0%, #0b1220 55%, #122018 100%)`
-      : `linear-gradient(160deg, #0b1220 0%, ${theme.palette.primary.dark} 55%, #163528 100%)`,
-    color: '#fff',
+      ? `linear-gradient(145deg, ${theme.palette.primary.dark} 0%, #0E2A1C 55%, #123626 100%)`
+      : `linear-gradient(160deg, #0E2A1C 0%, ${theme.palette.primary.dark} 55%, #123626 100%)`,
+    color: '#fbf8f0',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
-    alignItems: { xs: 'center', md: 'flex-start' },
-    textAlign: { xs: 'center', md: 'left' },
+    alignItems: 'center',
+    textAlign: 'center',
     px: { xs: 3, sm: 4, md: 5 },
     py: { xs: 3.5, md: 5 },
     position: 'relative',
@@ -57,7 +57,7 @@ export const authSplitBrandGlowSx = {
   position: 'absolute',
   inset: 0,
   background:
-    'radial-gradient(circle at 20% 20%, rgba(46,160,67,0.22), transparent 45%), radial-gradient(circle at 80% 80%, rgba(33,150,243,0.18), transparent 40%)',
+    'radial-gradient(circle at 20% 20%, rgba(61,190,115,0.22), transparent 45%), radial-gradient(circle at 80% 80%, rgba(18,54,38,0.35), transparent 40%)',
   pointerEvents: 'none',
 } satisfies SxProps<Theme>;
 
@@ -120,12 +120,51 @@ export const authSplitFormPanelSx = {
   borderRadius: { xs: '24px 24px 0 0', md: 0 },
   position: 'relative',
   zIndex: 1,
-  boxShadow: { xs: '0 -8px 24px rgba(0,0,0,0.12)', md: 'none' },
+  boxShadow: { xs: '0 -8px 24px rgba(0,0,0,0.28)', md: 'none' },
 } satisfies SxProps<Theme>;
 
-export const authSplitFormHeaderSx = {
-  mb: 3,
-  textAlign: { xs: 'center', md: 'left' },
+export type AuthHeaderSpacing = 'default' | 'spacious';
+
+/** Unidades do tema MUI (8 px). 5 = 40 px. */
+export const AUTH_FORM_HEADER_SPACING = {
+  defaultTouchMb: 2,
+  defaultDesktopMb: 3,
+  spaciousMb: 5,
+} as const;
+
+export function authFormHeaderMb(
+  spacing: AuthHeaderSpacing,
+  shell: 'touch' | 'desktop',
+) {
+  if (spacing === 'spacious') {
+    return AUTH_FORM_HEADER_SPACING.spaciousMb;
+  }
+
+  return shell === 'touch'
+    ? AUTH_FORM_HEADER_SPACING.defaultTouchMb
+    : AUTH_FORM_HEADER_SPACING.defaultDesktopMb;
+}
+
+export const authSplitFormHeaderSx = (
+  align: 'start' | 'center' = 'start',
+  spacing: AuthHeaderSpacing = 'default',
+) =>
+  ({
+    mb: authFormHeaderMb(spacing, 'desktop'),
+    textAlign: align === 'center' ? 'center' : { xs: 'center', md: 'left' },
+  }) satisfies SxProps<Theme>;
+
+export const authTouchLogoSx = {
+  height: 48,
+  width: 'auto',
+  maxWidth: 280,
+  display: 'block',
+  mx: 'auto',
+  mb: 2,
+} satisfies SxProps<Theme>;
+
+export const authTouchHeaderSx = {
+  textAlign: 'center',
 } satisfies SxProps<Theme>;
 
 export const authSplitFormSubtitleSx = {

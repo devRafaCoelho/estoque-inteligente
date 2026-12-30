@@ -49,11 +49,12 @@ export const paperItemRowSx = (checked: boolean) =>
     alignItems: 'center',
     gap: 0.5,
     pl: 1.5,
-    minHeight: 36,
+    minHeight: 48,
     opacity: checked ? 0.45 : 1,
   }) satisfies SxProps<Theme>;
 
 export const paperCheckboxSx = {
+  p: 1,
   color: PAPER_SHOPPING_LIST_CONFIG.paperInk,
   '&.Mui-checked': { color: PAPER_SHOPPING_LIST_CONFIG.paperInk },
 } satisfies SxProps<Theme>;

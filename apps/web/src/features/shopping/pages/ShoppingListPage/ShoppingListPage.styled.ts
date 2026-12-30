@@ -30,8 +30,8 @@ export const shareButtonMobileSx = {
 /** Estimativa + compartilhar (mobile/tablet) na mesma linha. */
 export const estimateShareRowSx = {
   display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
+  flexDirection: { xs: 'column', sm: 'row' },
+  alignItems: { xs: 'stretch', sm: 'center' },
   justifyContent: 'space-between',
   gap: 1,
   width: '100%',

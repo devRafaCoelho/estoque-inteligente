@@ -41,6 +41,15 @@ import {
   registerSchema,
 } from './lib/registerSchema';
 import { resetPasswordSchema } from './lib/resetPasswordSchema';
+import { socialAuthIconOnly } from '../../shared/lib/socialAuthPresentation';
+import {
+  authEnterEnabled,
+  authEnterTotalMs,
+} from '../../shared/lib/authEnterMotion';
+import { isAppleAuthConfigured } from './components/AppleSignInButton/AppleSignInButton';
+import { authFormHeaderMb } from './components/AuthSplitLayout/AuthSplitLayout.styled';
+import { LOGIN_PAGE_COPY } from './pages/LoginPage/loginPageCopy';
+import { REGISTER_PAGE_COPY } from './pages/RegisterPage/registerPageCopy';
 
 /** Primeira mensagem de cada campo, como o formulário mostra. */
 function fieldErrors(schema: z.ZodType, value: unknown) {
@@ -387,5 +396,74 @@ describe('account deletion', () => {
     );
     expect(deps.clearSession).not.toHaveBeenCalled();
     expect(deps.onDeleted).not.toHaveBeenCalled();
+  });
+});
+
+describe('socialAuthIconOnly', () => {
+  it('shows only the icon on touch shells', () => {
+    expect(socialAuthIconOnly('touch')).toBe(true);
+  });
+
+  it('keeps the label on desktop shells', () => {
+    expect(socialAuthIconOnly('desktop')).toBe(false);
+  });
+});
+
+describe('LOGIN_PAGE_COPY', () => {
+  it('uses two short login title lines and a broken supporting text [CA-01]', () => {
+    expect(LOGIN_PAGE_COPY.formTitleLines).toEqual([
+      'Tudo o que tem na sua casa.',
+      'Num só lugar.',
+    ]);
+    expect(LOGIN_PAGE_COPY.formSubtitleLines).toEqual([
+      'Entre para ver o que está acabando',
+      'e montar a lista de compras.',
+    ]);
+    expect(LOGIN_PAGE_COPY.formTitleLines.join(' ')).not.toBe(
+      'Tudo o que tem em casa, num só lugar.',
+    );
+    expect(LOGIN_PAGE_COPY.formTitleLines).not.toContain('Acesse sua conta');
+  });
+});
+
+describe('REGISTER_PAGE_COPY', () => {
+  it('uses the inviting register title and supporting text [CA-01]', () => {
+    expect(REGISTER_PAGE_COPY.formTitle).toBe(
+      'Comece pelo que já tem em casa.',
+    );
+    expect(REGISTER_PAGE_COPY.formSubtitle).toBe(
+      'Crie sua conta para ver o que está acabando e montar a lista de compras.',
+    );
+    expect(REGISTER_PAGE_COPY.formTitle).not.toBe('Crie sua conta');
+  });
+});
+
+describe('isAppleAuthConfigured', () => {
+  it('stays unconfigured without an Apple client id [CA-02]', () => {
+    expect(isAppleAuthConfigured()).toBe(false);
+  });
+});
+
+describe('authFormHeaderMb', () => {
+  it('uses 40 px below the supporting text on login and register [CA-01]', () => {
+    expect(authFormHeaderMb('spacious', 'touch') * 8).toBe(40);
+    expect(authFormHeaderMb('spacious', 'desktop') * 8).toBe(40);
+  });
+
+  it('keeps the current gap on the other auth screens [CA-04]', () => {
+    expect(authFormHeaderMb('default', 'touch') * 8).toBe(16);
+    expect(authFormHeaderMb('default', 'desktop') * 8).toBe(24);
+  });
+});
+
+describe('authEnterMotion', () => {
+  it('finishes the login entrance within 1 second', () => {
+    expect(authEnterEnabled(false)).toBe(true);
+    expect(authEnterTotalMs(false)).toBeLessThanOrEqual(1000);
+  });
+
+  it('disables the entrance animation when motion is reduced', () => {
+    expect(authEnterEnabled(true)).toBe(false);
+    expect(authEnterTotalMs(true)).toBe(0);
   });
 });

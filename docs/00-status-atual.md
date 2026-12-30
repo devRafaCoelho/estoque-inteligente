@@ -1,7 +1,7 @@
 # 00 — Status atual
 
-**Atualizado em:** 2026-12-29
-**Etapa atual:** nenhuma — as etapas 0 a 11 e o laboratório foram concluídos.
+**Atualizado em:** 2026-12-30
+**Etapa atual:** 12 — Redesign do app, concluída. Specs [032](./specs/032-base-visual-e-shell/spec.md) a [042](./specs/042-overlays-com-elevacao/spec.md) concluídas. As etapas 0 a 11 e o laboratório também foram concluídos.
 
 ## O que existe hoje
 
@@ -23,7 +23,7 @@ A `main` só aceita mudanças por PR com CI verde. O Render publica depois que o
 
 ### Funcionalidades
 
-Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto do cupom, QR da NF-e em SP/MG/BA/RJ/PR, manual) com preview obrigatório, baixa, produtos, dashboard, lista de compras (com modo "paper", compartilhamento e estimativa de gasto), financeiro, chat com IA, alertas (in-app, Web Push, digest por e-mail) conta familiar e uso parcial sem conexão (consulta de produtos e lista, e registro de baixas). Detalhes em [01-produto.md](./01-produto.md).
+Login e cadastro (e-mail/senha, Google e botão Apple visível e inerte sem Client ID; no toque os botões sociais mostram só o ícone; títulos convidativos, login em duas frases centralizadas, logo centralizado, entrada suave e mais espaço entre o apoio e os botões sociais), páginas de endereço inexistente e de falha de tela no visual do app, tema escuro com Comic Neue nos títulos, Nunito no texto, fundo em degradê verde e menus e listas de opção com superfície elevada, shell com pílula flutuante no toque e sidebar no desktop, início centrado em Comprar, hub do produto (Usei, Acabou, Comprei mais), entrada de compra (QR da NF-e em SP/MG/BA/RJ/PR, foto do cupom, texto, voz no navegador e manual) com preview obrigatório, baixa, lista de compras (com modo "paper", compartilhamento e estimativa de gasto), financeiro, chat com IA, alertas (in-app, Web Push, digest por e-mail), conta familiar e uso parcial sem conexão (consulta de produtos e lista, e registro de baixas). Detalhes em [01-produto.md](./01-produto.md).
 
 ### Problemas conhecidos que motivam a reestruturação
 
@@ -69,3 +69,4 @@ Login (e-mail/senha e Google), entrada de compra (texto, voz no navegador, foto 
 | 10 | 2026-12-29 | 2026-12-29 | [028](./specs/028-capacitor-android/spec.md), [029](./specs/029-push-fcm/spec.md) |
 | 11 | 2026-12-29 | 2026-12-29 | [030](./specs/030-offline-parcial/spec.md) |
 | Lab | 2026-12-29 | 2026-12-29 | [031](./specs/031-laboratorio-kubernetes/spec.md) |
+| 12 | 2026-12-30 | 2026-12-30 | [032](./specs/032-base-visual-e-shell/spec.md), [033](./specs/033-inicio-e-mapa-de-navegacao/spec.md), [034](./specs/034-hub-do-produto/spec.md), [035](./specs/035-fluxo-de-compra-pela-nota/spec.md), [036](./specs/036-telas-restantes-no-visual-de-app/spec.md), [037](./specs/037-tema-escuro-e-tipografia/spec.md), [038](./specs/038-login-convidativo/spec.md), [039](./specs/039-cadastro-convidativo-e-paginas-de-status/spec.md), [040](./specs/040-login-em-duas-frases/spec.md), [041](./specs/041-espaco-entre-apoio-e-botoes-sociais/spec.md), [042](./specs/042-overlays-com-elevacao/spec.md) |

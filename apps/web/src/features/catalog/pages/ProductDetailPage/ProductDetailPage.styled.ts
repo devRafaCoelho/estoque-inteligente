@@ -11,6 +11,10 @@ export const actionsRowSpacing = 1.5;
 
 export const quantityTitleSx = {
   fontWeight: 800,
+  fontSize: { xs: '2.4rem', sm: '2.75rem' },
+  letterSpacing: '-0.03em',
+  lineHeight: 1.1,
+  mb: 1,
 } satisfies SxProps<Theme>;
 
 export const notesSx = {

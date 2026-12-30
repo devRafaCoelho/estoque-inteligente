@@ -285,7 +285,7 @@ export default function HouseholdSection({
   return (
     <Card>
       <CardContent sx={sectionCardContentSx}>
-        <Typography variant="h6" fontWeight={700} color="primary.dark">
+        <Typography variant="h6" fontWeight={700} color="primary.light">
           {COPY.title}
         </Typography>
         <Typography variant="body2" color="text.secondary">

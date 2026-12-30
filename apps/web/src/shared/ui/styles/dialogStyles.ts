@@ -47,7 +47,7 @@ export function dialogTitleSx(isMobile = false) {
     justifyContent: 'space-between',
     gap: 1,
     fontWeight: 700,
-    color: 'primary.dark',
+    color: 'primary.light',
     flexShrink: 0,
     ...(isMobile && { py: 2 }),
   } satisfies SxProps<Theme>;

@@ -47,3 +47,14 @@ Templates: `.cursor/skills/especificar-feature/references/templates.md` e `.curs
 | [029 — Push nativo com FCM](./029-push-fcm/spec.md) | 10 | concluída |
 | [030 — Offline parcial](./030-offline-parcial/spec.md) | 11 | concluída |
 | [031 — Laboratório local de Kubernetes](./031-laboratorio-kubernetes/spec.md) | Lab | concluída |
+| [032 — Base visual e shell do app](./032-base-visual-e-shell/spec.md) | 12 | concluída |
+| [033 — Início e mapa de navegação](./033-inicio-e-mapa-de-navegacao/spec.md) | 12 | concluída |
+| [034 — Hub do produto](./034-hub-do-produto/spec.md) | 12 | concluída |
+| [035 — Fluxo de compra pela nota](./035-fluxo-de-compra-pela-nota/spec.md) | 12 | concluída |
+| [036 — Telas restantes no visual de app](./036-telas-restantes-no-visual-de-app/spec.md) | 12 | concluída |
+| [037 — Tema escuro e tipografia](./037-tema-escuro-e-tipografia/spec.md) | 12 | concluída |
+| [038 — Login convidativo](./038-login-convidativo/spec.md) | 12 | concluída |
+| [039 — Cadastro convidativo e páginas de status](./039-cadastro-convidativo-e-paginas-de-status/spec.md) | 12 | concluída |
+| [040 — Login em duas frases](./040-login-em-duas-frases/spec.md) | 12 | concluída |
+| [041 — Espaço entre o apoio e os botões sociais](./041-espaco-entre-apoio-e-botoes-sociais/spec.md) | 12 | concluída |
+| [042 — Overlays com elevação](./042-overlays-com-elevacao/spec.md) | 12 | concluída |

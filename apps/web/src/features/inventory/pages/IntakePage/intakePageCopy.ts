@@ -1,8 +1,14 @@
 import type { IntakeSummary } from '@estoque/contracts';
 export const INTAKE_PAGE_COPY = {
   backAria: 'Voltar',
-  title: 'Entrada no estoque',
-  subtitle: 'Escolha uma das opções',
+  title: 'Comprar',
+  subtitle:
+    'Leia o QR da nota ou fotografe o cupom. O estoque só muda depois da revisão.',
+  otherWays: 'Outras formas',
+  otherWaysHint: 'Texto, voz ou cadastro produto a produto.',
+  offlineParse:
+    'A leitura da nota precisa de rede. O estoque em cache continua disponível.',
+  backToReceipt: 'Voltar para a nota',
   nfValidated: 'QR da nota validado. Em breve abrimos a revisão com os itens.',
   nfParseError: 'Não foi possível ler a nota',
   nfEmptyError: 'A nota não retornou itens para revisar. Tente a foto da nota.',
@@ -16,7 +22,7 @@ export const INTAKE_PAGE_COPY = {
   photoEmptyError:
     'A leitura não retornou itens para revisar. Tente outra foto ou use texto.',
   readingReceipt: 'Lendo nota…',
-  stockOutPrompt: 'Quer dar baixa?',
+  stockOutPrompt: 'Vários itens de uma vez?',
   stockOutLink: 'Baixa por texto ou voz',
   draftsTitle: 'Rascunhos salvos',
   draftsLoadError: 'Erro ao carregar rascunhos',

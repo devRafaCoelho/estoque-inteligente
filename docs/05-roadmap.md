@@ -28,6 +28,7 @@ Material de estudo citado como `<arquivo> §<seção>`, relativo à pasta local 
 | 10 | App Android com Capacitor | Plugins nativos, push FCM, login nativo |
 | 11 | Offline parcial (opcional) | Cache, fila local, sincronização idempotente |
 | Lab | Kubernetes local (opcional) | Objetos do K8s, probes, troubleshooting |
+| 12 | Redesign do app | Shell de app, navegação de polegar, fluxo centrado na nota e no produto |
 
 ---
 
@@ -237,3 +238,24 @@ Fora do caminho de produção ([ADR-0014](./adr/0014-fora-do-escopo-graphql-bff-
 **Specs:** [`031-laboratorio-kubernetes`](./specs/031-laboratorio-kubernetes/spec.md).
 
 **Situação:** preparado e validado em 2026-12-29 ([roteiro](../labs/kubernetes/README.md)).
+
+## Etapa 12 — Redesign do app
+
+**Objetivo:** o web e o Android parecerem um app de casa. A compra pela nota vira o caminho principal; o produto vira o lugar de usar e repor; o formulário fica secundário.
+
+**Entregas**
+- Shell com pílula flutuante no toque e sidebar no desktop ([ADR-0037](./adr/0037-shell-de-app-nav-flutuante-e-sidebar.md)).
+- Mapa de navegação sem abas de Entrada e Baixa ([ADR-0038](./adr/0038-navegacao-centrada-no-produto-e-na-nota.md)).
+- Início com ação Comprar e o que está acabando.
+- Página do produto como hub (Usei, Acabou, Comprei mais).
+- Fluxo Comprar abrindo no QR/foto da nota, com texto e formulário secundários.
+- Lista, financeiro, chat, alertas e conta no mesmo visual.
+- Tema escuro, Comic Neue nos títulos, Nunito no texto, fundo em degradê verde e botões sociais só com ícone no toque ([ADR-0039](./adr/0039-tema-escuro-tipografia-e-fundo-verde.md)).
+- Login com título convidativo, logo centralizado e entrada suave; título em duas frases centralizadas; mais espaço entre o apoio e os botões sociais no login e no cadastro.
+- Cadastro com título convidativo; páginas de endereço inexistente e de falha de tela no visual do app.
+- Menus, listas de opção e dicas com superfície elevada, distinta do fundo da página.
+
+**Conceitos:** Adapter na `platform/`; preview e idempotência nas escritas de estoque; qualidade automatizada nos critérios de viewport.
+**Pronto quando:** no celular, a navegação é a pílula; Comprar abre a nota; o produto concentra uso e reposição; nenhuma escrita de estoque ocorre sem preview; as telas restantes seguem o mesmo visual.
+**Specs:** [`032-base-visual-e-shell`](./specs/032-base-visual-e-shell/spec.md), [`033-inicio-e-mapa-de-navegacao`](./specs/033-inicio-e-mapa-de-navegacao/spec.md), [`034-hub-do-produto`](./specs/034-hub-do-produto/spec.md), [`035-fluxo-de-compra-pela-nota`](./specs/035-fluxo-de-compra-pela-nota/spec.md), [`036-telas-restantes-no-visual-de-app`](./specs/036-telas-restantes-no-visual-de-app/spec.md), [`037-tema-escuro-e-tipografia`](./specs/037-tema-escuro-e-tipografia/spec.md), [`038-login-convidativo`](./specs/038-login-convidativo/spec.md), [`039-cadastro-convidativo-e-paginas-de-status`](./specs/039-cadastro-convidativo-e-paginas-de-status/spec.md), [`040-login-em-duas-frases`](./specs/040-login-em-duas-frases/spec.md), [`041-espaco-entre-apoio-e-botoes-sociais`](./specs/041-espaco-entre-apoio-e-botoes-sociais/spec.md), [`042-overlays-com-elevacao`](./specs/042-overlays-com-elevacao/spec.md).
+**Situação:** concluída em 2026-12-30.

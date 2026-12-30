@@ -35,6 +35,7 @@ import {
   bubbleRowSx,
   bubbleSx,
   messageColumnSx,
+  composerBoxSx,
   messagesBoxSx,
   pageStackSpacing,
 } from './ChatPage.styled';
@@ -183,28 +184,30 @@ export default function ChatPage() {
         <div ref={bottomRef} />
       </Box>
 
-      <SpeechTextField
-        label={CHAT_PAGE_COPY.inputLabel}
-        placeholder={CHAT_PAGE_COPY.inputPlaceholder}
-        value={draft}
-        onChange={setDraft}
-        onKeyDown={handleKeyDown}
-        fullWidth
-        multiline
-        minRows={1}
-        maxRows={4}
-        speechDisabled={sending}
-        showSubmit
-        submitType="button"
-        onSubmitClick={handleSend}
-        submitLoading={sending}
-        submitDisabled={!draft.trim()}
-        submitAriaLabel={CHAT_PAGE_COPY.send}
-        slotProps={{
-          inputLabel: { shrink: true },
-          htmlInput: { maxLength: CHAT_PAGE_CONFIG.maxMessageLength },
-        }}
-      />
+      <Box sx={composerBoxSx}>
+        <SpeechTextField
+          label={CHAT_PAGE_COPY.inputLabel}
+          placeholder={CHAT_PAGE_COPY.inputPlaceholder}
+          value={draft}
+          onChange={setDraft}
+          onKeyDown={handleKeyDown}
+          fullWidth
+          multiline
+          minRows={1}
+          maxRows={4}
+          speechDisabled={sending}
+          showSubmit
+          submitType="button"
+          onSubmitClick={handleSend}
+          submitLoading={sending}
+          submitDisabled={!draft.trim()}
+          submitAriaLabel={CHAT_PAGE_COPY.send}
+          slotProps={{
+            inputLabel: { shrink: true },
+            htmlInput: { maxLength: CHAT_PAGE_CONFIG.maxMessageLength },
+          }}
+        />
+      </Box>
     </Stack>
   );
 }

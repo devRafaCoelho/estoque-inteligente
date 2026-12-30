@@ -1,5 +1,7 @@
 export const REGISTER_PAGE_COPY = {
-  formTitle: 'Crie sua conta',
+  formTitle: 'Comece pelo que já tem em casa.',
+  formSubtitle:
+    'Crie sua conta para ver o que está acabando e montar a lista de compras.',
   brandSubtitle: 'Cadastre-se e comece a controlar o estoque da casa',
   steps: ['Dados pessoais', 'Acesso', 'Confirmação'],
   firstNameLabel: 'Nome',

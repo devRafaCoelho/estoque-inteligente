@@ -356,7 +356,7 @@ export default function MyAccountPage() {
 
             <Card>
               <CardContent sx={sectionCardContentSx}>
-                <Typography variant="h6" fontWeight={700} color="primary.dark">
+                <Typography variant="h6" fontWeight={700} color="primary.light">
                   {MY_ACCOUNT_PAGE_COPY.alertsTitle}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -513,7 +513,7 @@ export default function MyAccountPage() {
 
             <Card>
               <CardContent sx={sectionCardContentSx}>
-                <Typography variant="h6" fontWeight={700} color="primary.dark">
+                <Typography variant="h6" fontWeight={700} color="primary.light">
                   {MY_ACCOUNT_PAGE_COPY.pushTitle}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -545,7 +545,7 @@ export default function MyAccountPage() {
                   <Typography
                     variant="h6"
                     fontWeight={700}
-                    color="primary.dark"
+                    color="primary.light"
                   >
                     {MY_ACCOUNT_PAGE_COPY.linkSocialTitle}
                   </Typography>

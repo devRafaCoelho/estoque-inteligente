@@ -29,6 +29,7 @@ export interface SegmentedControlProps<
   disabled?: boolean;
   fullWidth?: boolean;
   scrollable?: boolean;
+  wrap?: boolean;
 }
 
 function toInternal(value: SegmentedControlValue | null | undefined): string {
@@ -60,9 +61,10 @@ export default function SegmentedControl<
   disabled = false,
   fullWidth = true,
   scrollable = false,
+  wrap = false,
 }: SegmentedControlProps<T>) {
   const selectedRef = useRef<HTMLButtonElement>(null);
-  const stretch = fullWidth && !scrollable;
+  const stretch = fullWidth && !scrollable && !wrap;
 
   useEffect(() => {
     if (!scrollable || !selectedRef.current) return;
@@ -89,7 +91,7 @@ export default function SegmentedControl<
           onChange?.(selected);
         }}
         aria-label={ariaLabel}
-        sx={segmentedControlGroupSx({ stretch, scrollable })}
+        sx={segmentedControlGroupSx({ stretch, scrollable, wrap })}
       >
         {options.map((option) => {
           const internal = toInternal(option.value);
@@ -99,7 +101,7 @@ export default function SegmentedControl<
               key={String(option.value)}
               value={internal}
               ref={selected ? selectedRef : undefined}
-              sx={segmentedOptionSx({ stretch, scrollable })}
+              sx={segmentedOptionSx({ stretch, scrollable, wrap })}
             >
               {option.label}
             </ToggleButton>

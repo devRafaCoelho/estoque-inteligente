@@ -43,6 +43,15 @@ export const messageColumnSx = (
   alignItems: isUser ? 'flex-end' : 'flex-start',
 });
 
+export const composerBoxSx: SxProps<Theme> = {
+  position: 'sticky',
+  bottom: 'calc(5.75rem + var(--safe-bottom))',
+  bgcolor: 'rgba(14, 42, 28, 0.92)',
+  pt: 1,
+  pb: 0.5,
+  zIndex: 2,
+};
+
 export const bubbleMetaSx = (isUser: boolean): SxProps<Theme> => ({
   display: 'block',
   mb: 0.35,

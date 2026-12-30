@@ -219,6 +219,10 @@ Durante as Etapas 2 a 6, a API Nest foi a **única porta de entrada**, e um desp
 
 ## Web e app
 
+### Shell (estado alvo da Etapa 12)
+
+Enquanto as specs 032 a 036 estiverem em rascunho, o app autenticado ainda usa o layout atual. O alvo ([ADR-0037](./adr/0037-shell-de-app-nav-flutuante-e-sidebar.md), [ADR-0038](./adr/0038-navegacao-centrada-no-produto-e-na-nota.md)): pílula flutuante no toque, sidebar no desktop, MUI como base visual, compra pela nota como ação central e página do produto como hub.
+
 ### Estrutura (`apps/web/src/`)
 
 O cliente HTTP valida cada resposta com o schema do contrato. `shared/` e `platform/` não dependem das features ([ADR-0031](./adr/0031-organizacao-do-web-e-cliente-tipado.md)).

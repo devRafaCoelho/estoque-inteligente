@@ -1,9 +1,11 @@
 import type { SxProps, Theme } from '@mui/material/styles';
-export const googleSignInWrapperSx = (disabled: boolean) =>
+import { SOCIAL_AUTH_ICON_SIZE_PX } from '../../../../shared/lib/socialAuthPresentation';
+
+export const googleSignInWrapperSx = (disabled: boolean, iconOnly = false) =>
   ({
     position: 'relative',
-    width: '100%',
-    minHeight: 44,
+    width: iconOnly ? SOCIAL_AUTH_ICON_SIZE_PX : '100%',
+    minHeight: iconOnly ? SOCIAL_AUTH_ICON_SIZE_PX : 44,
     opacity: disabled ? 0.6 : 1,
   }) satisfies SxProps<Theme>;
 
@@ -11,7 +13,7 @@ export const googleSignInWrapperSx = (disabled: boolean) =>
 export const googleSignInButtonSx = {
   width: '100%',
   color: 'text.primary',
-  borderColor: 'rgba(0, 0, 0, 0.23)',
+  borderColor: 'divider',
   bgcolor: 'background.paper',
   justifyContent: 'center',
   gap: 1,
@@ -19,11 +21,20 @@ export const googleSignInButtonSx = {
   cursor: 'pointer',
   '&:hover': {
     borderColor: 'text.primary',
-    bgcolor: 'grey.50',
+    bgcolor: 'action.hover',
   },
   '&.Mui-disabled': {
     cursor: 'not-allowed',
   },
+} satisfies SxProps<Theme>;
+
+export const googleSignInIconOnlySx = {
+  width: SOCIAL_AUTH_ICON_SIZE_PX,
+  minWidth: SOCIAL_AUTH_ICON_SIZE_PX,
+  height: SOCIAL_AUTH_ICON_SIZE_PX,
+  minHeight: SOCIAL_AUTH_ICON_SIZE_PX,
+  p: 0,
+  borderRadius: '50%',
 } satisfies SxProps<Theme>;
 
 /**

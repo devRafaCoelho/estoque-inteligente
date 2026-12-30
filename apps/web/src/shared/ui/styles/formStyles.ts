@@ -45,7 +45,7 @@ export const confirmationRowSx = {
   px: 1.5,
   py: 1,
   borderRadius: 2,
-  bgcolor: 'background.default',
+  bgcolor: 'background.paper',
 } satisfies SxProps<Theme>;
 
 export const confirmationHeaderSx = {

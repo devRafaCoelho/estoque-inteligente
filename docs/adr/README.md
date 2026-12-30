@@ -42,3 +42,6 @@ Um ADR registra **uma** decisão: contexto, decisão, alternativas e consequênc
 | [0034](./0034-aws-agendamento-fila-e-segredos.md) | Agendamento e fila na AWS com troca gradual | aceita |
 | [0035](./0035-app-android-e-push-fcm.md) | App Android com Capacitor 8 e push FCM | aceita |
 | [0036](./0036-offline-parcial-no-cliente.md) | Offline parcial no cliente com fila idempotente | aceita |
+| [0037](./0037-shell-de-app-nav-flutuante-e-sidebar.md) | Shell de app com navegação flutuante no toque e sidebar no desktop | aceita |
+| [0038](./0038-navegacao-centrada-no-produto-e-na-nota.md) | Navegação centrada no produto e na leitura da nota | aceita |
+| [0039](./0039-tema-escuro-tipografia-e-fundo-verde.md) | Tema escuro, Comic Neue nos títulos e fundo em degradê verde | aceita |

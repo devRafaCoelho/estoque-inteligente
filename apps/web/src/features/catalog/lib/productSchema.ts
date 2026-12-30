@@ -80,5 +80,15 @@ export const consumeSchema = z.object({
   ),
 });
 
+export const restockSchema = z.object({
+  quantity: requiredNumber(
+    draftQuantityRule,
+    'Informe a quantidade',
+    'Informe uma quantidade maior que zero',
+  ),
+  unitPrice: optionalNumberField(rules.avgUnitPrice, 'Preço inválido'),
+});
+
 export type ProductFormValues = z.infer<typeof productSchema>;
 export type ConsumeFormValues = z.infer<typeof consumeSchema>;
+export type RestockFormValues = z.infer<typeof restockSchema>;

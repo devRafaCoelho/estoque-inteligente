@@ -1,5 +1,9 @@
 export const LOGIN_PAGE_COPY = {
-  formTitle: 'Acesse sua conta',
+  formTitleLines: ['Tudo o que tem na sua casa.', 'Num só lugar.'] as const,
+  formSubtitleLines: [
+    'Entre para ver o que está acabando',
+    'e montar a lista de compras.',
+  ] as const,
   brandSubtitle: 'Gerencie seu estoque doméstico com praticidade',
   emailLabel: 'E-mail',
   passwordLabel: 'Senha',

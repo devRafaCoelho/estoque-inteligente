@@ -5,6 +5,8 @@ import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { SnackbarProvider } from 'notistack';
 import { registerSW } from 'virtual:pwa-register';
+import '@fontsource/comic-neue/400.css';
+import '@fontsource/comic-neue/700.css';
 import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/700.css';
@@ -42,7 +44,7 @@ async function bootstrap() {
           maxSnack={3}
           autoHideDuration={3500}
           anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-          style={{ top: 72 }}
+          style={{ top: 'calc(0.75rem + var(--safe-top))' }}
         >
           <BrowserRouter
             future={{
